@@ -545,16 +545,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
         {
             ViewBag.FilterType = await GetCurrentFilterType();
 
-            var isDrLock = await _dbContext.AppSettings
-                .Where(s => s.SettingKey == AppSettingKey.LockTheCreationOfDr)
-                .Select(s => s.Value == "true")
-                .FirstOrDefaultAsync(cancellationToken);
-
             DeliveryReceiptViewModel viewModel = new()
             {
                 Customers = await _unitOfWork.GetFilprideCustomerListAsyncById(cancellationToken),
                 Haulers = await _unitOfWork.GetFilprideHaulerListAsyncById(cancellationToken),
-                IsTheCreationLockForTheMonth = isDrLock,
                 MinDate = await _unitOfWork.GetMinimumPeriodBasedOnThePostedPeriods(Module.DeliveryReceipt, cancellationToken)
             };
 

@@ -31,9 +31,7 @@ else
     {
         <div class="notification-item d-flex align-items-center p-3 @(!item.IsRead ? "unread" : "")"
              data-message="@item.Notification.Message"
-             data-date="@item.Notification.CreatedDate"
-             data-requires-response="@item.RequiresResponse.ToString().ToLower()"
-             data-notification-id="@item.UserNotificationId">
+             data-date="@item.Notification.CreatedDate">
 
             <div class="notification-content">
                 <p class="notification-message mb-1">
@@ -47,21 +45,18 @@ else
             </div>
 
             <div class="button-group">
-                @if (!item.RequiresResponse)
-                {
-                    <form asp-action="MarkAsRead" method="post" class="mark-as-read-form d-inline @(item.IsRead ? "d-none" : "")">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="userNotificationId" value="@item.UserNotificationId"/>
-                        <button type="submit" class="btn btn-sm btn-outline-primary">Mark as Read</button>
-                    </form>
-                    <form asp-action="Archive" method="post" class="archive-form d-inline @(!item.IsRead ? "d-none" : "")">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="userNotificationId" value="@item.UserNotificationId"/>
-                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Archive">
-                            <i class="bi bi-trash-fill"></i>
-                        </button>
-                    </form>
-                }
+                <form asp-action="MarkAsRead" method="post" class="mark-as-read-form d-inline @(item.IsRead ? "d-none" : "")">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="userNotificationId" value="@item.UserNotificationId"/>
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Mark as Read</button>
+                </form>
+                <form asp-action="Archive" method="post" class="archive-form d-inline @(!item.IsRead ? "d-none" : "")">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="userNotificationId" value="@item.UserNotificationId"/>
+                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Archive">
+                        <i class="bi bi-trash-fill"></i>
+                    </button>
+                </form>
                 <form asp-action="MarkAsUnread" method="post" class="mark-as-unread-form d-inline @(!item.IsRead ? "d-none" : "")">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="userNotificationId" value="@item.UserNotificationId"/>
@@ -89,16 +84,6 @@ else
             <div class="modal-body">
                 <div id="modalMessage" class="modal-message"></div>
                 <div class="modal-timestamp"><i class="bi bi-clock" aria-hidden="true"></i><time id="modalDate"></time></div>
-            </div>
-
-            <div id="responseButtons" class="modal-footer">
-                <span class="response-label">Response required</span>
-                <form asp-action="RespondToNotification" method="post">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" id="modalNotificationId" name="userNotificationId"/>
-                    <button type="submit" name="response" value="yes" class="btn btn-success">Yes</button>
-                    <button type="submit" name="response" value="no" class="btn btn-danger">No</button>
-                </form>
             </div>
         </div>
     </div>
@@ -256,26 +241,6 @@ else
         font-size: 0.875rem;
     }
 
-    #notificationModal .modal-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 1rem 1.5rem;
-        border-top: 1px solid #e7ecea;
-    }
-
-    .response-label {
-        color: #52615d;
-        font-size: 0.875rem;
-        font-weight: 600;
-    }
-
-    #responseButtons form {
-        display: flex;
-        gap: 0.5rem;
-    }
-
     /* Responsive Styles */
     @@media (max-width: 768px) {
         .button-group {
@@ -283,18 +248,8 @@ else
         }
 
         #notificationModal .modal-header,
-        #notificationModal .modal-body,
-        #notificationModal .modal-footer {
+        #notificationModal .modal-body {
             padding: 1rem;
-        }
-
-        #notificationModal .modal-footer {
-            align-items: stretch;
-            flex-direction: column;
-        }
-
-        #responseButtons form button {
-            flex: 1;
         }
     }
 
@@ -331,24 +286,15 @@ else
             item.addEventListener('click', function() {
                 const message = this.getAttribute('data-message');
                 const date = this.getAttribute('data-date');
-                const requiresResponse = this.getAttribute('data-requires-response') === 'true';
-                const notificationId = this.getAttribute('data-notification-id');
 
                 document.getElementById('modalMessage').innerHTML = message;
                 document.getElementById('modalDate').textContent = new Date(date).toLocaleString();
-                document.getElementById('modalNotificationId').value = notificationId;
-
-                // Toggle response buttons
-                document.getElementById('responseButtons').style.display =
-                    requiresResponse ? 'flex' : 'none';
 
                 document.getElementById('notificationModal').style.display = 'flex';
 
                 if (this.classList.contains('unread') && !this.dataset.markingRead) {
                     this.dataset.markingRead = 'true';
-                    const form = this.querySelector('.mark-as-read-form') || document.getElementById('markAllAsReadForm');
-                    const formData = new FormData(form);
-                    formData.set('userNotificationId', notificationId);
+                    const formData = new FormData(this.querySelector('.mark-as-read-form'));
 
                     fetch('@Url.Action("MarkAsRead", "Notification", new { area = "User" })', {
                         method: 'POST',
