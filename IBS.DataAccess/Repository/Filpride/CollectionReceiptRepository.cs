@@ -346,12 +346,7 @@ namespace IBS.DataAccess.Repository.Filpride
             {
                 si.AmountPaid -= paidAmount;
                 si.Balance += paidAmount;
-
-                if (si.IsPaid && si.PaymentStatus == "Paid" || si.IsPaid && si.PaymentStatus == "OverPaid")
-                {
-                    si.IsPaid = false;
-                    si.PaymentStatus = "Pending";
-                }
+                UpdateSalesInvoicePaymentStatus(si);
 
                 await _db.SaveChangesAsync(cancellationToken);
             }
@@ -411,15 +406,7 @@ namespace IBS.DataAccess.Repository.Filpride
                 var salesInvoice = salesInvoices[id[i]];
                 salesInvoice.AmountPaid -= paidAmount[i];
                 salesInvoice.Balance += paidAmount[i];
-
-                if ((!salesInvoice.IsPaid || salesInvoice.PaymentStatus != "Paid") &&
-                    (!salesInvoice.IsPaid || salesInvoice.PaymentStatus != "OverPaid"))
-                {
-                    continue;
-                }
-
-                salesInvoice.IsPaid = false;
-                salesInvoice.PaymentStatus = "Pending";
+                UpdateSalesInvoicePaymentStatus(salesInvoice);
             }
 
             await _db.SaveChangesAsync(cancellationToken);
@@ -437,17 +424,7 @@ namespace IBS.DataAccess.Repository.Filpride
 
                 si.AmountPaid += paidAmount;
                 si.Balance = netDiscount - si.AmountPaid;
-
-                if (si.Balance == 0 && si.AmountPaid == netDiscount)
-                {
-                    si.IsPaid = true;
-                    si.PaymentStatus = "Paid";
-                }
-                else if (si.AmountPaid > netDiscount)
-                {
-                    si.IsPaid = true;
-                    si.PaymentStatus = "OverPaid";
-                }
+                UpdateSalesInvoicePaymentStatus(si);
 
                 await _db.SaveChangesAsync(cancellationToken);
             }
@@ -466,13 +443,7 @@ namespace IBS.DataAccess.Repository.Filpride
 
             si.AmountPaid -= collectionReceiptDetail.Amount;
             si.Balance += collectionReceiptDetail.Amount;
-            si.IsPaid = false;
-            si.PaymentStatus = "Pending";
-
-            if (si.Balance < 0)
-            {
-                si.PaymentStatus = "OverPaid";
-            }
+            UpdateSalesInvoicePaymentStatus(si);
 
             await _db.SaveChangesAsync(cancellationToken);
         }
@@ -504,27 +475,12 @@ namespace IBS.DataAccess.Repository.Filpride
                     .FirstOrDefaultAsync(p => p.SalesInvoiceNo == siValue, cancellationToken)
                                    ?? throw new NullReferenceException("SalesInvoice not found");
 
-                var amountPaid = salesInvoice.AmountPaid + paidAmount[i];
+                var netDiscount = salesInvoice.Amount - salesInvoice.Discount + salesInvoice.DebitAmount - salesInvoice.CreditAmount;
 
-                if (!salesInvoice.IsPaid)
-                {
-                    decimal netDiscount = salesInvoice.Amount - salesInvoice.Discount + salesInvoice.DebitAmount - salesInvoice.CreditAmount;
+                salesInvoice.AmountPaid += paidAmount[i];
 
-                    salesInvoice.AmountPaid += paidAmount[i];
-
-                    salesInvoice.Balance = netDiscount - salesInvoice.AmountPaid;
-
-                    if (salesInvoice.Balance == 0 && salesInvoice.AmountPaid == netDiscount)
-                    {
-                        salesInvoice.IsPaid = true;
-                        salesInvoice.PaymentStatus = "Paid";
-                    }
-                    else if (salesInvoice.AmountPaid > netDiscount)
-                    {
-                        salesInvoice.IsPaid = true;
-                        salesInvoice.PaymentStatus = "OverPaid";
-                    }
-                }
+                salesInvoice.Balance = netDiscount - salesInvoice.AmountPaid;
+                UpdateSalesInvoicePaymentStatus(salesInvoice);
             }
         }
 
@@ -545,6 +501,12 @@ namespace IBS.DataAccess.Repository.Filpride
 
                 await _db.SaveChangesAsync(cancellationToken);
             }
+        }
+
+        private static void UpdateSalesInvoicePaymentStatus(FilprideSalesInvoice invoice)
+        {
+            invoice.IsPaid = invoice.Balance <= 0m;
+            invoice.PaymentStatus = invoice.Balance < 0m ? "OverPaid" : invoice.IsPaid ? "Paid" : "Pending";
         }
 
         private static void UpdateServiceInvoicePaymentStatus(FilprideServiceInvoice invoice)
