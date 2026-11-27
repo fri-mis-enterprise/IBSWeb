@@ -693,6 +693,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,AccountingManager")]
         public async Task<IActionResult> Approve(int id, int? supplierId, CancellationToken cancellationToken)
         {
@@ -824,6 +826,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CheckVoucherNonTradePayrollInvoice.CheckVoucherNonTradePayrollInvoiceUnpost))]
         public async Task<IActionResult> Unpost(int id, int? supplierId, CancellationToken cancellationToken)
         {
@@ -876,6 +880,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CheckVoucherNonTradePayrollInvoice.CheckVoucherNonTradePayrollInvoicePreview))]
         public async Task<IActionResult> Printed(int id, int? supplierId, CancellationToken cancellationToken)
         {
@@ -963,6 +969,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             return Json(selectList);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CheckVoucherNonTradePayrollInvoice.CheckVoucherNonTradePayrollInvoicePost))]
         public async Task<IActionResult> Post(int id, int? supplierId, CancellationToken cancellationToken)
         {

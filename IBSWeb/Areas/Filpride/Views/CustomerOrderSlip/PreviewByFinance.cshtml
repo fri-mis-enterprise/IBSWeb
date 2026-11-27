@@ -381,11 +381,11 @@
                             var url = '@Html.Raw(Url.Action("ApproveByFinance", "CustomerOrderSlip", new { area = "Filpride", id = Model.CustomerOrderSlip.CustomerOrderSlipId, terms = "__term__", instructions = "__instruction__" }))';
                             url = url.replace('__term__', encodeURIComponent(selectedTerm || ''));
                             url = url.replace('__instruction__', encodeURIComponent(instruction || ''));
-                            window.location.href = url;
+                            postWithToken(url);
                         });
                     });
                 } else if (result.isDenied) {
-                    window.location.href = '@Url.Action("Disapprove", "CustomerOrderSlip", new { area = "Filpride", id = Model.CustomerOrderSlip.CustomerOrderSlipId })';
+                    postWithToken('@Url.Action("Disapprove", "CustomerOrderSlip", new { area = "Filpride", id = Model.CustomerOrderSlip.CustomerOrderSlipId })');
                 }
             });
         });
@@ -407,7 +407,7 @@
     <script>
         function controllerThenPrint(id) {
             var url = `@Url.Action("Printed", "CustomerOrderSlip", new { area = "Filpride" })/${id}`;
-            window.location.href = url; // only redirect
+            postWithToken(url);
         }
     </script>
 

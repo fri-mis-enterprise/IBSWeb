@@ -117,8 +117,8 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     // Replace with the actual URL that you want to redirect to
-                    let url = `@Url.Action("Delete", "PaymentTerm", new { area = "Filpride" })?code=${termsCode}`;
-                    window.location.href = url;
+                    let url = `@Url.Action("Delete", "PaymentTerm", new { area = "Filpride" })?code=${encodeURIComponent(termsCode)}`;
+                    postWithToken(url);
                 }
             })
         }

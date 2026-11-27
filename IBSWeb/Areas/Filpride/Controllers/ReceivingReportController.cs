@@ -499,6 +499,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             return View(receivingReport);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(ReceivingReport.ReceivingReportPost))]
         public async Task<IActionResult> Post(int id, CancellationToken cancellationToken)
         {
@@ -692,6 +694,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             });
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(ReceivingReport.ReceivingReportPreview))]
         public async Task<IActionResult> Printed(int id, CancellationToken cancellationToken)
         {

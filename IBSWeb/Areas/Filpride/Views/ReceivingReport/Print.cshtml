@@ -188,7 +188,7 @@
                 if (result.isConfirmed) {
                     // Replace with the actual URL that you want to redirect to
                     var url = `@Url.Action("Post", "ReceivingReport", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -243,7 +243,7 @@
     <script>
         function controllerThenPrint(id) {
             var url = `@Url.Action("Printed", "ReceivingReport", new { area = "Filpride" })/${id}`;
-            window.location.href = url;
+            postWithToken(url);
         }
     </script>
     <script src="~/js/disable-dev-tools-in-print.js" asp-append-version="true"></script>

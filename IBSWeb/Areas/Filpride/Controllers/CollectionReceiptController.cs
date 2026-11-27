@@ -3095,6 +3095,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CollectionReceipt.CollectionReceiptPost))]
         public async Task<IActionResult> Post(int id, CancellationToken cancellationToken)
         {
@@ -3357,6 +3359,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CollectionReceipt.CollectionReceiptPreview))]
         public async Task<IActionResult> Printed(int id, CancellationToken cancellationToken)
         {
@@ -3464,6 +3468,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CollectionReceipt.CollectionReceiptMultipleCollectionPreview))]
         public async Task<IActionResult> PrintedMultipleCR(int id, CancellationToken cancellationToken)
         {
@@ -3511,7 +3517,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
         }
 
         [Authorize(Policy = nameof(CollectionReceipt.CollectionReceiptPreview))]
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> PrintedMultipleCRForService(int id, CancellationToken cancellationToken)
         {
             var receipt = await _unitOfWork.FilprideCollectionReceipt
@@ -4412,6 +4419,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CollectionReceipt.CollectionReceiptUnpost))]
         public async Task<IActionResult> Unpost(int id, CancellationToken cancellationToken)
         {

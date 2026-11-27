@@ -128,7 +128,7 @@ else
             if (User.IsInRole("OperationManager") || User.IsInRole("Admin") || User.IsInRole("HeadApprover"))
             {
                 <div class="col-6 col-md-3 pb-2">
-                    <a asp-area="Filpride" asp-controller="DeliveryReceipt" asp-action="Post" asp-route-id="@Model.DeliveryReceiptId" class="btn btn-success form-control buttons">Approve</a>
+                    <a id="approveButton" class="btn btn-success form-control buttons">Approve</a>
                 </div>
             }
         }
@@ -145,7 +145,7 @@ else
 
 @section Scripts {
     <script>
-        document.getElementById('approveButton').addEventListener('click', function () {
+        document.getElementById('approveButton')?.addEventListener('click', function () {
             Swal.fire({
                 title: 'Are you sure?',
                 text: "You won't be able to revert this!",
@@ -157,7 +157,7 @@ else
             }).then((result) => {
                 if (result.isConfirmed) {
                     // Proceed to the controller action
-                    window.location.href = '@Url.Action("Post", "DeliveryReceipt", new { area = "Filpride", id = Model.DeliveryReceiptId })';
+                    postWithToken('@Url.Action("Post", "DeliveryReceipt", new { area = "Filpride", id = Model.DeliveryReceiptId })');
                 }
             });
         });
@@ -183,7 +183,7 @@ else
                         const afterPrintHandler  = () =>
                         {
                             window.removeEventListener('afterprint', afterPrintHandler);
-                            controllerThenPrint(id); // only redirect here
+                            controllerThenPrint(id);
                         };
                         window.addEventListener('afterprint', afterPrintHandler);
 
@@ -213,7 +213,7 @@ else
     <script>
         function controllerThenPrint(id) {
             var url = `@Url.Action("Printed", "DeliveryReceipt", new { area = "Filpride" })?id=${id}`;
-            window.location.href = url; // only redirect
+            postWithToken(url);
         }
     </script>
     <script src="~/js/disable-dev-tools-in-print.js" asp-append-version="true"></script>

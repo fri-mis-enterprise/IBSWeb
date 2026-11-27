@@ -163,3 +163,17 @@ $(document).on('draw.dt', function (event) {
     const container = event.target.closest('.dt-container') ?? document;
     initializeActionDropdowns(container);
 });
+
+// State-changing actions require POST with an antiforgery token, so they cannot be triggered by a plain link.
+function postWithToken(url) {
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = url;
+    const token = document.createElement('input');
+    token.type = 'hidden';
+    token.name = '__RequestVerificationToken';
+    token.value = $('input[name="__RequestVerificationToken"]').val();
+    form.appendChild(token);
+    document.body.appendChild(form);
+    form.submit();
+}

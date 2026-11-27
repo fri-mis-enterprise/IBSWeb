@@ -883,6 +883,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(DeliveryReceipts.DeliveryReceiptsPreview))]
         public async Task<IActionResult> Printed(int id, CancellationToken cancellationToken)
         {
@@ -956,6 +958,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "OperationManager, Admin, HeadApprover")]
         public async Task<IActionResult> Post(int? id, CancellationToken cancellationToken)
         {

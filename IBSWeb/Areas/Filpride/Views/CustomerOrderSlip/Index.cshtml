@@ -346,7 +346,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     // Redirect to the Close COS action
-                    window.location.href = `@Url.Action("Close", "CustomerOrderSlip", new { area = "Filpride" })/${customerOrderSlipId}`;
+                    postWithToken(`@Url.Action("Close", "CustomerOrderSlip", new { area = "Filpride" })/${customerOrderSlipId}`);
                 }
             });
         }

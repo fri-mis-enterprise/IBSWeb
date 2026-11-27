@@ -262,7 +262,7 @@
                 if (result.isConfirmed) {
                     // Replace with the actual URL that you want to redirect to
                     var url = `@Url.Action("Post", "CreditMemo", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -317,7 +317,7 @@
     <script>
         function controllerThenPrint(id) {
             var url = `@Url.Action("Printed", "CreditMemo", new { area = "Filpride" })/${id}`;
-            window.location.href = url;
+            postWithToken(url);
         }
     </script>
 
@@ -334,7 +334,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     let url = `@Url.Action("Unpost", "CreditMemo", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -351,7 +351,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     var url = `@Url.Action("Approve", "CreditMemo", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
