@@ -1149,6 +1149,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             });
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(DeliveryReceipts.DeliveryReceiptsMarkAsDelivered))]
         public async Task<IActionResult> Delivered(int? id, DateOnly deliveredDate, CancellationToken cancellationToken)
         {
@@ -1637,6 +1639,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> ReJournalSales(int? month, int? year, CancellationToken cancellationToken)
         {

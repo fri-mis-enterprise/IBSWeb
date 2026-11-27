@@ -429,7 +429,7 @@
                 if (result.isConfirmed) {
                     let deliveredDate = result.value;
                     let url = `@Url.Action("Delivered", "DeliveryReceipt", new { area = "Filpride" })/${id}?deliveredDate=${encodeURIComponent(deliveredDate)}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             });
         }
