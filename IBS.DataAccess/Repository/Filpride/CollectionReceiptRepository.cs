@@ -80,6 +80,77 @@ namespace IBS.DataAccess.Repository.Filpride
             return lastSeries.Substring(0, 3) + incrementedNumber.ToString("D9");
         }
 
+        public async Task<bool> TryClaimForPostingAsync(
+            int collectionReceiptId,
+            string postedBy,
+            DateTime postedDate,
+            CancellationToken cancellationToken = default)
+        {
+            // A conditional UPDATE takes the row lock, so overlapping requests serialize and only one matches Pending.
+            var claimed = await _db.FilprideCollectionReceipts
+                .Where(cr => cr.CollectionReceiptId == collectionReceiptId &&
+                             cr.Status == nameof(CollectionReceiptStatus.Pending) &&
+                             cr.PostedBy == null &&
+                             cr.CanceledBy == null &&
+                             cr.VoidedBy == null)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(cr => cr.PostedBy, postedBy)
+                    .SetProperty(cr => cr.PostedDate, postedDate)
+                    .SetProperty(cr => cr.Status, nameof(CollectionReceiptStatus.Posted)),
+                    cancellationToken);
+
+            return claimed == 1;
+        }
+
+        public async Task<bool> TryClaimForCancelAsync(
+            int collectionReceiptId,
+            string canceledBy,
+            DateTime canceledDate,
+            string? cancellationRemarks,
+            CancellationToken cancellationToken = default)
+        {
+            var claimed = await _db.FilprideCollectionReceipts
+                .Where(cr => cr.CollectionReceiptId == collectionReceiptId &&
+                             cr.Status == nameof(CollectionReceiptStatus.Pending) &&
+                             cr.PostedBy == null &&
+                             cr.CanceledBy == null &&
+                             cr.VoidedBy == null)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(cr => cr.CanceledBy, canceledBy)
+                    .SetProperty(cr => cr.CanceledDate, canceledDate)
+                    .SetProperty(cr => cr.CancellationRemarks, cancellationRemarks)
+                    .SetProperty(cr => cr.Status, nameof(CollectionReceiptStatus.Canceled)),
+                    cancellationToken);
+
+            return claimed == 1;
+        }
+
+        public async Task<bool> TryClaimForVoidAsync(
+            int collectionReceiptId,
+            string voidedBy,
+            DateTime voidedDate,
+            CancellationToken cancellationToken = default)
+        {
+            var claimed = await _db.FilprideCollectionReceipts
+                .Where(cr => cr.CollectionReceiptId == collectionReceiptId &&
+                             cr.PostedBy != null &&
+                             cr.CanceledBy == null &&
+                             cr.VoidedBy == null &&
+                             (cr.Status == nameof(CollectionReceiptStatus.Posted) ||
+                              cr.Status == nameof(CollectionReceiptStatus.Deposited) ||
+                              cr.Status == nameof(CollectionReceiptStatus.Returned) ||
+                              cr.Status == nameof(CollectionReceiptStatus.Redeposited) ||
+                              cr.Status == nameof(CollectionReceiptStatus.Cleared)))
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(cr => cr.PostedBy, (string?)null)
+                    .SetProperty(cr => cr.VoidedBy, voidedBy)
+                    .SetProperty(cr => cr.VoidedDate, voidedDate)
+                    .SetProperty(cr => cr.Status, nameof(CollectionReceiptStatus.Voided)),
+                    cancellationToken);
+
+            return claimed == 1;
+        }
+
         public async Task PostAsync(
             FilprideCollectionReceipt collectionReceipt,
             CancellationToken cancellationToken = default,

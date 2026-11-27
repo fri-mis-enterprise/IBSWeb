@@ -29,6 +29,22 @@ namespace IBS.DataAccess.Repository.Filpride.IRepository
 
         Task UpdateSV(int id, decimal paidAmount, CancellationToken cancellationToken = default);
 
+        Task<bool> TryClaimForPostingAsync(int collectionReceiptId,
+            string postedBy,
+            DateTime postedDate,
+            CancellationToken cancellationToken = default);
+
+        Task<bool> TryClaimForCancelAsync(int collectionReceiptId,
+            string canceledBy,
+            DateTime canceledDate,
+            string? cancellationRemarks,
+            CancellationToken cancellationToken = default);
+
+        Task<bool> TryClaimForVoidAsync(int collectionReceiptId,
+            string voidedBy,
+            DateTime voidedDate,
+            CancellationToken cancellationToken = default);
+
         Task PostAsync(FilprideCollectionReceipt collectionReceipt,
             CancellationToken cancellationToken = default,
             List<AccountTitleDto>? accountTitlesDto = null,

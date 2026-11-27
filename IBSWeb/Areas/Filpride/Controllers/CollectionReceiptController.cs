@@ -3143,7 +3143,17 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
             try
             {
-                model.PostedBy = GetUserFullName();
+                var postedBy = GetUserFullName();
+
+                if (!await _unitOfWork.FilprideCollectionReceipt
+                        .TryClaimForPostingAsync(id, postedBy, dateToday, cancellationToken))
+                {
+                    await transaction.RollbackAsync(cancellationToken);
+                    TempData["warning"] = "Only pending collection receipts can be posted.";
+                    return RedirectToAction((model.ServiceInvoiceId != null || model.MultipleSVId != null) ? nameof(ServiceInvoiceIndex) : nameof(Index));
+                }
+
+                model.PostedBy = postedBy;
                 model.PostedDate = dateToday;
                 model.Status = nameof(CollectionReceiptStatus.Posted);
 
@@ -3203,9 +3213,19 @@ namespace IBSWeb.Areas.Filpride.Controllers
             await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
             try
             {
+                var voidedBy = GetUserFullName();
+                var voidedDate = DateTimeHelper.GetCurrentPhilippineTime();
+
+                if (!await _unitOfWork.FilprideCollectionReceipt
+                        .TryClaimForVoidAsync(id, voidedBy, voidedDate, cancellationToken))
+                {
+                    await transaction.RollbackAsync(cancellationToken);
+                    return Json(new { success = false, message = "Only active posted collection receipts can be voided." });
+                }
+
                 model.PostedBy = null;
-                model.VoidedBy = GetUserFullName();
-                model.VoidedDate = DateTimeHelper.GetCurrentPhilippineTime();
+                model.VoidedBy = voidedBy;
+                model.VoidedDate = voidedDate;
                 model.Status = nameof(CollectionReceiptStatus.Voided);
                 await _unitOfWork.SaveAsync(cancellationToken);
                 await _unitOfWork.GeneralLedger.ReverseEntries(model.CollectionReceiptNo, cancellationToken);
@@ -3285,6 +3305,16 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
             try
             {
+                var canceledBy = GetUserFullName();
+                var canceledDate = DateTimeHelper.GetCurrentPhilippineTime();
+
+                if (!await _unitOfWork.FilprideCollectionReceipt
+                        .TryClaimForCancelAsync(id, canceledBy, canceledDate, cancellationRemarks, cancellationToken))
+                {
+                    await transaction.RollbackAsync(cancellationToken);
+                    return Json(new { success = false, message = "Only pending collection receipts can be canceled." });
+                }
+
                 // restore the changes to the SI
                 var detail = await _dbContext.FilprideCollectionReceiptDetails
                     .Where(crd => crd.CollectionReceiptId == model.CollectionReceiptId)
@@ -3329,8 +3359,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     throw new NullReferenceException("Collection Receipt Details Not Found.");
                 }
 
-                model.CanceledBy = GetUserFullName();
-                model.CanceledDate = DateTimeHelper.GetCurrentPhilippineTime();
+                model.CanceledBy = canceledBy;
+                model.CanceledDate = canceledDate;
                 model.Status = nameof(CollectionReceiptStatus.Canceled);
                 model.CancellationRemarks = cancellationRemarks;
 
