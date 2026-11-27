@@ -17,7 +17,7 @@ using Microsoft.EntityFrameworkCore;
 namespace IBSWeb.Areas.Filpride.Controllers
 {
     [Area(nameof(Filpride))]
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class PostedPeriodController : Controller
     {
         private readonly ApplicationDbContext _dbContext;
