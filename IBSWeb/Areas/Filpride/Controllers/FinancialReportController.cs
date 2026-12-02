@@ -57,6 +57,13 @@ namespace IBSWeb.Areas.Filpride.Controllers
                    ?? User.Identity?.Name!;
         }
 
+        // Contra accounts (normal balance opposite the parent's) reduce the parent's total.
+        // Comparing with any ancestor matches applying this level by level, since NormalBalance has only two values.
+        private static decimal NetToParent(FilprideChartOfAccount account, FilprideChartOfAccount parent, decimal balance)
+        {
+            return account.NormalBalance == parent.NormalBalance ? balance : -balance;
+        }
+
         private static void AddCloseNote(ExcelRange range, string note)
         {
             range.Merge = true;
@@ -221,7 +228,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                                     ? gl.Debit - gl.Credit
                                                     : gl.Credit - gl.Debit);
                                             table.Cell().Border(0.5f).Padding(3).AlignRight().Text(levelFourBalance != 0 ? levelFourBalance < 0 ? $"({Math.Abs(levelFourBalance).ToString(SD.Two_Decimal_Format)})" : levelFourBalance.ToString(SD.Two_Decimal_Format) : null).FontColor(levelFourBalance < 0 ? Colors.Red.Medium : Colors.Black);
-                                            subTotal += levelFourBalance;
+                                            subTotal += NetToParent(levelFour, levelTwo, levelFourBalance);
 
                                             foreach (var levelFive in levelFour.Children.OrderBy(l => l.AccountNumber))
                                             {
@@ -233,7 +240,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                                         ? gl.Debit - gl.Credit
                                                         : gl.Credit - gl.Debit);
                                                 table.Cell().Border(0.5f).Padding(3).AlignRight().Text(levelFiveBalance != 0 ? levelFiveBalance < 0 ? $"({Math.Abs(levelFiveBalance).ToString(SD.Two_Decimal_Format)})" : levelFiveBalance.ToString(SD.Two_Decimal_Format) : null).FontColor(levelFiveBalance < 0 ? Colors.Red.Medium : Colors.Black);
-                                                subTotal += levelFourBalance;
+                                                subTotal += NetToParent(levelFive, levelTwo, levelFiveBalance);
                                             }
                                         }
                                     }
@@ -242,7 +249,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                     table.Cell().ColumnSpan(4).BorderTop(0.5f).BorderRight(0.5f).BorderBottom(0.5f).Padding(3).Text($"TOTAL {levelTwo.AccountName.ToUpper()}").SemiBold();
 
                                     table.Cell().Border(0.5f).Padding(3).AlignRight().Text(subTotal != 0 ? subTotal < 0 ? $"({Math.Abs(subTotal).ToString(SD.Two_Decimal_Format)})" : subTotal.ToString(SD.Two_Decimal_Format) : null).FontColor(subTotal < 0 ? Colors.Red.Medium : Colors.Black).SemiBold();
-                                    grandTotal += subTotal;
+                                    grandTotal += NetToParent(levelTwo, record, subTotal);
 
                                 }
 
@@ -519,8 +526,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                 worksheet.Cells[row, 4].Value = levelFour.AccountName;
                                 worksheet.Cells[row, 6].Value = levelFourMonthToDateBalance != 0 ? levelFourMonthToDateBalance : null;
                                 worksheet.Cells[row, 7].Value = levelFourYearToDateBalance != 0 ? levelFourYearToDateBalance : null;
-                                subTotalMonthToDate += levelFourMonthToDateBalance;
-                                subTotalYearToDate += levelFourYearToDateBalance;
+                                subTotalMonthToDate += NetToParent(levelFour, levelTwo, levelFourMonthToDateBalance);
+                                subTotalYearToDate += NetToParent(levelFour, levelTwo, levelFourYearToDateBalance);
                                 row++;
 
                                 foreach (var levelFive in visibleLevelFiveAccounts)
@@ -530,8 +537,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                     var levelFiveYearToDateBalance = yearToDateAccountBalances[levelFive.AccountNumber].Sum();
                                     worksheet.Cells[row, 6].Value = levelFiveMonthToDateBalance != 0 ? levelFiveMonthToDateBalance : null;
                                     worksheet.Cells[row, 7].Value = levelFiveYearToDateBalance != 0 ? levelFiveYearToDateBalance : null;
-                                    subTotalMonthToDate += levelFiveMonthToDateBalance;
-                                    subTotalYearToDate += levelFiveYearToDateBalance;
+                                    subTotalMonthToDate += NetToParent(levelFive, levelTwo, levelFiveMonthToDateBalance);
+                                    subTotalYearToDate += NetToParent(levelFive, levelTwo, levelFiveYearToDateBalance);
                                     row++;
                                 }
                             }
@@ -549,16 +556,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         worksheet.Cells[row, 6, row, 7].Style.Font.Bold = true;
                         worksheet.Cells[row, 6, row, 7].Style.Border.Top.Style = ExcelBorderStyle.Thin;
                         worksheet.Cells[row, 6, row, 7].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
-                        if (levelTwo.AccountName == "Other Expense")
-                        {
-                            grandTotalMonthToDate -= subTotalMonthToDate;
-                            grandTotalYearToDate -= subTotalYearToDate;
-                        }
-                        else
-                        {
-                            grandTotalMonthToDate += subTotalMonthToDate;
-                            grandTotalYearToDate += subTotalYearToDate;
-                        }
+                        grandTotalMonthToDate += NetToParent(levelTwo, account, subTotalMonthToDate);
+                        grandTotalYearToDate += NetToParent(levelTwo, account, subTotalYearToDate);
                         row++;
                     }
 
@@ -1749,7 +1748,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                                         ? gl.Debit - gl.Credit
                                                         : gl.Credit - gl.Debit);
                                                 table.Cell().Border(0.5f).Padding(3).AlignRight().Text(levelFourBalance != 0 ? levelFourBalance < 0 ? $"({Math.Abs(levelFourBalance).ToString(SD.Two_Decimal_Format)})" : levelFourBalance.ToString(SD.Two_Decimal_Format) : null).FontColor(levelFourBalance < 0 ? Colors.Red.Medium : Colors.Black);
-                                                subTotal += levelFourBalance;
+                                                subTotal += NetToParent(levelFour, levelTwo, levelFourBalance);
 
                                                 foreach (var levelFive in levelFour.Children.OrderBy(l => l.AccountNumber))
                                                 {
@@ -1761,7 +1760,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                                             ? gl.Debit - gl.Credit
                                                             : gl.Credit - gl.Debit);
                                                     table.Cell().Border(0.5f).Padding(3).AlignRight().Text(levelFiveBalance != 0 ? levelFiveBalance < 0 ? $"({Math.Abs(levelFiveBalance).ToString(SD.Two_Decimal_Format)})" : levelFiveBalance.ToString(SD.Two_Decimal_Format) : null).FontColor(levelFiveBalance < 0 ? Colors.Red.Medium : Colors.Black);
-                                                    subTotal += levelFourBalance;
+                                                    subTotal += NetToParent(levelFive, levelTwo, levelFiveBalance);
                                                 }
                                             }
                                         }
@@ -1777,7 +1776,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                         table.Cell().ColumnSpan(4).BorderTop(0.5f).BorderRight(0.5f).BorderBottom(0.5f).Padding(3).Text($"TOTAL {levelTwo.AccountName.ToUpper()}").SemiBold();
 
                                         table.Cell().Border(0.5f).Padding(3).AlignRight().Text(subTotal != 0 ? subTotal < 0 ? $"({Math.Abs(subTotal).ToString(SD.Two_Decimal_Format)})" : subTotal.ToString(SD.Two_Decimal_Format) : null).FontColor(subTotal < 0 ? Colors.Red.Medium : Colors.Black).SemiBold();
-                                        grandTotal += subTotal;
+                                        grandTotal += NetToParent(levelTwo, record, subTotal);
                                     }
 
                                     table.Cell().ColumnSpan(5).Border(0.5f).Padding(3).Text($"TOTAL {record.AccountName.ToUpper()}").Bold();
@@ -2018,7 +2017,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                 worksheet.Cells[row, 4].Value = levelFour.AccountName;
                                 var levelFourBalance = accountBalances.GetValueOrDefault(levelFour.AccountNumber);
                                 worksheet.Cells[row, 6].Value = levelFourBalance != 0 ? levelFourBalance : null;
-                                subTotal += levelFourBalance;
+                                subTotal += NetToParent(levelFour, levelTwo, levelFourBalance);
                                 row++;
 
                                 foreach (var levelFive in levelFour.Children.OrderBy(l => l.AccountNumber))
@@ -2026,7 +2025,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                     worksheet.Cells[row, 5].Value = levelFive.AccountName;
                                     var levelFiveBalance = accountBalances.GetValueOrDefault(levelFive.AccountNumber);
                                     worksheet.Cells[row, 6].Value = levelFiveBalance != 0 ? levelFiveBalance : null;
-                                    subTotal += levelFiveBalance;
+                                    subTotal += NetToParent(levelFive, levelTwo, levelFiveBalance);
                                     row++;
                                 }
                             }
@@ -2046,7 +2045,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         worksheet.Cells[row, 6].Style.Font.Bold = true;
                         worksheet.Cells[row, 6].Style.Border.Top.Style = ExcelBorderStyle.Thin;
                         worksheet.Cells[row, 6].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
-                        grandTotal += subTotal;
+                        grandTotal += NetToParent(levelTwo, account, subTotal);
                         row++;
                     }
 
