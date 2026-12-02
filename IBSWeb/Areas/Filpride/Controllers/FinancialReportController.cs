@@ -915,126 +915,140 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 }
 
                 var deepestLevel = visibleAccounts.Max(account => account.Level);
-                var amountColumn = deepestLevel + 1;
+                var currencyFormat = "#,##0.00_);[Red](#,##0.00)";
 
                 using var package = new ExcelPackage();
-                var worksheet = package.Workbook.Worksheets.Add("Level Account");
-                var currencyFormat = "#,##0.00_);[Red](#,##0.00)";
-                worksheet.View.FreezePanes(5, 1);
-                var row = 1;
 
-                #region == Top of Header ==
+                await AddLevelAccountSheet("ALL", deepestLevel);
 
-                using (var range = worksheet.Cells[row, 1, row, amountColumn])
+                for (var maxLevel = deepestLevel - 1; maxLevel >= 1; maxLevel--)
                 {
-                    range.Merge = true;
-                    range.Value = _brandingOptions.LegalName;
-                    range.Style.Font.Bold = true;
-                }
-                row++;
-
-                var imagePath = _documentLogoPath;
-                var imageFile = new FileInfo(imagePath);
-
-                if (imageFile.Exists)
-                {
-                    var picture = await worksheet.Drawings.AddPictureAsync(Guid.NewGuid().ToString(), imageFile);
-                    picture.SetPosition(1, 15, 1, -85);
-                    picture.SetSize(330, 75);
+                    await AddLevelAccountSheet($"Level {maxLevel}", maxLevel);
                 }
 
-                worksheet.Row(row).Height = 80;
+                async Task AddLevelAccountSheet(string sheetName, int maxLevel)
+                {
+                    var amountColumn = maxLevel + 1;
+                    var worksheet = package.Workbook.Worksheets.Add(sheetName);
+                    worksheet.View.FreezePanes(5, 1);
+                    var row = 1;
 
-                using (var range = worksheet.Cells[row, 1, row, amountColumn])
-                {
-                    range.Merge = true;
-                }
-                row++;
-                using (var range = worksheet.Cells[row, 1, row, amountColumn])
-                {
-                    range.Merge = true;
-                    range.Value = "Level Account";
-                    range.Style.Font.Bold = true;
-                }
-                row++;
-                using (var range = worksheet.Cells[row, 1, row, amountColumn])
-                {
-                    range.Merge = true;
-                    range.Value = "As of " + monthDate.ToString("MMM yyyy");
-                }
-                row++;
+                    #region == Top of Header ==
 
-                using (var range = worksheet.Cells[row, 1, row, amountColumn])
-                {
-                    range.Merge = true;
-                    range.Value = $"Date and Time Generated: {DateTimeHelper.GetCurrentPhilippineTime()}";
-                }
-                row++;
-                using (var range = worksheet.Cells[1, 1, row, amountColumn])
-                {
-                    range.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                }
-
-                #endregion
-
-                row++;
-
-                for (var level = 1; level <= deepestLevel; level++)
-                {
-                    worksheet.Cells[row, level].Value = $"L{level}";
-                }
-                worksheet.Cells[row, 1, row, deepestLevel].Style.Font.Bold = true;
-                row++;
-
-                void WriteAccountRows(FilprideChartOfAccount account)
-                {
-                    var balance = balances[account.AccountId];
-                    if (!balance.HasActivity)
+                    using (var range = worksheet.Cells[row, 1, row, amountColumn])
                     {
-                        return;
+                        range.Merge = true;
+                        range.Value = _brandingOptions.LegalName;
+                        range.Style.Font.Bold = true;
+                    }
+                    row++;
+
+                    var imagePath = _documentLogoPath;
+                    var imageFile = new FileInfo(imagePath);
+
+                    if (imageFile.Exists)
+                    {
+                        var picture = await worksheet.Drawings.AddPictureAsync(Guid.NewGuid().ToString(), imageFile);
+                        picture.SetPosition(1, 15, 1, -85);
+                        picture.SetSize(330, 75);
                     }
 
-                    var children = childrenByParentId[account.AccountId]
-                        .Where(child => balances[child.AccountId].HasActivity)
-                        .OrderBy(child => child.AccountNumber)
-                        .ToList();
+                    worksheet.Row(row).Height = 80;
 
-                    worksheet.Cells[row, account.Level].Value = account.AccountName;
-
-                    if (children.Count == 0)
+                    using (var range = worksheet.Cells[row, 1, row, amountColumn])
                     {
+                        range.Merge = true;
+                    }
+                    row++;
+                    using (var range = worksheet.Cells[row, 1, row, amountColumn])
+                    {
+                        range.Merge = true;
+                        range.Value = "Level Account";
+                        range.Style.Font.Bold = true;
+                    }
+                    row++;
+                    using (var range = worksheet.Cells[row, 1, row, amountColumn])
+                    {
+                        range.Merge = true;
+                        range.Value = "As of " + monthDate.ToString("MMM yyyy");
+                    }
+                    row++;
+
+                    using (var range = worksheet.Cells[row, 1, row, amountColumn])
+                    {
+                        range.Merge = true;
+                        range.Value = $"Date and Time Generated: {DateTimeHelper.GetCurrentPhilippineTime()}";
+                    }
+                    row++;
+                    using (var range = worksheet.Cells[1, 1, row, amountColumn])
+                    {
+                        range.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    }
+
+                    #endregion
+
+                    row++;
+
+                    for (var level = 1; level <= maxLevel; level++)
+                    {
+                        worksheet.Cells[row, level].Value = $"L{level}";
+                    }
+                    worksheet.Cells[row, 1, row, maxLevel].Style.Font.Bold = true;
+                    row++;
+
+                    void WriteAccountRows(FilprideChartOfAccount account)
+                    {
+                        var balance = balances[account.AccountId];
+                        if (!balance.HasActivity)
+                        {
+                            return;
+                        }
+
+                        // Accounts at the sheet's last level show their rolled-up total without children.
+                        var children = account.Level >= maxLevel
+                            ? []
+                            : childrenByParentId[account.AccountId]
+                                .Where(child => balances[child.AccountId].HasActivity)
+                                .OrderBy(child => child.AccountNumber)
+                                .ToList();
+
+                        worksheet.Cells[row, account.Level].Value = account.AccountName;
+
+                        if (children.Count == 0)
+                        {
+                            worksheet.Cells[row, amountColumn].Value = balance.Ytd;
+                            worksheet.Cells[row, amountColumn].Style.Numberformat.Format = currencyFormat;
+                            row++;
+                            return;
+                        }
+
+                        row++;
+
+                        foreach (var child in children)
+                        {
+                            WriteAccountRows(child);
+                        }
+
+                        worksheet.Cells[row, account.Level].Value = $"Total {account.AccountName}";
                         worksheet.Cells[row, amountColumn].Value = balance.Ytd;
                         worksheet.Cells[row, amountColumn].Style.Numberformat.Format = currencyFormat;
+                        worksheet.Cells[row, account.Level, row, amountColumn].Style.Font.Bold = true;
                         row++;
-                        return;
                     }
 
-                    row++;
-
-                    foreach (var child in children)
+                    foreach (var account in levelOneAccounts)
                     {
-                        WriteAccountRows(child);
+                        WriteAccountRows(account);
                     }
 
-                    worksheet.Cells[row, account.Level].Value = $"Total {account.AccountName}";
-                    worksheet.Cells[row, amountColumn].Value = balance.Ytd;
-                    worksheet.Cells[row, amountColumn].Style.Numberformat.Format = currencyFormat;
-                    worksheet.Cells[row, account.Level, row, amountColumn].Style.Font.Bold = true;
-                    row++;
+                    // Narrow level columns; names spill right into empty cells, the last level column holds the overflow.
+                    for (var column = 1; column < maxLevel; column++)
+                    {
+                        worksheet.Column(column).Width = 4;
+                    }
+                    worksheet.Column(maxLevel).Width = 40;
+                    worksheet.Column(amountColumn).Width = 20;
                 }
-
-                foreach (var account in levelOneAccounts)
-                {
-                    WriteAccountRows(account);
-                }
-
-                // Narrow level columns; names spill right into empty cells, the deepest level column holds the overflow.
-                for (var column = 1; column < deepestLevel; column++)
-                {
-                    worksheet.Column(column).Width = 4;
-                }
-                worksheet.Column(deepestLevel).Width = 40;
-                worksheet.Column(amountColumn).Width = 20;
 
                 #region -- Audit Trail --
 
