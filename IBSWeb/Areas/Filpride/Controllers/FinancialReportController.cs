@@ -937,6 +937,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 decimal? nibit = nibitsForYearToDate.Any(m => m.Month == monthDate.Month)
                     ? nibitsForYearToDate.Sum(m => m.NetIncome)
                     : null;
+                var netAssetsDiff = netAssets - nibit;
 
                 var deepestLevel = visibleAccounts.Max(account => account.Level);
                 var currencyFormat = "#,##0.00_);[Red](#,##0.00)";
@@ -1098,6 +1099,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     WriteTotalRow("NIBIT/CURRENT INCOME", nibit);
                     worksheet.Cells[row - 1, amountColumn].Style.Font.UnderLine = true;
                     worksheet.Cells[row - 1, amountColumn].Style.Font.UnderLineType = ExcelUnderLineType.Double;
+                    WriteTotalRow(string.Empty, netAssetsDiff);
 
                     if (nibit is null)
                     {
