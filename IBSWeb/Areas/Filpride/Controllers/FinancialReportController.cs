@@ -885,7 +885,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     foreach (var child in childrenByParentId[account.AccountId])
                     {
                         var childBalance = ComputeBalance(child);
-                        ytd += childBalance.Ytd;
+                        ytd += NetToParent(child, account, childBalance.Ytd);
                         hasActivity |= childBalance.HasActivity;
                     }
 
