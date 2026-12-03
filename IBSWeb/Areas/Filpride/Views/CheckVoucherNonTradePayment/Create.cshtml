@@ -351,23 +351,11 @@
 
             // Rebuild journal entries table
             $("#accountingEntriesBody").empty();
-            var newDebitTotal = 0;
-            var newCreditTotal = 0;
+            var scaled = scaleEntriesBalanced(window.originalEntries, ratio);
+            var newDebitTotal = scaled.debitTotal;
+            var newCreditTotal = scaled.creditTotal;
 
-            // Round each line to the 4 decimals that get saved, then put the rounding remainder on the last debit line
-            // so the debits equal the Cash in Bank credit exactly.
-            var lines = window.originalEntries.map(function(entry) {
-                return { entry: entry, debit: roundToFour(entry.debit * ratio), credit: roundToFour(entry.credit * ratio) };
-            });
-            newDebitTotal = roundToFour(lines.reduce(function(sum, line) { return sum + line.debit; }, 0));
-            newCreditTotal = roundToFour(lines.reduce(function(sum, line) { return sum + line.credit; }, 0));
-            var lastDebitLine = lines.filter(function(line) { return line.debit !== 0; }).pop();
-            if (lastDebitLine) {
-                lastDebitLine.debit = roundToFour(lastDebitLine.debit + newCreditTotal - newDebitTotal);
-                newDebitTotal = newCreditTotal;
-            }
-
-            lines.forEach(function(line) {
+            scaled.lines.forEach(function(line) {
                 var entry = line.entry;
                 var row = `<tr>
                     <td><input type="text" name="AccountNumber" value="${entry.accountNumber}" class="w-100" style='border:none' readonly /></td>
