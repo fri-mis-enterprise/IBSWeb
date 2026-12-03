@@ -288,7 +288,7 @@ namespace IBS.DataAccess.Repository.Filpride
                 ? ComputeNetOfVat(model.Amount)
                 : model.Amount;
             var vatAmount = model.PurchaseOrder.VatType == SD.VatType_Vatable
-                ? ComputeVatAmount(netOfVatAmount)
+                ? model.Amount - netOfVatAmount
                 : 0m;
             var ewtAmount = model.PurchaseOrder!.TaxType == SD.TaxType_WithTax
                 ? ComputeEwtAmount(netOfVatAmount, model.TaxPercentage)
@@ -476,7 +476,7 @@ namespace IBS.DataAccess.Repository.Filpride
                 ? ComputeNetOfVat(difference)
                 : difference;
             var vatAmount = model.PurchaseOrder!.VatType == SD.VatType_Vatable
-                ? ComputeVatAmount(netOfVatAmount)
+                ? difference - netOfVatAmount
                 : 0m;
             var ewtAmount = model.PurchaseOrder!.TaxType == SD.TaxType_WithTax
                 ? ComputeEwtAmount(netOfVatAmount, model.TaxPercentage)

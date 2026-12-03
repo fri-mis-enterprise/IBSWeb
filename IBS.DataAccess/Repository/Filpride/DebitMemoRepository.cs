@@ -154,7 +154,7 @@ namespace IBS.DataAccess.Repository.Filpride
                     : model.DebitAmount;
 
                 var vatAmount = customerOrderSlip.VatType == SD.VatType_Vatable
-                    ? ComputeVatAmount(netOfVatAmount)
+                    ? model.DebitAmount - netOfVatAmount
                     : 0m;
 
                 var withHoldingTaxAmount = model.CwtAmount;
@@ -277,7 +277,7 @@ namespace IBS.DataAccess.Repository.Filpride
                     ? ComputeNetOfVat(netDiscount)
                     : netDiscount;
                 var vatAmount = serviceInvoice.VatType == SD.VatType_Vatable
-                    ? ComputeVatAmount(netOfVatAmount)
+                    ? netDiscount - netOfVatAmount
                     : 0m;
                 var ewt = model.CwtAmount;
                 var wvat = model.CwVatAmount;
