@@ -922,12 +922,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     .Where(account => account.NormalBalance == nameof(NormalBalance.Credit))
                     .Sum(account => balances[account.AccountId].Ytd);
 
-                // Equity here holds no retained earnings or current income, so this gap should equal the NIBIT below.
-                var totalAssets = balanceSheetAccounts
-                    .Where(account => account.NormalBalance == nameof(NormalBalance.Debit))
-                    .Sum(account => balances[account.AccountId].Ytd);
-                var netAssets = totalAssets - totalLiabilitiesAndEquity;
-
                 var nibitsForYearToDate = await _dbContext.FilprideMonthlyNibits
                     .Where(m => m.Year == monthDate.Year &&
                                 m.Month <= monthDate.Month)
@@ -937,7 +931,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 decimal? nibit = nibitsForYearToDate.Any(m => m.Month == monthDate.Month)
                     ? nibitsForYearToDate.Sum(m => m.NetIncome)
                     : null;
-                var netAssetsDiff = netAssets - nibit;
 
                 var deepestLevel = visibleAccounts.Max(account => account.Level);
                 var currencyFormat = "#,##0.00_);[Red](#,##0.00)";
@@ -1076,7 +1069,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     }
 
                     WriteTotalRow("Total Liability and Stockholder's Equity", totalLiabilitiesAndEquity);
-                    WriteTotalRow("Assets less Total Liabilities and Equity", netAssets);
 
                     row++;
 
@@ -1097,9 +1089,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     }
 
                     WriteTotalRow("NIBIT/CURRENT INCOME", nibit);
-                    worksheet.Cells[row - 1, amountColumn].Style.Font.UnderLine = true;
-                    worksheet.Cells[row - 1, amountColumn].Style.Font.UnderLineType = ExcelUnderLineType.Double;
-                    WriteTotalRow(string.Empty, netAssetsDiff);
 
                     if (nibit is null)
                     {
