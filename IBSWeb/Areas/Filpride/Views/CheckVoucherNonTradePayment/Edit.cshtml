@@ -342,17 +342,26 @@
             var newDebitTotal = 0;
             var newCreditTotal = 0;
 
-            window.originalEntries.forEach(function(entry) {
-                var newDebit = entry.debit * ratio;
-                var newCredit = entry.credit * ratio;
-                newDebitTotal += newDebit;
-                newCreditTotal += newCredit;
+            // Round each line to the 4 decimals that get saved, then put the rounding remainder on the last debit line
+            // so the debits equal the Cash in Bank credit exactly.
+            var lines = window.originalEntries.map(function(entry) {
+                return { entry: entry, debit: roundToFour(entry.debit * ratio), credit: roundToFour(entry.credit * ratio) };
+            });
+            newDebitTotal = roundToFour(lines.reduce(function(sum, line) { return sum + line.debit; }, 0));
+            newCreditTotal = roundToFour(lines.reduce(function(sum, line) { return sum + line.credit; }, 0));
+            var lastDebitLine = lines.filter(function(line) { return line.debit !== 0; }).pop();
+            if (lastDebitLine) {
+                lastDebitLine.debit = roundToFour(lastDebitLine.debit + newCreditTotal - newDebitTotal);
+                newDebitTotal = newCreditTotal;
+            }
 
+            lines.forEach(function(line) {
+                var entry = line.entry;
                 var row = `<tr>
                     <td><input type="text" name="AccountNumber" value="${entry.accountNumber}" class="w-100" style='border:none' readonly /></td>
                     <td><input name='AccountTitle' value='${entry.accountTitle}' class="w-100" style='border:none' readonly /></td>
-                    <td><input name="Debit" value='${formatNumberToFour(newDebit)}' class="w-100 debit" style='border:none' readonly /></td>
-                    <td><input name="Credit" value='${formatNumberToFour(newCredit)}' class="w-100 credit" style='border:none' readonly /></td>
+                    <td><input name="Debit" value='${formatNumberToFour(line.debit)}' class="w-100 debit" style='border:none' readonly /></td>
+                    <td><input name="Credit" value='${formatNumberToFour(line.credit)}' class="w-100 credit" style='border:none' readonly /></td>
                 </tr>`;
                 $("#accountingEntriesBody").append(row);
             });

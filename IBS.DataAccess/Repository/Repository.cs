@@ -58,8 +58,9 @@ namespace IBS.DataAccess.Repository
         {
             try
             {
-                var totalDebit = Math.Round(journals.Sum(j => j.Debit), 2, MidpointRounding.AwayFromZero);
-                var totalCredit = Math.Round(journals.Sum(j => j.Credit), 2, MidpointRounding.AwayFromZero);
+                // Compare the amounts as stored (numeric(18,4)), so an entry cannot post off by a fraction of a cent.
+                var totalDebit = journals.Sum(j => Math.Round(j.Debit, 4, MidpointRounding.AwayFromZero));
+                var totalCredit = journals.Sum(j => Math.Round(j.Credit, 4, MidpointRounding.AwayFromZero));
 
                 return totalDebit == totalCredit;
             }

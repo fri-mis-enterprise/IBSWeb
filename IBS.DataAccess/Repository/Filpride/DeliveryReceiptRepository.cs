@@ -309,7 +309,8 @@ namespace IBS.DataAccess.Repository.Filpride
 
                 decimal AllocateByQuantity(decimal unitAmount, decimal lineQuantity, bool isLastLine, ref decimal allocatedGrossAmount)
                 {
-                    var totalGrossAmount = unitAmount * deliveryReceipt.Quantity;
+                    // Rounded so the debit and credit lines built from this amount store the same 4-decimal value.
+                    var totalGrossAmount = DecimalRoundingHelper.RoundToFour(unitAmount * deliveryReceipt.Quantity);
                     decimal lineGrossAmount;
 
                     if (isLastLine)
@@ -354,8 +355,9 @@ namespace IBS.DataAccess.Repository.Filpride
                     var netOfVatAmount = customerOrderSlip.VatType == SD.VatType_Vatable
                         ? ComputeNetOfVat(detail.TotalAmount)
                         : detail.TotalAmount;
+                    // VAT is the remainder of the gross so sales + VAT always equals the receivable.
                     var vatAmount = customerOrderSlip.VatType == SD.VatType_Vatable
-                        ? ComputeVatAmount(netOfVatAmount)
+                        ? detail.TotalAmount - netOfVatAmount
                         : 0m;
                     var arTradeCwtAmount = customerOrderSlip.HasEWT ? ComputeEwtAmount(netOfVatAmount, deliveryReceipt.CwtPercent) : 0m;
                     var arTradeCwvAmount = customerOrderSlip.HasWVAT ? ComputeEwtAmount(netOfVatAmount, deliveryReceipt.CwvPercent) : 0m;
@@ -506,7 +508,7 @@ namespace IBS.DataAccess.Repository.Filpride
                             ? ComputeNetOfVat(lineFreightGrossAmount)
                             : lineFreightGrossAmount;
                         var freightVatAmount = deliveryReceipt.HaulerVatType == SD.VatType_Vatable
-                            ? ComputeVatAmount(freightNetOfVat)
+                            ? lineFreightGrossAmount - freightNetOfVat
                             : 0m;
 
                         ledgers.Add(new FilprideGeneralLedgerBook
@@ -549,7 +551,7 @@ namespace IBS.DataAccess.Repository.Filpride
                             ? ComputeNetOfVat(lineEccGrossAmount)
                             : lineEccGrossAmount;
                         var eccVatAmount = deliveryReceipt.HaulerVatType == SD.VatType_Vatable
-                            ? ComputeVatAmount(eccNetOfVat)
+                            ? lineEccGrossAmount - eccNetOfVat
                             : 0m;
 
                         ledgers.Add(new FilprideGeneralLedgerBook
@@ -834,7 +836,7 @@ namespace IBS.DataAccess.Repository.Filpride
                         purchaseOrderGroup.Quantity,
                         await poRepo.GetPurchaseOrderCost(purchaseOrderGroup.PurchaseOrder.PurchaseOrderId, cancellationToken));
                     var productCostNetOfVatAmount = ComputeNetOfVat(productCostGrossAmount);
-                    var productCostVatAmount = ComputeVatAmount(productCostNetOfVatAmount);
+                    var productCostVatAmount = productCostGrossAmount - productCostNetOfVatAmount;
                     var productCostEwtAmount = ComputeEwtAmount(productCostNetOfVatAmount, 0.01m);
                     var productCostNetOfEwt = ComputeNetOfEwt(productCostGrossAmount, productCostEwtAmount);
                     var (inventoryAcctNo, _) = GetInventoryAccountTitle(productCode);
@@ -1074,7 +1076,7 @@ namespace IBS.DataAccess.Repository.Filpride
                     ? ComputeNetOfVat(difference)
                     : difference;
                 var vatAmount = customerOrderSlip.VatType == SD.VatType_Vatable
-                    ? ComputeVatAmount(netOfVatAmount)
+                    ? difference - netOfVatAmount
                     : 0m;
                 var arTradeCwtAmount = customerOrderSlip.HasEWT ? ComputeEwtAmount(netOfVatAmount, deliveryReceipt.CwtPercent) : 0m;
                 var arTradeCwvAmount = customerOrderSlip.HasWVAT ? ComputeEwtAmount(netOfVatAmount, deliveryReceipt.CwvPercent) : 0m;
@@ -1404,7 +1406,7 @@ namespace IBS.DataAccess.Repository.Filpride
                 });
 
                 var freightVatAmount = deliveryReceipt.HaulerVatType == SD.VatType_Vatable
-                    ? ComputeVatAmount(freightNetOfVat)
+                    ? freightGross - freightNetOfVat
                     : 0m;
 
                 ledgers.Add(new FilprideGeneralLedgerBook
