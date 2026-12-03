@@ -3,6 +3,7 @@ using IBS.DataAccess.Data;
 using IBS.DataAccess.Repository.IRepository;
 using IBS.Models.Enums;
 using IBS.Models.Filpride.Books;
+using IBS.Models.Filpride.MasterFile;
 using IBS.Models.Filpride.ViewModels;
 using IBS.Models;
 using IBS.Utility.Constants;
@@ -54,6 +55,13 @@ namespace IBSWeb.Areas.Filpride.Controllers
         {
             return User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.GivenName)?.Value
                    ?? User.Identity?.Name!;
+        }
+
+        // Contra accounts (normal balance opposite the parent's) reduce the parent's total.
+        // Comparing with any ancestor matches applying this level by level, since NormalBalance has only two values.
+        private static decimal NetToParent(FilprideChartOfAccount account, FilprideChartOfAccount parent, decimal balance)
+        {
+            return account.NormalBalance == parent.NormalBalance ? balance : -balance;
         }
 
         private static void AddCloseNote(ExcelRange range, string note)
@@ -220,7 +228,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                                     ? gl.Debit - gl.Credit
                                                     : gl.Credit - gl.Debit);
                                             table.Cell().Border(0.5f).Padding(3).AlignRight().Text(levelFourBalance != 0 ? levelFourBalance < 0 ? $"({Math.Abs(levelFourBalance).ToString(SD.Two_Decimal_Format)})" : levelFourBalance.ToString(SD.Two_Decimal_Format) : null).FontColor(levelFourBalance < 0 ? Colors.Red.Medium : Colors.Black);
-                                            subTotal += levelFourBalance;
+                                            subTotal += NetToParent(levelFour, levelTwo, levelFourBalance);
 
                                             foreach (var levelFive in levelFour.Children.OrderBy(l => l.AccountNumber))
                                             {
@@ -232,7 +240,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                                         ? gl.Debit - gl.Credit
                                                         : gl.Credit - gl.Debit);
                                                 table.Cell().Border(0.5f).Padding(3).AlignRight().Text(levelFiveBalance != 0 ? levelFiveBalance < 0 ? $"({Math.Abs(levelFiveBalance).ToString(SD.Two_Decimal_Format)})" : levelFiveBalance.ToString(SD.Two_Decimal_Format) : null).FontColor(levelFiveBalance < 0 ? Colors.Red.Medium : Colors.Black);
-                                                subTotal += levelFourBalance;
+                                                subTotal += NetToParent(levelFive, levelTwo, levelFiveBalance);
                                             }
                                         }
                                     }
@@ -241,7 +249,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                     table.Cell().ColumnSpan(4).BorderTop(0.5f).BorderRight(0.5f).BorderBottom(0.5f).Padding(3).Text($"TOTAL {levelTwo.AccountName.ToUpper()}").SemiBold();
 
                                     table.Cell().Border(0.5f).Padding(3).AlignRight().Text(subTotal != 0 ? subTotal < 0 ? $"({Math.Abs(subTotal).ToString(SD.Two_Decimal_Format)})" : subTotal.ToString(SD.Two_Decimal_Format) : null).FontColor(subTotal < 0 ? Colors.Red.Medium : Colors.Black).SemiBold();
-                                    grandTotal += subTotal;
+                                    grandTotal += NetToParent(levelTwo, record, subTotal);
 
                                 }
 
@@ -419,12 +427,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 }
                 row++;
 
-                if (nibitsForYearToDate.Select(nibit => nibit.Month).Distinct().Count() < monthDate.Month)
+                if (nibitForThePeriod is null)
                 {
-                    var note = nibitForThePeriod is null
-                        ? "Monthly NIBIT is unavailable until month-end close. Year-to-date NIBIT includes closed months only."
-                        : "Year-to-date NIBIT is incomplete until all months through the selected month are closed.";
-                    AddCloseNote(worksheet.Cells[row, 1, row, 7], note);
+                    AddCloseNote(worksheet.Cells[row, 1, row, 7],
+                        "Monthly and year-to-date NIBIT are unavailable until month-end close.");
                 }
 
                 row += 2;
@@ -518,8 +524,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                 worksheet.Cells[row, 4].Value = levelFour.AccountName;
                                 worksheet.Cells[row, 6].Value = levelFourMonthToDateBalance != 0 ? levelFourMonthToDateBalance : null;
                                 worksheet.Cells[row, 7].Value = levelFourYearToDateBalance != 0 ? levelFourYearToDateBalance : null;
-                                subTotalMonthToDate += levelFourMonthToDateBalance;
-                                subTotalYearToDate += levelFourYearToDateBalance;
+                                subTotalMonthToDate += NetToParent(levelFour, levelTwo, levelFourMonthToDateBalance);
+                                subTotalYearToDate += NetToParent(levelFour, levelTwo, levelFourYearToDateBalance);
                                 row++;
 
                                 foreach (var levelFive in visibleLevelFiveAccounts)
@@ -529,8 +535,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                     var levelFiveYearToDateBalance = yearToDateAccountBalances[levelFive.AccountNumber].Sum();
                                     worksheet.Cells[row, 6].Value = levelFiveMonthToDateBalance != 0 ? levelFiveMonthToDateBalance : null;
                                     worksheet.Cells[row, 7].Value = levelFiveYearToDateBalance != 0 ? levelFiveYearToDateBalance : null;
-                                    subTotalMonthToDate += levelFiveMonthToDateBalance;
-                                    subTotalYearToDate += levelFiveYearToDateBalance;
+                                    subTotalMonthToDate += NetToParent(levelFive, levelTwo, levelFiveMonthToDateBalance);
+                                    subTotalYearToDate += NetToParent(levelFive, levelTwo, levelFiveYearToDateBalance);
                                     row++;
                                 }
                             }
@@ -548,16 +554,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         worksheet.Cells[row, 6, row, 7].Style.Font.Bold = true;
                         worksheet.Cells[row, 6, row, 7].Style.Border.Top.Style = ExcelBorderStyle.Thin;
                         worksheet.Cells[row, 6, row, 7].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
-                        if (levelTwo.AccountName == "Other Expense")
-                        {
-                            grandTotalMonthToDate -= subTotalMonthToDate;
-                            grandTotalYearToDate -= subTotalYearToDate;
-                        }
-                        else
-                        {
-                            grandTotalMonthToDate += subTotalMonthToDate;
-                            grandTotalYearToDate += subTotalYearToDate;
-                        }
+                        grandTotalMonthToDate += NetToParent(levelTwo, account, subTotalMonthToDate);
+                        grandTotalYearToDate += NetToParent(levelTwo, account, subTotalYearToDate);
                         row++;
                     }
 
@@ -595,7 +593,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 worksheet.Cells[row + 1, 1].Value = "NIBIT";
                 worksheet.Cells[row + 1, 6].Value = nibitForThePeriod?.NetIncome != 0 ? nibitForThePeriod?.NetIncome : null;
-                var nibitYearToDate = nibitsForYearToDate.Sum(n => n.NetIncome);
+                // Year-to-date NIBIT is shown only once the selected month is closed, so every month in the sum is closed.
+                var nibitYearToDate = nibitForThePeriod is null ? 0m : nibitsForYearToDate.Sum(n => n.NetIncome);
                 worksheet.Cells[row + 1, 7].Value = nibitYearToDate != 0 ? nibitYearToDate : null;
                 worksheet.Cells[row + 1, 1].Style.Font.Bold = true;
                 worksheet.Cells[row + 1, 6, row + 1, 7].Style.Font.Bold = true;
@@ -841,151 +840,270 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     return BadRequest();
                 }
 
-                var firstDayOfMonth = new DateOnly(monthDate.Year, monthDate.Month, 1);
-                var lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
+                var monthEnd = new DateOnly(monthDate.Year, monthDate.Month, 1).AddMonths(1).AddDays(-1);
+                var yearStart = new DateOnly(monthDate.Year, 1, 1);
 
-                var generalLedgers = await _dbContext.FilprideGeneralLedgerBooks
+                // Same filter and grouping as the Trial Balance; all entries up to monthEnd equal its ending balance.
+                var ledgerTotals = await _dbContext.FilprideGeneralLedgerBooks
+                    .Where(entry => entry.IsPosted && entry.Date <= monthEnd)
+                    .GroupBy(entry => entry.AccountId)
+                    .Select(entries => new
+                    {
+                        AccountId = entries.Key,
+                        YearDebitTotal = entries.Sum(entry => entry.Date >= yearStart ? entry.Debit : 0m),
+                        YearCreditTotal = entries.Sum(entry => entry.Date >= yearStart ? entry.Credit : 0m),
+                        DebitTotal = entries.Sum(entry => entry.Debit),
+                        CreditTotal = entries.Sum(entry => entry.Credit)
+                    })
+                    .ToDictionaryAsync(totals => totals.AccountId, cancellationToken);
+
+                var accounts = await _dbContext.FilprideChartOfAccounts
                     .IgnoreQueryFilters()
-                    .Include(gl => gl.Account) // Level 4
-                    .ThenInclude(ac => ac.ParentAccount) // Level 3
-                    .ThenInclude(ac => ac!.ParentAccount) // Level 2
-                    .ThenInclude(ac => ac!.ParentAccount) // Level 1
-                    .Where(gl =>
-                        gl.Date >= firstDayOfMonth &&
-                        gl.Date <= lastDayOfMonth)
+                    .AsNoTracking()
                     .ToListAsync(cancellationToken);
 
-                if (!generalLedgers.Any())
+                var childrenByParentId = accounts.ToLookup(account => account.ParentAccountId);
+                var balances = new Dictionary<int, (decimal Ytd, bool HasActivity)>();
+
+                (decimal Ytd, bool HasActivity) ComputeBalance(FilprideChartOfAccount account)
+                {
+                    var ytd = 0m;
+                    var hasActivity = false;
+
+                    if (ledgerTotals.TryGetValue(account.AccountId, out var totals))
+                    {
+                        var sign = account.NormalBalance == nameof(NormalBalance.Debit) ? 1 : -1;
+                        var isBalanceSheet = account.FinancialStatementType == nameof(FinancialStatementType.BalanceSheet);
+                        var ytdDebit = isBalanceSheet ? totals.DebitTotal : totals.YearDebitTotal;
+                        var ytdCredit = isBalanceSheet ? totals.CreditTotal : totals.YearCreditTotal;
+
+                        ytd = sign * (ytdDebit - ytdCredit);
+                        hasActivity = ytdDebit != 0 || ytdCredit != 0;
+                    }
+
+                    foreach (var child in childrenByParentId[account.AccountId])
+                    {
+                        var childBalance = ComputeBalance(child);
+                        ytd += NetToParent(child, account, childBalance.Ytd);
+                        hasActivity |= childBalance.HasActivity;
+                    }
+
+                    balances[account.AccountId] = (ytd, hasActivity);
+                    return balances[account.AccountId];
+                }
+
+                var levelOneAccounts = accounts
+                    .Where(account => account.Level == 1)
+                    .OrderBy(account => account.AccountNumber)
+                    .ToList();
+
+                foreach (var account in levelOneAccounts)
+                {
+                    ComputeBalance(account);
+                }
+
+                var visibleAccounts = accounts
+                    .Where(account => balances.TryGetValue(account.AccountId, out var balance) && balance.HasActivity)
+                    .ToList();
+
+                if (visibleAccounts.Count == 0)
                 {
                     TempData["info"] = "No Record Found";
                     return RedirectToAction(nameof(LevelOneReport));
                 }
 
-                using var package = new ExcelPackage();
-                var worksheet = package.Workbook.Worksheets.Add("Level One");
+                var balanceSheetAccounts = levelOneAccounts
+                    .Where(account => account.FinancialStatementType == nameof(FinancialStatementType.BalanceSheet))
+                    .ToList();
+                var profitAndLossAccounts = levelOneAccounts.Except(balanceSheetAccounts).ToList();
+
+                // Liabilities and Equity are the credit-normal balance sheet accounts.
+                var totalLiabilitiesAndEquity = balanceSheetAccounts
+                    .Where(account => account.NormalBalance == nameof(NormalBalance.Credit))
+                    .Sum(account => balances[account.AccountId].Ytd);
+
+                var nibitsForYearToDate = await _dbContext.FilprideMonthlyNibits
+                    .Where(m => m.Year == monthDate.Year &&
+                                m.Month <= monthDate.Month)
+                    .ToListAsync(cancellationToken);
+
+                // The P&L amounts are year-to-date, so NIBIT is too; it exists only once the selected month is closed.
+                decimal? nibit = nibitsForYearToDate.Any(m => m.Month == monthDate.Month)
+                    ? nibitsForYearToDate.Sum(m => m.NetIncome)
+                    : null;
+
+                var deepestLevel = visibleAccounts.Max(account => account.Level);
                 var currencyFormat = "#,##0.00_);[Red](#,##0.00)";
-                worksheet.View.FreezePanes(5, 1);
-                var row = 1;
 
-                #region == Top of Header ==
+                using var package = new ExcelPackage();
 
-                using (var range = worksheet.Cells[row, 1, row, 4])
+                await AddLevelAccountSheet("ALL", deepestLevel);
+
+                for (var maxLevel = deepestLevel - 1; maxLevel >= 1; maxLevel--)
                 {
-                    range.Merge = true;
-                    range.Value = _brandingOptions.LegalName;
-                    range.Style.Font.Bold = true;
-                }
-                row++;
-
-                var imagePath = _documentLogoPath;
-                var imageFile = new FileInfo(imagePath);
-
-                if (imageFile.Exists)
-                {
-                    var picture = await worksheet.Drawings.AddPictureAsync(Guid.NewGuid().ToString(), imageFile);
-                    picture.SetPosition(1, 15, 1, -85);
-                    picture.SetSize(330, 75);
+                    await AddLevelAccountSheet($"Level {maxLevel}", maxLevel);
                 }
 
-                worksheet.Row(row).Height = 80;
-
-                using (var range = worksheet.Cells[row, 1, row, 4])
+                async Task AddLevelAccountSheet(string sheetName, int maxLevel)
                 {
-                    range.Merge = true;
-                }
-                row++;
-                using (var range = worksheet.Cells[row, 1, row, 4])
-                {
-                    range.Merge = true;
-                    range.Value = "Level 1";
-                    range.Style.Font.Bold = true;
-                }
-                row++;
-                using (var range = worksheet.Cells[row, 1, row, 4])
-                {
-                    range.Merge = true;
-                    range.Value = "As of " + monthDate.ToString("MMM yyyy");
-                }
-                row++;
+                    var amountColumn = maxLevel + 1;
+                    var worksheet = package.Workbook.Worksheets.Add(sheetName);
+                    worksheet.View.FreezePanes(5, 1);
+                    var row = 1;
 
-                using (var range = worksheet.Cells[row, 1, row, 4])
-                {
-                    range.Merge = true;
-                    range.Value = $"Date and Time Generated: {DateTimeHelper.GetCurrentPhilippineTime()}";
-                }
-                row++;
-                using (var range = worksheet.Cells[1, 1, row, 4])
-                {
-                    range.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                }
+                    #region == Top of Header ==
 
-                #endregion
-
-                row++;
-
-                worksheet.Cells[row, 1].Value = "ACCOUNT NUMBER";
-                worksheet.Cells[row, 2].Value = "ACCOUNT NAME";
-                worksheet.Cells[row, 1, row, 2].Style.Font.Bold = true;
-                row++;
-
-                var groupByLevelOne = generalLedgers
-                    .OrderBy(gl => gl.Account.AccountNumber)
-                    .GroupBy(gl =>
+                    using (var range = worksheet.Cells[row, 1, row, amountColumn])
                     {
-                        // Traverse the account hierarchy to find the top-level parent account
-                        var currentAccount = gl.Account;
-                        while (currentAccount.ParentAccount != null)
-                        {
-                            currentAccount = currentAccount.ParentAccount;
-                        }
-                        // Return the top-level parent account (mother account)
-                        return new { currentAccount.AccountNumber, currentAccount.AccountName };
-                    });
-
-                decimal nibit = 0;
-                foreach (var gl in groupByLevelOne)
-                {
-                    worksheet.Cells[row, 1].Value = gl.Key.AccountNumber;
-                    worksheet.Cells[row, 2].Value = gl.Key.AccountName;
-                    if (gl.First().Account.FinancialStatementType == nameof(FinancialStatementType.BalanceSheet))
-                    {
-                        worksheet.Cells[row, 3].Value = gl.Sum(g => g.Account.NormalBalance == nameof(NormalBalance.Debit)
-                            ? g.Debit - g.Credit
-                            : g.Credit - g.Debit);
-                        worksheet.Cells[row, 3].Style.Numberformat.Format = currencyFormat;
-                        worksheet.Cells[row, 3].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
+                        range.Merge = true;
+                        range.Value = _brandingOptions.LegalName;
+                        range.Style.Font.Bold = true;
                     }
-                    else
+                    row++;
+
+                    var imagePath = _documentLogoPath;
+                    var imageFile = new FileInfo(imagePath);
+
+                    if (imageFile.Exists)
                     {
-                        worksheet.Cells[row, 4].Value = gl.Sum(g => g.Account.NormalBalance == nameof(NormalBalance.Debit)
-                            ? g.Debit - g.Credit
-                            : g.Credit - g.Debit);
-                        worksheet.Cells[row, 4].Style.Numberformat.Format = currencyFormat;
-                        worksheet.Cells[row, 4].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
-
-                        if (nibit == 0)
-                        {
-                            nibit += (decimal)worksheet.Cells[row, 4].Value;
-                            row++;
-                            continue;
-                        }
-
-                        nibit -= (decimal)worksheet.Cells[row, 4].Value;
+                        var picture = await worksheet.Drawings.AddPictureAsync(Guid.NewGuid().ToString(), imageFile);
+                        picture.SetPosition(1, 15, 1, -85);
+                        picture.SetSize(330, 75);
                     }
+
+                    worksheet.Row(row).Height = 80;
+
+                    using (var range = worksheet.Cells[row, 1, row, amountColumn])
+                    {
+                        range.Merge = true;
+                    }
+                    row++;
+                    using (var range = worksheet.Cells[row, 1, row, amountColumn])
+                    {
+                        range.Merge = true;
+                        range.Value = "BALANCE SHEET";
+                        range.Style.Font.Bold = true;
+                    }
+                    row++;
+                    using (var range = worksheet.Cells[row, 1, row, amountColumn])
+                    {
+                        range.Merge = true;
+                        range.Value = "As of " + monthDate.ToString("MMM yyyy");
+                    }
+                    row++;
+
+                    using (var range = worksheet.Cells[row, 1, row, amountColumn])
+                    {
+                        range.Merge = true;
+                        range.Value = $"Date and Time Generated: {DateTimeHelper.GetCurrentPhilippineTime()}";
+                    }
+                    row++;
+                    using (var range = worksheet.Cells[1, 1, row, amountColumn])
+                    {
+                        range.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    }
+
+                    #endregion
 
                     row++;
+
+                    for (var level = 1; level <= maxLevel; level++)
+                    {
+                        worksheet.Cells[row, level].Value = $"L{level}";
+                    }
+                    worksheet.Cells[row, 1, row, maxLevel].Style.Font.Bold = true;
+                    row++;
+
+                    void WriteAccountRows(FilprideChartOfAccount account)
+                    {
+                        var balance = balances[account.AccountId];
+                        if (!balance.HasActivity)
+                        {
+                            return;
+                        }
+
+                        // Accounts at the sheet's last level show their rolled-up total without children.
+                        var children = account.Level >= maxLevel
+                            ? []
+                            : childrenByParentId[account.AccountId]
+                                .Where(child => balances[child.AccountId].HasActivity)
+                                .OrderBy(child => child.AccountNumber)
+                                .ToList();
+
+                        worksheet.Cells[row, account.Level].Value = account.AccountName;
+
+                        if (children.Count == 0)
+                        {
+                            worksheet.Cells[row, amountColumn].Value = balance.Ytd;
+                            worksheet.Cells[row, amountColumn].Style.Numberformat.Format = currencyFormat;
+                            row++;
+                            return;
+                        }
+
+                        row++;
+
+                        foreach (var child in children)
+                        {
+                            WriteAccountRows(child);
+                        }
+
+                        worksheet.Cells[row, account.Level].Value = $"Total {account.AccountName}";
+                        worksheet.Cells[row, amountColumn].Value = balance.Ytd;
+                        worksheet.Cells[row, amountColumn].Style.Numberformat.Format = currencyFormat;
+                        worksheet.Cells[row, account.Level, row, amountColumn].Style.Font.Bold = true;
+                        row++;
+                    }
+
+                    void WriteTotalRow(string label, decimal? amount)
+                    {
+                        worksheet.Cells[row, 1].Value = label;
+                        worksheet.Cells[row, amountColumn].Value = amount;
+                        worksheet.Cells[row, amountColumn].Style.Numberformat.Format = currencyFormat;
+                        worksheet.Cells[row, 1, row, amountColumn].Style.Font.Bold = true;
+                        row++;
+                    }
+
+                    foreach (var account in balanceSheetAccounts)
+                    {
+                        WriteAccountRows(account);
+                    }
+
+                    WriteTotalRow("Total Liability and Stockholder's Equity", totalLiabilitiesAndEquity);
+
+                    row++;
+
+                    using (var range = worksheet.Cells[row, 1, row + 1, amountColumn])
+                    {
+                        worksheet.Cells[row, 1, row, amountColumn].Merge = true;
+                        worksheet.Cells[row, 1].Value = "PROFIT AND LOSS STATEMENT";
+                        worksheet.Cells[row + 1, 1, row + 1, amountColumn].Merge = true;
+                        worksheet.Cells[row + 1, 1].Value = "For the Period Ended " + monthDate.ToString("MMM yyyy");
+                        range.Style.Font.Bold = true;
+                        range.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    }
+                    row += 2;
+
+                    foreach (var account in profitAndLossAccounts)
+                    {
+                        WriteAccountRows(account);
+                    }
+
+                    WriteTotalRow("NIBIT/CURRENT INCOME", nibit);
+
+                    if (nibit is null)
+                    {
+                        AddCloseNote(worksheet.Cells[row, 1, row, amountColumn],
+                            "NIBIT is unavailable until month-end close.");
+                    }
+
+                    // Narrow level columns; names spill right into empty cells, the last level column holds the overflow.
+                    for (var column = 1; column < maxLevel; column++)
+                    {
+                        worksheet.Column(column).Width = 4;
+                    }
+                    worksheet.Column(maxLevel).Width = 40;
+                    worksheet.Column(amountColumn).Width = 20;
                 }
-
-                worksheet.Cells[row, 2].Value = "NIBIT";
-                worksheet.Cells[row, 4].Value = nibit;
-                worksheet.Cells[row, 4].Style.Numberformat.Format = currencyFormat;
-                worksheet.Cells[row, 4].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
-
-                worksheet.Cells.AutoFitColumns();
-
-                worksheet.Column(1).Width = 17;
-                worksheet.Column(2).Width = 23;
-                worksheet.Column(3).Width = 17;
 
                 #region -- Audit Trail --
 
@@ -996,7 +1114,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 var excelBytes = await package.GetAsByteArrayAsync(cancellationToken);
 
-                return File(excelBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Level One Report_{DateTimeHelper.GetCurrentPhilippineTime():yyyyddMMHHmmss}.xlsx");
+                return File(excelBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Level Account Report_{DateTimeHelper.GetCurrentPhilippineTime():yyyyddMMHHmmss}.xlsx");
             }
             catch (Exception ex)
             {
@@ -1686,7 +1804,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                                         ? gl.Debit - gl.Credit
                                                         : gl.Credit - gl.Debit);
                                                 table.Cell().Border(0.5f).Padding(3).AlignRight().Text(levelFourBalance != 0 ? levelFourBalance < 0 ? $"({Math.Abs(levelFourBalance).ToString(SD.Two_Decimal_Format)})" : levelFourBalance.ToString(SD.Two_Decimal_Format) : null).FontColor(levelFourBalance < 0 ? Colors.Red.Medium : Colors.Black);
-                                                subTotal += levelFourBalance;
+                                                subTotal += NetToParent(levelFour, levelTwo, levelFourBalance);
 
                                                 foreach (var levelFive in levelFour.Children.OrderBy(l => l.AccountNumber))
                                                 {
@@ -1698,7 +1816,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                                             ? gl.Debit - gl.Credit
                                                             : gl.Credit - gl.Debit);
                                                     table.Cell().Border(0.5f).Padding(3).AlignRight().Text(levelFiveBalance != 0 ? levelFiveBalance < 0 ? $"({Math.Abs(levelFiveBalance).ToString(SD.Two_Decimal_Format)})" : levelFiveBalance.ToString(SD.Two_Decimal_Format) : null).FontColor(levelFiveBalance < 0 ? Colors.Red.Medium : Colors.Black);
-                                                    subTotal += levelFourBalance;
+                                                    subTotal += NetToParent(levelFive, levelTwo, levelFiveBalance);
                                                 }
                                             }
                                         }
@@ -1714,7 +1832,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                         table.Cell().ColumnSpan(4).BorderTop(0.5f).BorderRight(0.5f).BorderBottom(0.5f).Padding(3).Text($"TOTAL {levelTwo.AccountName.ToUpper()}").SemiBold();
 
                                         table.Cell().Border(0.5f).Padding(3).AlignRight().Text(subTotal != 0 ? subTotal < 0 ? $"({Math.Abs(subTotal).ToString(SD.Two_Decimal_Format)})" : subTotal.ToString(SD.Two_Decimal_Format) : null).FontColor(subTotal < 0 ? Colors.Red.Medium : Colors.Black).SemiBold();
-                                        grandTotal += subTotal;
+                                        grandTotal += NetToParent(levelTwo, record, subTotal);
                                     }
 
                                     table.Cell().ColumnSpan(5).Border(0.5f).Padding(3).Text($"TOTAL {record.AccountName.ToUpper()}").Bold();
@@ -1955,7 +2073,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                 worksheet.Cells[row, 4].Value = levelFour.AccountName;
                                 var levelFourBalance = accountBalances.GetValueOrDefault(levelFour.AccountNumber);
                                 worksheet.Cells[row, 6].Value = levelFourBalance != 0 ? levelFourBalance : null;
-                                subTotal += levelFourBalance;
+                                subTotal += NetToParent(levelFour, levelTwo, levelFourBalance);
                                 row++;
 
                                 foreach (var levelFive in levelFour.Children.OrderBy(l => l.AccountNumber))
@@ -1963,7 +2081,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                     worksheet.Cells[row, 5].Value = levelFive.AccountName;
                                     var levelFiveBalance = accountBalances.GetValueOrDefault(levelFive.AccountNumber);
                                     worksheet.Cells[row, 6].Value = levelFiveBalance != 0 ? levelFiveBalance : null;
-                                    subTotal += levelFiveBalance;
+                                    subTotal += NetToParent(levelFive, levelTwo, levelFiveBalance);
                                     row++;
                                 }
                             }
@@ -1983,7 +2101,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         worksheet.Cells[row, 6].Style.Font.Bold = true;
                         worksheet.Cells[row, 6].Style.Border.Top.Style = ExcelBorderStyle.Thin;
                         worksheet.Cells[row, 6].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
-                        grandTotal += subTotal;
+                        grandTotal += NetToParent(levelTwo, account, subTotal);
                         row++;
                     }
 
