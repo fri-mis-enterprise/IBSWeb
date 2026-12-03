@@ -427,12 +427,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 }
                 row++;
 
-                if (nibitsForYearToDate.Select(nibit => nibit.Month).Distinct().Count() < monthDate.Month)
+                if (nibitForThePeriod is null)
                 {
-                    var note = nibitForThePeriod is null
-                        ? "Monthly NIBIT is unavailable until month-end close. Year-to-date NIBIT includes closed months only."
-                        : "Year-to-date NIBIT is incomplete until all months through the selected month are closed.";
-                    AddCloseNote(worksheet.Cells[row, 1, row, 7], note);
+                    AddCloseNote(worksheet.Cells[row, 1, row, 7],
+                        "Monthly and year-to-date NIBIT are unavailable until month-end close.");
                 }
 
                 row += 2;
@@ -595,7 +593,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 worksheet.Cells[row + 1, 1].Value = "NIBIT";
                 worksheet.Cells[row + 1, 6].Value = nibitForThePeriod?.NetIncome != 0 ? nibitForThePeriod?.NetIncome : null;
-                var nibitYearToDate = nibitsForYearToDate.Sum(n => n.NetIncome);
+                // Year-to-date NIBIT is shown only once the selected month is closed, so every month in the sum is closed.
+                var nibitYearToDate = nibitForThePeriod is null ? 0m : nibitsForYearToDate.Sum(n => n.NetIncome);
                 worksheet.Cells[row + 1, 7].Value = nibitYearToDate != 0 ? nibitYearToDate : null;
                 worksheet.Cells[row + 1, 1].Style.Font.Bold = true;
                 worksheet.Cells[row + 1, 6, row + 1, 7].Style.Font.Bold = true;
@@ -913,6 +912,32 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     return RedirectToAction(nameof(LevelOneReport));
                 }
 
+                var balanceSheetAccounts = levelOneAccounts
+                    .Where(account => account.FinancialStatementType == nameof(FinancialStatementType.BalanceSheet))
+                    .ToList();
+                var profitAndLossAccounts = levelOneAccounts.Except(balanceSheetAccounts).ToList();
+
+                // Liabilities and Equity are the credit-normal balance sheet accounts.
+                var totalLiabilitiesAndEquity = balanceSheetAccounts
+                    .Where(account => account.NormalBalance == nameof(NormalBalance.Credit))
+                    .Sum(account => balances[account.AccountId].Ytd);
+
+                // Equity here holds no retained earnings or current income, so this gap should equal the NIBIT below.
+                var totalAssets = balanceSheetAccounts
+                    .Where(account => account.NormalBalance == nameof(NormalBalance.Debit))
+                    .Sum(account => balances[account.AccountId].Ytd);
+                var netAssets = totalAssets - totalLiabilitiesAndEquity;
+
+                var nibitsForYearToDate = await _dbContext.FilprideMonthlyNibits
+                    .Where(m => m.Year == monthDate.Year &&
+                                m.Month <= monthDate.Month)
+                    .ToListAsync(cancellationToken);
+
+                // The P&L amounts are year-to-date, so NIBIT is too; it exists only once the selected month is closed.
+                decimal? nibit = nibitsForYearToDate.Any(m => m.Month == monthDate.Month)
+                    ? nibitsForYearToDate.Sum(m => m.NetIncome)
+                    : null;
+
                 var deepestLevel = visibleAccounts.Max(account => account.Level);
                 var currencyFormat = "#,##0.00_);[Red](#,##0.00)";
 
@@ -962,7 +987,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     using (var range = worksheet.Cells[row, 1, row, amountColumn])
                     {
                         range.Merge = true;
-                        range.Value = "Level Account";
+                        range.Value = "BALANCE SHEET";
                         range.Style.Font.Bold = true;
                     }
                     row++;
@@ -1035,9 +1060,49 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         row++;
                     }
 
-                    foreach (var account in levelOneAccounts)
+                    void WriteTotalRow(string label, decimal? amount)
+                    {
+                        worksheet.Cells[row, 1].Value = label;
+                        worksheet.Cells[row, amountColumn].Value = amount;
+                        worksheet.Cells[row, amountColumn].Style.Numberformat.Format = currencyFormat;
+                        worksheet.Cells[row, 1, row, amountColumn].Style.Font.Bold = true;
+                        row++;
+                    }
+
+                    foreach (var account in balanceSheetAccounts)
                     {
                         WriteAccountRows(account);
+                    }
+
+                    WriteTotalRow("Total Liability and Stockholder's Equity", totalLiabilitiesAndEquity);
+                    WriteTotalRow("Assets less Total Liabilities and Equity", netAssets);
+
+                    row++;
+
+                    using (var range = worksheet.Cells[row, 1, row + 1, amountColumn])
+                    {
+                        worksheet.Cells[row, 1, row, amountColumn].Merge = true;
+                        worksheet.Cells[row, 1].Value = "PROFIT AND LOSS STATEMENT";
+                        worksheet.Cells[row + 1, 1, row + 1, amountColumn].Merge = true;
+                        worksheet.Cells[row + 1, 1].Value = "For the Period Ended " + monthDate.ToString("MMM yyyy");
+                        range.Style.Font.Bold = true;
+                        range.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    }
+                    row += 2;
+
+                    foreach (var account in profitAndLossAccounts)
+                    {
+                        WriteAccountRows(account);
+                    }
+
+                    WriteTotalRow("NIBIT/CURRENT INCOME", nibit);
+                    worksheet.Cells[row - 1, amountColumn].Style.Font.UnderLine = true;
+                    worksheet.Cells[row - 1, amountColumn].Style.Font.UnderLineType = ExcelUnderLineType.Double;
+
+                    if (nibit is null)
+                    {
+                        AddCloseNote(worksheet.Cells[row, 1, row, amountColumn],
+                            "NIBIT is unavailable until month-end close.");
                     }
 
                     // Narrow level columns; names spill right into empty cells, the last level column holds the overflow.
