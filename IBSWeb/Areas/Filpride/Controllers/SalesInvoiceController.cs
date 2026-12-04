@@ -942,8 +942,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
             foreach (var item in selectedList)
             {
-                var vatableAmount = item.Customer?.VatType == SD.VatType_Vatable ? item.Amount / 1.12m : item.Amount;
-                var vatAmount = item.Customer?.VatType == SD.VatType_Vatable ? item.Amount - vatableAmount : 0m;
+                var vatableAmount = item.CustomerOrderSlip?.VatType == SD.VatType_Vatable ? item.Amount / 1.12m : item.Amount;
+                var vatAmount = item.CustomerOrderSlip?.VatType == SD.VatType_Vatable ? item.Amount - vatableAmount : 0m;
                 worksheet.Cells[row, 1].Value = item.OtherRefNo;
                 worksheet.Cells[row, 2].Value = item.Quantity;
                 worksheet.Cells[row, 3].Value = item.UnitPrice;
