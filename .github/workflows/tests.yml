@@ -1,0 +1,26 @@
+name: Tests
+
+on:
+  push:
+    branches: [ "dev-branch", "master" ]
+  pull_request:
+    branches: [ "dev-branch", "master" ]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Run tests
+      run: dotnet test IBS.Tests/IBS.Tests.csproj --configuration Release
