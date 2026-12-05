@@ -415,9 +415,7 @@ namespace IBS.DataAccess.Repository.Filpride
 
             if (si != null)
             {
-                si.AmountPaid -= paidAmount;
-                si.Balance += paidAmount;
-                UpdateSalesInvoicePaymentStatus(si);
+                si.ApplyPayment(-paidAmount);
 
                 await _db.SaveChangesAsync(cancellationToken);
             }
@@ -431,9 +429,7 @@ namespace IBS.DataAccess.Repository.Filpride
 
             if (sv != null)
             {
-                sv.AmountPaid -= paidAmount;
-                sv.Balance += paidAmount;
-                UpdateServiceInvoicePaymentStatus(sv);
+                sv.ApplyPayment(-paidAmount);
 
                 await _db.SaveChangesAsync(cancellationToken);
             }
@@ -475,9 +471,7 @@ namespace IBS.DataAccess.Repository.Filpride
             for (var i = 0; i < paidAmount.Length; i++)
             {
                 var salesInvoice = salesInvoices[id[i]];
-                salesInvoice.AmountPaid -= paidAmount[i];
-                salesInvoice.Balance += paidAmount[i];
-                UpdateSalesInvoicePaymentStatus(salesInvoice);
+                salesInvoice.ApplyPayment(-paidAmount[i]);
             }
 
             await _db.SaveChangesAsync(cancellationToken);
@@ -491,11 +485,7 @@ namespace IBS.DataAccess.Repository.Filpride
 
             if (si != null)
             {
-                var netDiscount = si.Amount - si.Discount + si.DebitAmount - si.CreditAmount;
-
-                si.AmountPaid += paidAmount;
-                si.Balance = netDiscount - si.AmountPaid;
-                UpdateSalesInvoicePaymentStatus(si);
+                si.ApplyPayment(paidAmount);
 
                 await _db.SaveChangesAsync(cancellationToken);
             }
@@ -512,9 +502,7 @@ namespace IBS.DataAccess.Repository.Filpride
                 throw new NullReferenceException("Invoice Not Found.");
             }
 
-            si.AmountPaid -= collectionReceiptDetail.Amount;
-            si.Balance += collectionReceiptDetail.Amount;
-            UpdateSalesInvoicePaymentStatus(si);
+            si.ApplyPayment(-collectionReceiptDetail.Amount);
 
             await _db.SaveChangesAsync(cancellationToken);
         }
@@ -530,9 +518,7 @@ namespace IBS.DataAccess.Repository.Filpride
                 throw new NullReferenceException("Invoice Not Found.");
             }
 
-            sv.AmountPaid -= collectionReceiptDetail.Amount;
-            sv.Balance += collectionReceiptDetail.Amount;
-            UpdateServiceInvoicePaymentStatus(sv);
+            sv.ApplyPayment(-collectionReceiptDetail.Amount);
 
             await _db.SaveChangesAsync(cancellationToken);
         }
@@ -546,12 +532,7 @@ namespace IBS.DataAccess.Repository.Filpride
                     .FirstOrDefaultAsync(p => p.SalesInvoiceNo == siValue, cancellationToken)
                                    ?? throw new NullReferenceException("SalesInvoice not found");
 
-                var netDiscount = salesInvoice.Amount - salesInvoice.Discount + salesInvoice.DebitAmount - salesInvoice.CreditAmount;
-
-                salesInvoice.AmountPaid += paidAmount[i];
-
-                salesInvoice.Balance = netDiscount - salesInvoice.AmountPaid;
-                UpdateSalesInvoicePaymentStatus(salesInvoice);
+                salesInvoice.ApplyPayment(paidAmount[i]);
             }
         }
 
@@ -563,27 +544,10 @@ namespace IBS.DataAccess.Repository.Filpride
 
             if (sv != null)
             {
-                decimal adjustedTotal = sv.Total - sv.Discount + sv.DebitAmount - sv.CreditAmount;
-
-                sv.AmountPaid += paidAmount;
-                sv.Balance = adjustedTotal - sv.AmountPaid;
-
-                UpdateServiceInvoicePaymentStatus(sv);
+                sv.ApplyPayment(paidAmount);
 
                 await _db.SaveChangesAsync(cancellationToken);
             }
-        }
-
-        private static void UpdateSalesInvoicePaymentStatus(FilprideSalesInvoice invoice)
-        {
-            invoice.IsPaid = invoice.Balance <= 0m;
-            invoice.PaymentStatus = invoice.Balance < 0m ? "OverPaid" : invoice.IsPaid ? "Paid" : "Pending";
-        }
-
-        private static void UpdateServiceInvoicePaymentStatus(FilprideServiceInvoice invoice)
-        {
-            invoice.IsPaid = invoice.Balance <= 0m;
-            invoice.PaymentStatus = invoice.Balance < 0m ? "OverPaid" : invoice.IsPaid ? "Paid" : "Pending";
         }
 
         public override async Task<IEnumerable<FilprideCollectionReceipt>> GetAllAsync(Expression<Func<FilprideCollectionReceipt, bool>>? filter, CancellationToken cancellationToken = default)

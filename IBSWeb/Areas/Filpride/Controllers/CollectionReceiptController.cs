@@ -4638,21 +4638,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                             BankId = record.BankId
                         });
 
-                    var netDiscount = getSalesInvoice.Amount - getSalesInvoice.Discount;
-
-                    getSalesInvoice.AmountPaid += total;
-                    getSalesInvoice.Balance = netDiscount - getSalesInvoice.AmountPaid;
-
-                    if (getSalesInvoice.Balance == 0 && getSalesInvoice.AmountPaid == netDiscount)
-                    {
-                        getSalesInvoice.IsPaid = true;
-                        getSalesInvoice.PaymentStatus = "Paid";
-                    }
-                    else if (getSalesInvoice.AmountPaid > netDiscount)
-                    {
-                        getSalesInvoice.IsPaid = true;
-                        getSalesInvoice.PaymentStatus = "OverPaid";
-                    }
+                    getSalesInvoice.ApplyPayment(total);
 
                     #endregion --Saving default value
 
@@ -4859,22 +4845,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                         if (!getSalesInvoice.IsPaid && !skipOuter)
                         {
-                            decimal netDiscount = getSalesInvoice.Amount - getSalesInvoice.Discount;
-
-                            getSalesInvoice.AmountPaid += record.SiAmount;
-
-                            getSalesInvoice.Balance = netDiscount - getSalesInvoice.AmountPaid;
-
-                            if (getSalesInvoice.Balance == 0 && getSalesInvoice.AmountPaid == netDiscount)
-                            {
-                                getSalesInvoice.IsPaid = true;
-                                getSalesInvoice.PaymentStatus = "Paid";
-                            }
-                            else if (getSalesInvoice.AmountPaid > netDiscount)
-                            {
-                                getSalesInvoice.IsPaid = true;
-                                getSalesInvoice.PaymentStatus = "OverPaid";
-                            }
+                            getSalesInvoice.ApplyPayment(record.SiAmount);
                         }
 
                         customerId = getSalesInvoice.CustomerId;
@@ -5140,21 +5111,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                             Status = nameof(CollectionReceiptStatus.Posted),
                         });
 
-                    var netDiscount = getSalesInvoice.Amount - getSalesInvoice.Discount;
-
-                    getSalesInvoice.AmountPaid += total;
-                    getSalesInvoice.Balance = netDiscount - getSalesInvoice.AmountPaid;
-
-                    if (getSalesInvoice.Balance == 0 && getSalesInvoice.AmountPaid == netDiscount)
-                    {
-                        getSalesInvoice.IsPaid = true;
-                        getSalesInvoice.PaymentStatus = "Paid";
-                    }
-                    else if (getSalesInvoice.AmountPaid > netDiscount)
-                    {
-                        getSalesInvoice.IsPaid = true;
-                        getSalesInvoice.PaymentStatus = "OverPaid";
-                    }
+                    getSalesInvoice.ApplyPayment(total);
 
                     #endregion --Saving default value
 
@@ -5407,22 +5364,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                         if (!salesInvoice.IsPaid && !skipOuter)
                         {
-                            decimal netDiscount = salesInvoice.Amount - salesInvoice.Discount;
-
-                            salesInvoice.AmountPaid += salesInvoice.Amount;
-
-                            salesInvoice.Balance = netDiscount - salesInvoice.AmountPaid;
-
-                            if (salesInvoice.Balance == 0 && salesInvoice.AmountPaid == netDiscount)
-                            {
-                                salesInvoice.IsPaid = true;
-                                salesInvoice.PaymentStatus = "Paid";
-                            }
-                            else if (salesInvoice.AmountPaid > netDiscount)
-                            {
-                                salesInvoice.IsPaid = true;
-                                salesInvoice.PaymentStatus = "OverPaid";
-                            }
+                            salesInvoice.ApplyPayment(salesInvoice.Amount);
                         }
 
                         customerId = salesInvoice.CustomerId;
@@ -5675,22 +5617,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                         if (!getSalesInvoice.IsPaid && !skipOuter)
                         {
-                            decimal netDiscount = getSalesInvoice.Amount - getSalesInvoice.Discount;
-
-                            getSalesInvoice.AmountPaid += record.SiAmount;
-
-                            getSalesInvoice.Balance = netDiscount - getSalesInvoice.AmountPaid;
-
-                            if (getSalesInvoice.Balance == 0 && getSalesInvoice.AmountPaid == netDiscount)
-                            {
-                                getSalesInvoice.IsPaid = true;
-                                getSalesInvoice.PaymentStatus = "Paid";
-                            }
-                            else if (getSalesInvoice.AmountPaid > netDiscount)
-                            {
-                                getSalesInvoice.IsPaid = true;
-                                getSalesInvoice.PaymentStatus = "OverPaid";
-                            }
+                            getSalesInvoice.ApplyPayment(record.SiAmount);
                         }
 
                         customerId = getSalesInvoice.CustomerId;
