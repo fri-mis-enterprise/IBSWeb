@@ -66,7 +66,10 @@ namespace IBS.Utility.Helpers
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    continue;
+                    throw new HttpRequestException(
+                        $"Could not load {year} holidays from Calendarific ({(int)response.StatusCode} {response.ReasonPhrase}). Please try again later.",
+                        null,
+                        response.StatusCode);
                 }
 
                 await using var jsonStream = await response.Content.ReadAsStreamAsync();
