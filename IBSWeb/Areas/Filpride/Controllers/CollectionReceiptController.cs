@@ -3118,7 +3118,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
             if (await _unitOfWork.IsPeriodPostedAsync(Module.CollectionReceipt, model.TransactionDate, cancellationToken))
             {
-                throw new ArgumentException($"Cannot post this record because the period {model.TransactionDate:MMM yyyy} is already closed.");
+                TempData["error"] = $"Cannot post this record because the period {model.TransactionDate:MMM yyyy} is already closed.";
+                return RedirectToAction(model.MultipleSVId?.Length > 0
+                    ? nameof(MultipleCollectionPrintForService)
+                    : isMultipleSi ? nameof(MultipleCollectionPrint) : nameof(Print), new { id });
             }
 
             if (model.Status != nameof(CollectionReceiptStatus.Pending) ||
