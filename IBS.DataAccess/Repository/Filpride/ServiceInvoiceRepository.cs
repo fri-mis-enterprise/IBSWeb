@@ -368,7 +368,7 @@ namespace IBS.DataAccess.Repository.Filpride
             if (model.VatType == SD.VatType_Vatable)
             {
                 netOfVatAmount = ComputeNetOfVat(model.Total);
-                vatAmount = ComputeVatAmount(netOfVatAmount);
+                vatAmount = model.Total - netOfVatAmount;
             }
             else
             {

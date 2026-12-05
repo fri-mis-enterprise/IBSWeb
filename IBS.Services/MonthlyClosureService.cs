@@ -305,7 +305,8 @@ namespace IBS.Services
                     nibitForThePeriod.BeginningBalance = beginning.EndingBalance;
                 }
 
-                nibitForThePeriod.EndingBalance = nibitForThePeriod.BeginningBalance + nibitForThePeriod.NetIncome + nibitForThePeriod.PriorPeriodAdjustment;
+                // Prior Period Adjustment is debit-normal contra equity, so its balance reduces retained earnings.
+                nibitForThePeriod.EndingBalance = nibitForThePeriod.BeginningBalance + nibitForThePeriod.NetIncome - nibitForThePeriod.PriorPeriodAdjustment;
 
                 await _dbContext.FilprideMonthlyNibits.AddAsync(nibitForThePeriod, cancellationToken);
                 await _dbContext.SaveChangesAsync(cancellationToken);

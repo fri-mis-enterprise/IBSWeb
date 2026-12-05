@@ -370,6 +370,12 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 foreach (AccountingEntryViewModel accountEntry in viewModel.AccountingEntries!)
                 {
+                    // VAT is the remainder of the gross so the debits always equal the payable and withholding credits.
+                    if (accountEntry.Vatable)
+                    {
+                        accountEntry.VatAmount = accountEntry.Amount - accountEntry.NetOfVatAmount;
+                    }
+
                     string[] parts = accountEntry.AccountTitle.Split(' ', 2); // Split into at most two parts
                     string accountNo = parts[0];
                     string accountName = parts[1];
@@ -965,6 +971,12 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 foreach (AccountingEntryViewModel accountEntry in viewModel.AccountingEntries!)
                 {
+                    // VAT is the remainder of the gross so the debits always equal the payable and withholding credits.
+                    if (accountEntry.Vatable)
+                    {
+                        accountEntry.VatAmount = accountEntry.Amount - accountEntry.NetOfVatAmount;
+                    }
+
                     string[] parts = accountEntry.AccountTitle.Split(' ', 2); // Split into at most two parts
                     string accountNo = parts[0];
                     string accountName = parts[1];

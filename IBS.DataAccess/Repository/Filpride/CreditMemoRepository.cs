@@ -157,7 +157,7 @@ namespace IBS.DataAccess.Repository.Filpride
                 if (customerOrderSlip.VatType == SD.VatType_Vatable)
                 {
                     netOfVatAmount = ComputeNetOfVat(Math.Abs(model.CreditAmount)) * -1m;
-                    vatAmount = ComputeVatAmount(Math.Abs(netOfVatAmount)) * -1m;
+                    vatAmount = (Math.Abs(model.CreditAmount) - Math.Abs(netOfVatAmount)) * -1m;
                 }
                 else
                 {
@@ -288,7 +288,7 @@ namespace IBS.DataAccess.Repository.Filpride
                 if (serviceInvoice.VatType == SD.VatType_Vatable)
                 {
                     netOfVatAmount = ComputeNetOfVat(Math.Abs(model.CreditAmount)) * -1m;
-                    vatAmount = ComputeVatAmount(Math.Abs(netOfVatAmount)) * -1m;
+                    vatAmount = (Math.Abs(model.CreditAmount) - Math.Abs(netOfVatAmount)) * -1m;
                 }
                 else
                 {

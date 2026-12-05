@@ -50,6 +50,23 @@ function roundToFour(number) {
     return Number.parseFloat((parseNumber(number)).toFixed(4)) || 0;
 }
 
+// Scales entries by ratio, rounding each line to the 4 decimals that get saved, and puts the rounding
+// remainder on the last debit line so the debits equal the credits exactly.
+function scaleEntriesBalanced(entries, ratio) {
+    var lines = entries.map(function (entry) {
+        return { entry: entry, debit: roundToFour(entry.debit * ratio), credit: roundToFour(entry.credit * ratio) };
+    });
+    var debitTotal = roundToFour(lines.reduce(function (sum, line) { return sum + line.debit; }, 0));
+    var creditTotal = roundToFour(lines.reduce(function (sum, line) { return sum + line.credit; }, 0));
+    var lastDebitLine = lines.filter(function (line) { return line.debit !== 0; }).pop();
+    if (lastDebitLine) {
+        lastDebitLine.debit = roundToFour(lastDebitLine.debit + creditTotal - debitTotal);
+        debitTotal = creditTotal;
+    }
+
+    return { lines: lines, debitTotal: debitTotal, creditTotal: creditTotal };
+}
+
 function parseNumber(formattedNum) {
     return parseFloat(String(formattedNum).replace(/,/g, '')) || 0;
 }

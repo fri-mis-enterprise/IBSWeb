@@ -1077,6 +1077,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     });
                 }
 
+                if (details.Sum(detail => detail.Debit) != details.Sum(detail => detail.Credit))
+                {
+                    throw new InvalidOperationException("Debit and Credit totals must be equal.");
+                }
+
                 await _dbContext.FilprideCheckVoucherDetails.AddRangeAsync(details, cancellationToken);
                 await _unitOfWork.SaveAsync(cancellationToken);
                 #endregion -- Check Voucher Details --
@@ -1545,6 +1550,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         SubAccountId = subAccountId,
                         SubAccountName = subAccountName,
                     });
+                }
+
+                if (checkVoucherDetails.Sum(detail => detail.Debit) != checkVoucherDetails.Sum(detail => detail.Credit))
+                {
+                    throw new InvalidOperationException("Debit and Credit totals must be equal.");
                 }
 
                 await _dbContext.FilprideCheckVoucherDetails.AddRangeAsync(checkVoucherDetails, cancellationToken);

@@ -6,6 +6,21 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 
 ---
 
+## [v5.7.0] - 2026-12-03
+
+### Changed
+- Redesign the Filpride Level One Excel export as the Level Account report. It shows year-to-date balances for every account level with rolled-up totals, one sheet for all levels plus one sheet per level, separate Balance Sheet and Profit and Loss sections, and a check of net assets against NIBIT.
+- Require journal entries to balance exactly at the stored four decimals before they post, instead of after rounding the totals to two decimals.
+- Show monthly and year-to-date NIBIT in the Filpride Profit and Loss Excel export only after the selected month is closed.
+
+### Fixed
+- Subtract contra accounts (normal balance opposite their parent's) from parent totals in the Filpride Profit and Loss and Balance Sheet reports, and count level-five balances correctly in Profit and Loss subtotals.
+- Compute VAT as the gross amount less the net-of-VAT amount in delivery receipts, receiving reports, service invoices, credit and debit memos, and non-trade check voucher invoices, so sales or purchases plus VAT always equal the gross amount.
+- Rebalance non-trade check voucher payment entries after rounding to four decimals so the debits equal the Cash in Bank credit, and reject payments whose debits and credits differ.
+- Subtract the Prior Period Adjustment from retained earnings at month-end close.
+
+---
+
 ## [v5.6.1] - 2026-11-24
 
 ### Changed
