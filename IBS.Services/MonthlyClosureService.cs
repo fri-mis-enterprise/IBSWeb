@@ -119,6 +119,32 @@ namespace IBS.Services
                 throw new InvalidOperationException(
                     $"Close {unclosedPeriod:MMMM yyyy} before closing {monthDate:MMMM yyyy}.");
             }
+
+            if (monthDate.Month != 1)
+            {
+                return;
+            }
+
+            var hasEarlierClosedPeriod = await _dbContext.FilprideGlPeriodBalances
+                .AnyAsync(b => b.IsClosed && b.FiscalYear < monthDate.Year, cancellationToken);
+
+            if (!hasEarlierClosedPeriod)
+            {
+                return;
+            }
+
+            var previousPeriod = monthDate.AddMonths(-1);
+            var isPreviousPeriodClosed = await _dbContext.FilprideGlPeriodBalances
+                .AnyAsync(b =>
+                    b.IsClosed &&
+                    b.FiscalYear == previousPeriod.Year &&
+                    b.FiscalPeriod == previousPeriod.Month, cancellationToken);
+
+            if (!isPreviousPeriodClosed)
+            {
+                throw new InvalidOperationException(
+                    $"Close {previousPeriod:MMMM yyyy} before closing {monthDate:MMMM yyyy}.");
+            }
         }
 
         private async Task AutoReversalForCvWithoutDcrDate(DateOnly periodMonth, CancellationToken cancellationToken)
