@@ -32,8 +32,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
         private readonly ILogger<CheckVoucherNonTradeInvoiceController> _logger;
 
-        private readonly ICacheService _cacheService;
-
         private readonly CheckVoucherDocumentationService _documentationService;
 
         private const string FilterTypeClaimType = "CheckVoucherNonTradePayrollInvoice.FilterType";
@@ -43,7 +41,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
             ApplicationDbContext dbContext,
             ICloudStorageService cloudStorageService,
             ILogger<CheckVoucherNonTradeInvoiceController> logger,
-            ICacheService cacheService,
             CheckVoucherDocumentationService documentationService)
         {
             _unitOfWork = unitOfWork;
@@ -51,7 +48,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
             _dbContext = dbContext;
             _cloudStorageService = cloudStorageService;
             _logger = logger;
-            _cacheService = cacheService;
             _documentationService = documentationService;
         }
 

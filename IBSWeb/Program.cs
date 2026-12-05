@@ -102,7 +102,6 @@ builder.Services.Configure<GCSConfigOptions>(builder.Configuration);
 builder.Services.AddScoped<IGoogleDriveService, GoogleDriveService>();
 builder.Services.AddScoped<IHubConnectionRepository, HubConnectionRepository>();
 builder.Services.AddScoped<IMonthlyClosureService, MonthlyClosureService>();
-builder.Services.AddSingleton<ICacheService, MemoryCacheService>();
 builder.Services.AddSingleton<ICloudStorageService, CloudStorageService>();
 builder.Services.AddScoped<ISubAccountResolver, SubAccountResolver>();
 builder.Services.AddScoped<ITransactionMasterControlService, TransactionMasterControlService>();
@@ -111,11 +110,6 @@ builder.Services.AddScoped<DailyService>();
 
 // SignalR
 builder.Services.AddSignalR();
-
-builder.Services.AddMemoryCache(options =>
-{
-    options.SizeLimit = 1024 * 1024 * 100; // 100MB cap
-});
 
 if (builder.Environment.IsProduction())
 {

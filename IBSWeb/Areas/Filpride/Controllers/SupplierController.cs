@@ -25,21 +25,18 @@ namespace IBSWeb.Areas.Filpride.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ApplicationDbContext _dbContext;
         private readonly ICloudStorageService _cloudStorageService;
-        private readonly ICacheService _cacheService;
 
         public SupplierController(IUnitOfWork unitOfWork,
             ILogger<SupplierController> logger,
             UserManager<ApplicationUser> userManager,
             ApplicationDbContext dbContext,
-            ICloudStorageService cloudStorageService,
-            ICacheService cacheService)
+            ICloudStorageService cloudStorageService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _userManager = userManager;
             _dbContext = dbContext;
             _cloudStorageService = cloudStorageService;
-            _cacheService = cacheService;
         }
 
         private string GetUserFullName()
@@ -204,7 +201,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 model.CreatedBy = GetUserFullName();
                 await _unitOfWork.FilprideSupplier.AddAsync(model, cancellationToken);
                 await _unitOfWork.SaveAsync(cancellationToken);
-                await _cacheService.RemoveAsync("coa", cancellationToken);
 
                 #region -- Audit Trail Recording --
 
@@ -384,7 +380,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 model.EditedBy = GetUserFullName();
                 await _unitOfWork.FilprideSupplier.UpdateAsync(model, cancellationToken);
-                await _cacheService.RemoveAsync("coa", cancellationToken);
 
                 #region -- Audit Trail Recording --
 
@@ -469,7 +464,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
             {
                 supplier.IsActive = true;
                 await _unitOfWork.SaveAsync(cancellationToken);
-                await _cacheService.RemoveAsync("coa", cancellationToken);
 
                 #region --Audit Trail Recording
 
@@ -537,7 +531,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
             {
                 supplier.IsActive = false;
                 await _unitOfWork.SaveAsync(cancellationToken);
-                await _cacheService.RemoveAsync("coa", cancellationToken);
 
                 #region --Audit Trail Recording
 
