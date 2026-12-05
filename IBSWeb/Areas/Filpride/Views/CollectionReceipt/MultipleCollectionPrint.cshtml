@@ -447,7 +447,7 @@
                 if (result.isConfirmed) {
                     // Replace with the actual URL that you want to redirect to
                     var url = `@Url.Action("Post", "CollectionReceipt", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -469,7 +469,7 @@
                     const afterPrintHandler = () => {
                         window.removeEventListener('afterprint', afterPrintHandler);
                         var url = `@(Model.MultipleSVId != null ? Url.Action("PrintedMultipleCRForService", "CollectionReceipt", new { area = "Filpride" }) : Url.Action("PrintedMultipleCR", "CollectionReceipt", new { area = "Filpride" }))/${id}`;
-                        window.location.href = url;
+                        postWithToken(url);
                     };
 
                     window.addEventListener('afterprint', afterPrintHandler);
@@ -507,7 +507,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     let url = `@Url.Action("Unpost", "CollectionReceipt", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }

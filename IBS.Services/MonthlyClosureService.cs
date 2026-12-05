@@ -119,6 +119,32 @@ namespace IBS.Services
                 throw new InvalidOperationException(
                     $"Close {unclosedPeriod:MMMM yyyy} before closing {monthDate:MMMM yyyy}.");
             }
+
+            if (monthDate.Month != 1)
+            {
+                return;
+            }
+
+            var hasEarlierClosedPeriod = await _dbContext.FilprideGlPeriodBalances
+                .AnyAsync(b => b.IsClosed && b.FiscalYear < monthDate.Year, cancellationToken);
+
+            if (!hasEarlierClosedPeriod)
+            {
+                return;
+            }
+
+            var previousPeriod = monthDate.AddMonths(-1);
+            var isPreviousPeriodClosed = await _dbContext.FilprideGlPeriodBalances
+                .AnyAsync(b =>
+                    b.IsClosed &&
+                    b.FiscalYear == previousPeriod.Year &&
+                    b.FiscalPeriod == previousPeriod.Month, cancellationToken);
+
+            if (!isPreviousPeriodClosed)
+            {
+                throw new InvalidOperationException(
+                    $"Close {previousPeriod:MMMM yyyy} before closing {monthDate:MMMM yyyy}.");
+            }
         }
 
         private async Task AutoReversalForCvWithoutDcrDate(DateOnly periodMonth, CancellationToken cancellationToken)
@@ -336,28 +362,28 @@ namespace IBS.Services
                     return;
                 }
 
-                var glEntries = await _dbContext.FilprideGeneralLedgerBooks
+                var periodStart = new DateOnly(periodMonth.Year, periodMonth.Month, 1);
+                var nextPeriodStart = periodStart.AddMonths(1);
+
+                var glGroupedByAccount = await _dbContext.FilprideGeneralLedgerBooks
                     .IgnoreQueryFilters()
-                    .Include(x => x.Account)
-                    .Where(x =>
-
-                        x.Date.Month == periodMonth.Month &&
-                        x.Date.Year == periodMonth.Year)
-                    .ToListAsync(cancellationToken);
-
-                var glGroupedByAccount = glEntries
+                    .Where(x => x.Date >= periodStart && x.Date < nextPeriodStart)
                     .GroupBy(x => x.AccountId)
                     .Select(g => new
                     {
                         AccountId = g.Key,
-                        g.First().Account,
                         TotalDebit = g.Sum(x => x.Debit),
                         TotalCredit = g.Sum(x => x.Credit)
                     })
-                    .ToDictionary(x => x.AccountId);
+                    .ToDictionaryAsync(x => x.AccountId, cancellationToken);
 
-                var glGroupedBySubAccount = glEntries
-                    .Where(x => x.SubAccountId.HasValue && x.SubAccountType.HasValue)
+                var glGroupedBySubAccount = await _dbContext.FilprideGeneralLedgerBooks
+                    .IgnoreQueryFilters()
+                    .Where(x =>
+                        x.Date >= periodStart &&
+                        x.Date < nextPeriodStart &&
+                        x.SubAccountId.HasValue &&
+                        x.SubAccountType.HasValue)
                     .GroupBy(x => new
                     {
                         x.AccountId,
@@ -371,11 +397,10 @@ namespace IBS.Services
                         g.Key.SubAccountId,
                         g.Key.SubAccountType,
                         g.Key.SubAccountName,
-                        Account = g.First().Account,
                         TotalDebit = g.Sum(x => x.Debit),
                         TotalCredit = g.Sum(x => x.Credit)
                     })
-                    .ToList();
+                    .ToListAsync(cancellationToken);
 
                 var accountIds = allAccounts.Select(x => x.AccountId).ToList();
                 var closedAt = DateTimeHelper.GetCurrentPhilippineTime();
@@ -448,6 +473,8 @@ namespace IBS.Services
                         })
                         .ToDictionary(x => x.Key, x => x.EndingBalance);
 
+                    var accountsById = allAccounts.ToDictionary(x => x.AccountId);
+
                     foreach (var subAccount in glGroupedBySubAccount)
                     {
                         var key = new
@@ -459,7 +486,7 @@ namespace IBS.Services
 
                         var beginningBalance = subAccountBalancesDict.GetValueOrDefault(key, 0m);
 
-                        var totalBalance = subAccount.Account.NormalBalance == nameof(NormalBalance.Debit)
+                        var totalBalance = accountsById[subAccount.AccountId].NormalBalance == nameof(NormalBalance.Debit)
                             ? subAccount.TotalDebit - subAccount.TotalCredit
                             : subAccount.TotalCredit - subAccount.TotalDebit;
 

@@ -185,6 +185,12 @@ namespace IBSWeb.Areas.Admin.Controllers
                         return Json(new { success = false, message = "User not found" });
                     }
 
+                    var statusChanged = user.IsActive != model.IsActive;
+                    if (statusChanged && !model.IsActive && user.Id == _userManager.GetUserId(User))
+                    {
+                        return Json(new { success = false, message = "You cannot deactivate your own account" });
+                    }
+
                     // Track changes for audit
                     var changes = new List<string>();
                     if (user.Name != model.Name)
@@ -197,7 +203,7 @@ namespace IBSWeb.Areas.Admin.Controllers
                         changes.Add($"Department: {user.Department} → {model.Department}");
                     }
 
-                    if (user.IsActive != model.IsActive)
+                    if (statusChanged)
                     {
                         changes.Add($"Status: {(user.IsActive ? "Active" : "Inactive")} → {(model.IsActive
                             ? "Active"
@@ -244,7 +250,9 @@ namespace IBSWeb.Areas.Admin.Controllers
                     user.ModifiedDate = DateTimeHelper.GetCurrentPhilippineTime();
                     user.ModifiedBy = currentUser;
 
-                    var result = await _userManager.UpdateAsync(user);
+                    var result = statusChanged
+                        ? await _userManager.UpdateSecurityStampAsync(user)
+                        : await _userManager.UpdateAsync(user);
 
                     if (result.Succeeded)
                     {
@@ -296,8 +304,7 @@ namespace IBSWeb.Areas.Admin.Controllers
                     return Json(new { success = false, message = "User not found" });
                 }
 
-                // Prevent admin from deactivating themselves
-                if (string.Equals(user.UserName, currentUser, StringComparison.OrdinalIgnoreCase))
+                if (user.Id == _userManager.GetUserId(User))
                 {
                     return Json(new { success = false, message = "You cannot deactivate your own account" });
                 }
@@ -305,7 +312,7 @@ namespace IBSWeb.Areas.Admin.Controllers
                 user.ModifiedDate = DateTimeHelper.GetCurrentPhilippineTime();
                 user.ModifiedBy = currentUser;
 
-                var result = await _userManager.UpdateAsync(user);
+                var result = await _userManager.UpdateSecurityStampAsync(user);
 
                 if (result.Succeeded)
                 {

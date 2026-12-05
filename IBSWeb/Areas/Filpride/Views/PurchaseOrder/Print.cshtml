@@ -290,7 +290,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     var url = `@Url.Action("Post", "PurchaseOrder", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -310,7 +310,7 @@
                     $.ajax({
                         url: `@Url.Action("Approve", "PurchaseOrder", new { area = "Filpride" })`,
                         type: 'POST',
-                        data: { id: id },
+                        data: { id: id, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() },
                         success: function (response) {
                             Swal.fire('Approved!', response.message, 'success').then(() => {
                                 location.reload();
@@ -375,7 +375,7 @@
     <script>
         function controllerThenPrint(id) {
             var url = `@Url.Action("Printed", "PurchaseOrder", new { area = "Filpride" })/${id}`;
-            window.location.href = url;
+            postWithToken(url);
         }
     </script>
 

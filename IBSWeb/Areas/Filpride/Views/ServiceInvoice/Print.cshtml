@@ -260,7 +260,7 @@
                 if (result.isConfirmed) {
                     // Replace with the actual URL that you want to redirect to
                     var url = `@Url.Action("Post", "ServiceInvoice", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -315,7 +315,7 @@
     <script>
         function controllerThenPrint(id) {
             var url = `@Url.Action("Printed", "ServiceInvoice", new { area = "Filpride" })/${id}`;
-            window.location.href = url;
+            postWithToken(url);
         }
     </script>
 
@@ -332,7 +332,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     let url = `@Url.Action("Unpost", "ServiceInvoice", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }

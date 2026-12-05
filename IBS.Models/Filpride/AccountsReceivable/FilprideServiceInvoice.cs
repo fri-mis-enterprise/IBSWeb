@@ -130,5 +130,17 @@ namespace IBS.Models.Filpride.AccountsReceivable
 
         [ForeignKey(nameof(DeliveryReceiptId))]
         public FilprideDeliveryReceipt? DeliveryReceipt { get; set; }
+
+        // Maps to PostgreSQL xmin so concurrent payments fail instead of overwriting AmountPaid.
+        [Timestamp]
+        public uint Version { get; set; }
+
+        public void ApplyPayment(decimal amount)
+        {
+            AmountPaid += amount;
+            Balance = Total - Discount + DebitAmount - CreditAmount - AmountPaid;
+            IsPaid = Balance <= 0m;
+            PaymentStatus = Balance < 0m ? "OverPaid" : IsPaid ? "Paid" : "Pending";
+        }
     }
 }

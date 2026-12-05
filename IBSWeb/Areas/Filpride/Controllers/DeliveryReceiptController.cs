@@ -545,16 +545,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
         {
             ViewBag.FilterType = await GetCurrentFilterType();
 
-            var isDrLock = await _dbContext.AppSettings
-                .Where(s => s.SettingKey == AppSettingKey.LockTheCreationOfDr)
-                .Select(s => s.Value == "true")
-                .FirstOrDefaultAsync(cancellationToken);
-
             DeliveryReceiptViewModel viewModel = new()
             {
                 Customers = await _unitOfWork.GetFilprideCustomerListAsyncById(cancellationToken),
                 Haulers = await _unitOfWork.GetFilprideHaulerListAsyncById(cancellationToken),
-                IsTheCreationLockForTheMonth = isDrLock,
                 MinDate = await _unitOfWork.GetMinimumPeriodBasedOnThePostedPeriods(Module.DeliveryReceipt, cancellationToken)
             };
 
@@ -889,6 +883,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(DeliveryReceipts.DeliveryReceiptsPreview))]
         public async Task<IActionResult> Printed(int id, CancellationToken cancellationToken)
         {
@@ -962,6 +958,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "OperationManager, Admin, HeadApprover")]
         public async Task<IActionResult> Post(int? id, CancellationToken cancellationToken)
         {
@@ -1151,6 +1149,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             });
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(DeliveryReceipts.DeliveryReceiptsMarkAsDelivered))]
         public async Task<IActionResult> Delivered(int? id, DateOnly deliveredDate, CancellationToken cancellationToken)
         {
@@ -1456,7 +1456,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
         }
 
         [Authorize(Policy = nameof(DeliveryReceipts.DeliveryReceiptsRecordLiftingDate))]
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> RecordLiftingDate(int id, DateOnly liftingDate, CancellationToken cancellationToken)
         {
             var model = await _unitOfWork.FilprideDeliveryReceipt
@@ -1639,6 +1640,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> ReJournalSales(int? month, int? year, CancellationToken cancellationToken)
         {

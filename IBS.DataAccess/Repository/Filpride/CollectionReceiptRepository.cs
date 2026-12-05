@@ -7,7 +7,6 @@ using IBS.Models.Filpride;
 using IBS.Models.Filpride.AccountsReceivable;
 using IBS.Models.Filpride.Books;
 using IBS.Models.Filpride.Integrated;
-using IBS.Models.Filpride.MasterFile;
 using IBS.Utility.Constants;
 using IBS.Utility.Helpers;
 using Microsoft.EntityFrameworkCore;
@@ -79,6 +78,96 @@ namespace IBS.DataAccess.Repository.Filpride
             var incrementedNumber = long.Parse(numericPart) + 1;
 
             return lastSeries.Substring(0, 3) + incrementedNumber.ToString("D9");
+        }
+
+        public async Task<bool> TryClaimForPostingAsync(
+            int collectionReceiptId,
+            string postedBy,
+            DateTime postedDate,
+            CancellationToken cancellationToken = default)
+        {
+            // A conditional UPDATE takes the row lock, so overlapping requests serialize and only one matches Pending.
+            var claimed = await _db.FilprideCollectionReceipts
+                .Where(cr => cr.CollectionReceiptId == collectionReceiptId &&
+                             cr.Status == nameof(CollectionReceiptStatus.Pending) &&
+                             cr.PostedBy == null &&
+                             cr.CanceledBy == null &&
+                             cr.VoidedBy == null)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(cr => cr.PostedBy, postedBy)
+                    .SetProperty(cr => cr.PostedDate, postedDate)
+                    .SetProperty(cr => cr.Status, nameof(CollectionReceiptStatus.Posted)),
+                    cancellationToken);
+
+            return claimed == 1;
+        }
+
+        public async Task<bool> TryClaimForCancelAsync(
+            int collectionReceiptId,
+            string canceledBy,
+            DateTime canceledDate,
+            string? cancellationRemarks,
+            CancellationToken cancellationToken = default)
+        {
+            var claimed = await _db.FilprideCollectionReceipts
+                .Where(cr => cr.CollectionReceiptId == collectionReceiptId &&
+                             cr.Status == nameof(CollectionReceiptStatus.Pending) &&
+                             cr.PostedBy == null &&
+                             cr.CanceledBy == null &&
+                             cr.VoidedBy == null)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(cr => cr.CanceledBy, canceledBy)
+                    .SetProperty(cr => cr.CanceledDate, canceledDate)
+                    .SetProperty(cr => cr.CancellationRemarks, cancellationRemarks)
+                    .SetProperty(cr => cr.Status, nameof(CollectionReceiptStatus.Canceled)),
+                    cancellationToken);
+
+            return claimed == 1;
+        }
+
+        public async Task<bool> TryClaimForVoidAsync(
+            int collectionReceiptId,
+            string voidedBy,
+            DateTime voidedDate,
+            CancellationToken cancellationToken = default)
+        {
+            var claimed = await _db.FilprideCollectionReceipts
+                .Where(cr => cr.CollectionReceiptId == collectionReceiptId &&
+                             cr.PostedBy != null &&
+                             cr.CanceledBy == null &&
+                             cr.VoidedBy == null &&
+                             (cr.Status == nameof(CollectionReceiptStatus.Posted) ||
+                              cr.Status == nameof(CollectionReceiptStatus.Deposited) ||
+                              cr.Status == nameof(CollectionReceiptStatus.Returned) ||
+                              cr.Status == nameof(CollectionReceiptStatus.Redeposited) ||
+                              cr.Status == nameof(CollectionReceiptStatus.Cleared)))
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(cr => cr.PostedBy, (string?)null)
+                    .SetProperty(cr => cr.VoidedBy, voidedBy)
+                    .SetProperty(cr => cr.VoidedDate, voidedDate)
+                    .SetProperty(cr => cr.Status, nameof(CollectionReceiptStatus.Voided)),
+                    cancellationToken);
+
+            return claimed == 1;
+        }
+
+        public async Task<bool> TryClaimForUnpostAsync(
+            int collectionReceiptId,
+            CancellationToken cancellationToken = default)
+        {
+            var claimed = await _db.FilprideCollectionReceipts
+                .Where(cr => cr.CollectionReceiptId == collectionReceiptId &&
+                             cr.Status == nameof(CollectionReceiptStatus.Posted) &&
+                             cr.PostedBy != null &&
+                             cr.CanceledBy == null &&
+                             cr.VoidedBy == null)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(cr => cr.PostedBy, (string?)null)
+                    .SetProperty(cr => cr.PostedDate, (DateTime?)null)
+                    .SetProperty(cr => cr.Status, nameof(CollectionReceiptStatus.Pending)),
+                    cancellationToken);
+
+            return claimed == 1;
         }
 
         public async Task PostAsync(
@@ -345,14 +434,7 @@ namespace IBS.DataAccess.Repository.Filpride
 
             if (si != null)
             {
-                si.AmountPaid -= paidAmount;
-                si.Balance += paidAmount;
-
-                if (si.IsPaid && si.PaymentStatus == "Paid" || si.IsPaid && si.PaymentStatus == "OverPaid")
-                {
-                    si.IsPaid = false;
-                    si.PaymentStatus = "Pending";
-                }
+                si.ApplyPayment(-paidAmount);
 
                 await _db.SaveChangesAsync(cancellationToken);
             }
@@ -366,9 +448,7 @@ namespace IBS.DataAccess.Repository.Filpride
 
             if (sv != null)
             {
-                sv.AmountPaid -= paidAmount;
-                sv.Balance += paidAmount;
-                UpdateServiceInvoicePaymentStatus(sv);
+                sv.ApplyPayment(-paidAmount);
 
                 await _db.SaveChangesAsync(cancellationToken);
             }
@@ -410,17 +490,7 @@ namespace IBS.DataAccess.Repository.Filpride
             for (var i = 0; i < paidAmount.Length; i++)
             {
                 var salesInvoice = salesInvoices[id[i]];
-                salesInvoice.AmountPaid -= paidAmount[i];
-                salesInvoice.Balance += paidAmount[i];
-
-                if ((!salesInvoice.IsPaid || salesInvoice.PaymentStatus != "Paid") &&
-                    (!salesInvoice.IsPaid || salesInvoice.PaymentStatus != "OverPaid"))
-                {
-                    continue;
-                }
-
-                salesInvoice.IsPaid = false;
-                salesInvoice.PaymentStatus = "Pending";
+                salesInvoice.ApplyPayment(-paidAmount[i]);
             }
 
             await _db.SaveChangesAsync(cancellationToken);
@@ -434,21 +504,7 @@ namespace IBS.DataAccess.Repository.Filpride
 
             if (si != null)
             {
-                var netDiscount = si.Amount - si.Discount + si.DebitAmount - si.CreditAmount;
-
-                si.AmountPaid += paidAmount;
-                si.Balance = netDiscount - si.AmountPaid;
-
-                if (si.Balance == 0 && si.AmountPaid == netDiscount)
-                {
-                    si.IsPaid = true;
-                    si.PaymentStatus = "Paid";
-                }
-                else if (si.AmountPaid > netDiscount)
-                {
-                    si.IsPaid = true;
-                    si.PaymentStatus = "OverPaid";
-                }
+                si.ApplyPayment(paidAmount);
 
                 await _db.SaveChangesAsync(cancellationToken);
             }
@@ -465,15 +521,7 @@ namespace IBS.DataAccess.Repository.Filpride
                 throw new NullReferenceException("Invoice Not Found.");
             }
 
-            si.AmountPaid -= collectionReceiptDetail.Amount;
-            si.Balance += collectionReceiptDetail.Amount;
-            si.IsPaid = false;
-            si.PaymentStatus = "Pending";
-
-            if (si.Balance < 0)
-            {
-                si.PaymentStatus = "OverPaid";
-            }
+            si.ApplyPayment(-collectionReceiptDetail.Amount);
 
             await _db.SaveChangesAsync(cancellationToken);
         }
@@ -489,9 +537,7 @@ namespace IBS.DataAccess.Repository.Filpride
                 throw new NullReferenceException("Invoice Not Found.");
             }
 
-            sv.AmountPaid -= collectionReceiptDetail.Amount;
-            sv.Balance += collectionReceiptDetail.Amount;
-            UpdateServiceInvoicePaymentStatus(sv);
+            sv.ApplyPayment(-collectionReceiptDetail.Amount);
 
             await _db.SaveChangesAsync(cancellationToken);
         }
@@ -505,27 +551,7 @@ namespace IBS.DataAccess.Repository.Filpride
                     .FirstOrDefaultAsync(p => p.SalesInvoiceNo == siValue, cancellationToken)
                                    ?? throw new NullReferenceException("SalesInvoice not found");
 
-                var amountPaid = salesInvoice.AmountPaid + paidAmount[i];
-
-                if (!salesInvoice.IsPaid)
-                {
-                    decimal netDiscount = salesInvoice.Amount - salesInvoice.Discount + salesInvoice.DebitAmount - salesInvoice.CreditAmount;
-
-                    salesInvoice.AmountPaid += paidAmount[i];
-
-                    salesInvoice.Balance = netDiscount - salesInvoice.AmountPaid;
-
-                    if (salesInvoice.Balance == 0 && salesInvoice.AmountPaid == netDiscount)
-                    {
-                        salesInvoice.IsPaid = true;
-                        salesInvoice.PaymentStatus = "Paid";
-                    }
-                    else if (salesInvoice.AmountPaid > netDiscount)
-                    {
-                        salesInvoice.IsPaid = true;
-                        salesInvoice.PaymentStatus = "OverPaid";
-                    }
-                }
+                salesInvoice.ApplyPayment(paidAmount[i]);
             }
         }
 
@@ -537,21 +563,10 @@ namespace IBS.DataAccess.Repository.Filpride
 
             if (sv != null)
             {
-                decimal adjustedTotal = sv.Total - sv.Discount + sv.DebitAmount - sv.CreditAmount;
-
-                sv.AmountPaid += paidAmount;
-                sv.Balance = adjustedTotal - sv.AmountPaid;
-
-                UpdateServiceInvoicePaymentStatus(sv);
+                sv.ApplyPayment(paidAmount);
 
                 await _db.SaveChangesAsync(cancellationToken);
             }
-        }
-
-        private static void UpdateServiceInvoicePaymentStatus(FilprideServiceInvoice invoice)
-        {
-            invoice.IsPaid = invoice.Balance <= 0m;
-            invoice.PaymentStatus = invoice.Balance < 0m ? "OverPaid" : invoice.IsPaid ? "Paid" : "Pending";
         }
 
         public override async Task<IEnumerable<FilprideCollectionReceipt>> GetAllAsync(Expression<Func<FilprideCollectionReceipt, bool>>? filter, CancellationToken cancellationToken = default)
@@ -749,245 +764,5 @@ namespace IBS.DataAccess.Repository.Filpride
                 await _db.SaveChangesAsync(cancellationToken);
             }
         }
-
-        public async Task BatchPostCollectionAsync(FilprideCollectionReceipt collectionReceipt, List<AccountTitleDto> accountTitlesDto, CancellationToken cancellationToken = default)
-        {
-            var ledgers = new List<FilprideGeneralLedgerBook>();
-            var cashInBankTitle = accountTitlesDto.Find(c => c.AccountNumber == "101010100") ?? throw new ArgumentException("Account title '101010100' not found.");
-            var arTradeTitle = accountTitlesDto.Find(c => c.AccountNumber == "101020100") ?? throw new ArgumentException("Account title '101020100' not found.");
-            var arTradeCwt = accountTitlesDto.Find(c => c.AccountNumber == "101020200") ?? throw new ArgumentException("Account title '101020200' not found.");
-            var arTradeCwv = accountTitlesDto.Find(c => c.AccountNumber == "101020300") ?? throw new ArgumentException("Account title '101020300' not found.");
-            var cwt = accountTitlesDto.Find(c => c.AccountNumber == "101060400") ?? throw new ArgumentException("Account title '101060400' not found.");
-            var cwv = accountTitlesDto.Find(c => c.AccountNumber == "101060600") ?? throw new ArgumentException("Account title '101060600' not found.");
-
-            var customerName = collectionReceipt.SalesInvoiceId != null
-                ? collectionReceipt.SalesInvoice!.Customer!.CustomerName
-                : collectionReceipt.Customer!.CustomerName;
-
-            if (collectionReceipt.CashAmount > 0 || collectionReceipt.CheckAmount > 0 || collectionReceipt.ManagersCheckAmount > 0)
-            {
-                ledgers.Add(
-                    new FilprideGeneralLedgerBook
-                    {
-                        Date = collectionReceipt.TransactionDate,
-                        Reference = collectionReceipt.CollectionReceiptNo!,
-                        Description = "Collection for Receivable",
-                        AccountId = cashInBankTitle.AccountId,
-                        AccountNo = cashInBankTitle.AccountNumber,
-                        AccountTitle = cashInBankTitle.AccountName,
-                        Debit = collectionReceipt.CashAmount + collectionReceipt.CheckAmount + collectionReceipt.ManagersCheckAmount,
-                        Credit = 0,
-                        CreatedBy = collectionReceipt.PostedBy!,
-                        CreatedDate = DateTimeHelper.GenerateRandomTransactionDateTime(DateOnly.FromDateTime(collectionReceipt.CreatedDate)),
-                        SubAccountType = SubAccountType.BankAccount,
-                        SubAccountId = collectionReceipt.BankId,
-                        SubAccountName = collectionReceipt.BankId.HasValue
-                            ? $"{collectionReceipt.BankAccountNumber} {collectionReceipt.BankAccountName}"
-                            : null,
-                        ModuleType = nameof(ModuleType.Collection)
-                    }
-                );
-            }
-
-            if (collectionReceipt.EWT > 0)
-            {
-                ledgers.Add(
-                    new FilprideGeneralLedgerBook
-                    {
-                        Date = collectionReceipt.TransactionDate,
-                        Reference = collectionReceipt.CollectionReceiptNo!,
-                        Description = "Collection for Receivable",
-                        AccountId = cwt.AccountId,
-                        AccountNo = cwt.AccountNumber,
-                        AccountTitle = cwt.AccountName,
-                        Debit = collectionReceipt.EWT,
-                        Credit = 0,
-                        CreatedBy = collectionReceipt.PostedBy!,
-                        CreatedDate = DateTimeHelper.GenerateRandomTransactionDateTime(DateOnly.FromDateTime(collectionReceipt.CreatedDate)),
-                        ModuleType = nameof(ModuleType.Collection)
-                    }
-                );
-            }
-
-            if (collectionReceipt.WVAT > 0)
-            {
-                ledgers.Add(
-                    new FilprideGeneralLedgerBook
-                    {
-                        Date = collectionReceipt.TransactionDate,
-                        Reference = collectionReceipt.CollectionReceiptNo!,
-                        Description = "Collection for Receivable",
-                        AccountId = cwv.AccountId,
-                        AccountNo = cwv.AccountNumber,
-                        AccountTitle = cwv.AccountName,
-                        Debit = collectionReceipt.WVAT,
-                        Credit = 0,
-                        CreatedBy = collectionReceipt.PostedBy!,
-                        CreatedDate = DateTimeHelper.GenerateRandomTransactionDateTime(DateOnly.FromDateTime(collectionReceipt.CreatedDate)),
-                        ModuleType = nameof(ModuleType.Collection)
-                    }
-                );
-            }
-
-            if (collectionReceipt.CashAmount > 0 || collectionReceipt.CheckAmount > 0 || collectionReceipt.ManagersCheckAmount > 0)
-            {
-                ledgers.Add(
-                    new FilprideGeneralLedgerBook
-                    {
-                        Date = collectionReceipt.TransactionDate,
-                        Reference = collectionReceipt.CollectionReceiptNo!,
-                        Description = "Collection for Receivable",
-                        AccountId = arTradeTitle.AccountId,
-                        AccountNo = arTradeTitle.AccountNumber,
-                        AccountTitle = arTradeTitle.AccountName,
-                        Debit = 0,
-                        Credit = collectionReceipt.CashAmount + collectionReceipt.CheckAmount + collectionReceipt.ManagersCheckAmount,
-                        CreatedBy = collectionReceipt.PostedBy!,
-                        CreatedDate = DateTimeHelper.GenerateRandomTransactionDateTime(DateOnly.FromDateTime(collectionReceipt.CreatedDate)),
-                        SubAccountType = SubAccountType.Customer,
-                        SubAccountId = collectionReceipt.CustomerId,
-                        SubAccountName = customerName,
-                        ModuleType = nameof(ModuleType.Collection)
-                    }
-                );
-            }
-
-            if (collectionReceipt.EWT > 0)
-            {
-                ledgers.Add(
-                    new FilprideGeneralLedgerBook
-                    {
-                        Date = collectionReceipt.TransactionDate,
-                        Reference = collectionReceipt.CollectionReceiptNo!,
-                        Description = "Collection for Receivable",
-                        AccountId = arTradeCwt.AccountId,
-                        AccountNo = arTradeCwt.AccountNumber,
-                        AccountTitle = arTradeCwt.AccountName,
-                        Debit = 0,
-                        Credit = collectionReceipt.EWT,
-                        CreatedBy = collectionReceipt.PostedBy!,
-                        CreatedDate = DateTimeHelper.GenerateRandomTransactionDateTime(DateOnly.FromDateTime(collectionReceipt.CreatedDate)),
-                        ModuleType = nameof(ModuleType.Collection)
-                    }
-                );
-            }
-
-            if (collectionReceipt.WVAT > 0)
-            {
-                ledgers.Add(
-                    new FilprideGeneralLedgerBook
-                    {
-                        Date = collectionReceipt.TransactionDate,
-                        Reference = collectionReceipt.CollectionReceiptNo!,
-                        Description = "Collection for Receivable",
-                        AccountId = arTradeCwv.AccountId,
-                        AccountNo = arTradeCwv.AccountNumber,
-                        AccountTitle = arTradeCwv.AccountName,
-                        Debit = 0,
-                        Credit = collectionReceipt.WVAT,
-                        CreatedBy = collectionReceipt.PostedBy!,
-                        CreatedDate = DateTimeHelper.GenerateRandomTransactionDateTime(DateOnly.FromDateTime(collectionReceipt.CreatedDate)),
-                        ModuleType = nameof(ModuleType.Collection)
-                    }
-                );
-            }
-
-            ledgers.SetCounterparty(
-                CounterpartyType.Customer,
-                collectionReceipt.CustomerId,
-                customerName);
-
-            await _db.FilprideGeneralLedgerBooks.AddRangeAsync(ledgers, cancellationToken);
-
-        }
-
-        public async Task BatchDepositAsync(FilprideCollectionReceipt collectionReceipt, Dictionary<string, FilprideChartOfAccount> accountTitlesDtoDictionary, CancellationToken cancellationToken = default)
-        {
-            var ledgers = new List<FilprideGeneralLedgerBook>();
-            if (!accountTitlesDtoDictionary.TryGetValue("101010100", out var cashInBankTitle))
-            {
-                throw new ArgumentException("Account title '101010100' not found.");
-            }
-            string description = "";
-
-            var customerName = collectionReceipt.SalesInvoiceId != null
-                ?
-                collectionReceipt.SalesInvoice!.Customer!.CustomerName
-                : collectionReceipt.Customer!.CustomerName;
-
-            if (collectionReceipt.SalesInvoiceId != null || collectionReceipt.MultipleSIId != null)
-            {
-                if (collectionReceipt.SalesInvoiceId != null)
-                {
-                    description = $"CR Ref collected from {customerName} for {collectionReceipt.SalesInvoice!.SalesInvoiceNo} SI Dated {collectionReceipt.SalesInvoice.TransactionDate:MMM/dd/yyyy} Check No. {collectionReceipt.CheckNo} issued by {collectionReceipt.BankAccountNumber} {collectionReceipt.BankAccountName}";
-                }
-                else
-                {
-                    var crNoAndDate = new List<string>();
-                    foreach (var rd in collectionReceipt.ReceiptDetails!)
-                    {
-                        crNoAndDate.Add($"{rd.InvoiceNo} SI Dated {rd.InvoiceDate:MMM/dd/yyyy}");
-                    }
-                    var connectedCrNoAndDate = string.Join(", ", crNoAndDate);
-                    description = $"CR Ref collected from {customerName} for {connectedCrNoAndDate} Check No. {collectionReceipt.CheckNo} issued by {collectionReceipt.BankAccountNumber} {collectionReceipt.BankAccountName}";
-                }
-            }
-            else if (collectionReceipt.MultipleSVId != null)
-            {
-                var invoices = string.Join(", ", collectionReceipt.ReceiptDetails!.Select(rd => $"{rd.InvoiceNo} SV Dated {rd.InvoiceDate:MMM/dd/yyyy}"));
-                description = $"CR Ref collected from {customerName} for {invoices} Check No. {collectionReceipt.CheckNo} issued by {collectionReceipt.BankAccountNumber} {collectionReceipt.BankAccountName}";
-            }
-            else
-            {
-                description = $"CR Ref collected from {customerName} for {collectionReceipt.ServiceInvoice!.ServiceInvoiceNo} SV Dated {collectionReceipt.ServiceInvoice.CreatedDate:MMM/dd/yyyy} Check No. {collectionReceipt.CheckNo} issued by {collectionReceipt.BankAccountNumber} {collectionReceipt.BankAccountName}";
-            }
-
-            ledgers.Add(
-                new FilprideGeneralLedgerBook
-                {
-                    Date = collectionReceipt.TransactionDate,
-                    Reference = collectionReceipt.CollectionReceiptNo!,
-                    Description = description,
-                    AccountId = cashInBankTitle.AccountId,
-                    AccountNo = cashInBankTitle.AccountNumber!,
-                    AccountTitle = cashInBankTitle.AccountName,
-                    Debit = collectionReceipt.CashAmount + collectionReceipt.CheckAmount + collectionReceipt.ManagersCheckAmount,
-                    Credit = 0,
-                    CreatedBy = collectionReceipt.PostedBy!,
-                    CreatedDate = DateTimeHelper.GetCurrentPhilippineTime(),
-                    SubAccountType = SubAccountType.BankAccount,
-                    SubAccountId = collectionReceipt.BankId,
-                    SubAccountName = collectionReceipt.BankId.HasValue
-                        ? $"{collectionReceipt.BankAccountNumber} {collectionReceipt.BankAccountName}"
-                        : null,
-                    ModuleType = nameof(ModuleType.Collection)
-                }
-            );
-
-            ledgers.Add(
-                new FilprideGeneralLedgerBook
-                {
-                    Date = collectionReceipt.TransactionDate,
-                    Reference = collectionReceipt.CollectionReceiptNo!,
-                    Description = description,
-                    AccountId = cashInBankTitle.AccountId,
-                    AccountNo = cashInBankTitle.AccountNumber!,
-                    AccountTitle = cashInBankTitle.AccountName,
-                    Debit = 0,
-                    Credit = collectionReceipt.CashAmount + collectionReceipt.CheckAmount + collectionReceipt.ManagersCheckAmount,
-                    CreatedBy = collectionReceipt.PostedBy!,
-                    CreatedDate = DateTimeHelper.GetCurrentPhilippineTime(),
-                    ModuleType = nameof(ModuleType.Collection)
-                }
-            );
-
-            ledgers.SetCounterparty(
-                CounterpartyType.Customer,
-                collectionReceipt.CustomerId,
-                customerName);
-
-            await _db.FilprideGeneralLedgerBooks.AddRangeAsync(ledgers, cancellationToken);
-        }
-
     }
 }

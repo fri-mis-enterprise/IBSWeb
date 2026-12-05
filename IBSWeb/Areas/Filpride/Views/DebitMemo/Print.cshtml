@@ -266,7 +266,7 @@
                 if (result.isConfirmed) {
                     // Replace with the actual URL that you want to redirect to
                     var url = `@Url.Action("Post", "DebitMemo", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -292,7 +292,7 @@
                         const afterPrintHandler  = () =>
                         {
                             window.removeEventListener('afterprint', afterPrintHandler);
-                            controllerThenPrint(id); // only redirect here
+                            controllerThenPrint(id);
                         };
                         window.addEventListener('afterprint', afterPrintHandler);
 
@@ -322,7 +322,7 @@
     <script>
         function controllerThenPrint(id) {
             var url = `@Url.Action("Printed", "DebitMemo", new { area = "Filpride" })/${id}`;
-            window.location.href = url; // only redirect
+            postWithToken(url);
         }
     </script>
 
@@ -339,7 +339,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     let url = `@Url.Action("Unpost", "DebitMemo", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -356,7 +356,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     var url = `@Url.Action("Approve", "DebitMemo", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }

@@ -398,7 +398,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     var url = `@Url.Action("Post", "CheckVoucherNonTradePayment", new { area = "Filpride" })?id=${encodeURIComponent(id)}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -416,7 +416,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     var url = `@Url.Action("Unpost", "CheckVoucherNonTradePayment", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -471,7 +471,7 @@
     <script>
         function controllerThenPrint(id) {
             var url = `@Url.Action("Printed", "CheckVoucherNonTradePayment", new { area = "Filpride" })?id=${id}`;
-            window.location.href = url;
+            postWithToken(url);
         }
     </script>
 

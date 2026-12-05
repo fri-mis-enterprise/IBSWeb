@@ -431,7 +431,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     var url = `@Url.Action("Approve", "CheckVoucherNonTradeInvoice", new { area = "Filpride" })?id=${id}&supplierId=${@supplierId}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -449,7 +449,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     var url = `@Url.Action("Post", "CheckVoucherNonTradeInvoice", new { area = "Filpride" })?id=${id}&supplierId=${@supplierId}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -467,7 +467,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     var url = `@Url.Action("Unpost", "CheckVoucherNonTradeInvoice", new { area = "Filpride" })?id=${id}&supplierId=${@supplierId}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -522,7 +522,7 @@
     <script>
         function controllerThenPrint(id) {
             var url = `@Url.Action("Printed", "CheckVoucherNonTradeInvoice", new { area = "Filpride" })?id=${id}&supplierId=${@supplierId}`;
-            window.location.href = url;
+            postWithToken(url);
         }
     </script>
 

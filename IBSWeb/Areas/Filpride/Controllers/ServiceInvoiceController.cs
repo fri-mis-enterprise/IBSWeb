@@ -310,6 +310,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             return View(sv);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(ServiceInvoice.ServiceInvoicePost))]
         public async Task<IActionResult> Post(int id, CancellationToken cancellationToken)
         {
@@ -675,6 +677,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(ServiceInvoice.ServiceInvoicePreview))]
         public async Task<IActionResult> Printed(int id, CancellationToken cancellationToken)
         {
@@ -1129,6 +1133,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(ServiceInvoice.ServiceInvoiceUnpost))]
         public async Task<IActionResult> Unpost(int id, CancellationToken cancellationToken)
         {

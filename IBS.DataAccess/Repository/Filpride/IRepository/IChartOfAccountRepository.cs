@@ -1,5 +1,4 @@
 using IBS.DataAccess.Repository.IRepository;
-using IBS.DTOs;
 using IBS.Models.Filpride.MasterFile;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Linq.Expressions;
@@ -15,8 +14,6 @@ namespace IBS.DataAccess.Repository.Filpride.IRepository
         Task<FilprideChartOfAccount> GenerateAccount(FilprideChartOfAccount model, string thirdLevel, CancellationToken cancellationToken = default);
 
         Task UpdateAsync(FilprideChartOfAccount model, CancellationToken cancellationToken = default);
-
-        IEnumerable<ChartOfAccountDto> GetSummaryReportView(CancellationToken cancellationToken = default);
 
         Task<FilprideChartOfAccount?> GetAsyncIgnoreQueryFilters(Expression<Func<FilprideChartOfAccount, bool>> filter, CancellationToken cancellationToken = default);
 

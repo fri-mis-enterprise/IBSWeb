@@ -15,7 +15,7 @@ namespace IBS.DataAccess.Repository
             _db = db;
         }
 
-        public async Task AddNotificationAsync(string userId, string message, bool requiresResponse = false)
+        public async Task AddNotificationAsync(string userId, string message)
         {
             var notification = new Notification
             {
@@ -30,15 +30,14 @@ namespace IBS.DataAccess.Repository
             {
                 UserId = userId,
                 NotificationId = notification.NotificationId,
-                IsRead = false,
-                RequiresResponse = requiresResponse
+                IsRead = false
             };
 
             await _db.UserNotifications.AddAsync(userNotification);
             await _db.SaveChangesAsync();
         }
 
-        public async Task AddNotificationToMultipleUsersAsync(List<string> userIds, string message, bool requiresResponse = false)
+        public async Task AddNotificationToMultipleUsersAsync(List<string> userIds, string message)
         {
             var notification = new Notification
             {
@@ -53,23 +52,19 @@ namespace IBS.DataAccess.Repository
             {
                 UserId = userId,
                 NotificationId = notification.NotificationId,
-                IsRead = false,
-                RequiresResponse = requiresResponse
+                IsRead = false
             }).ToList();
 
             await _db.UserNotifications.AddRangeAsync(userNotifications);
             await _db.SaveChangesAsync();
         }
 
-        public async Task ArchiveAsync(Guid userNotificationId)
+        public async Task<bool> ArchiveAsync(Guid userNotificationId, string userId)
         {
-            var userNotification = await _db.UserNotifications.FindAsync(userNotificationId);
-
-            if (userNotification != null)
-            {
-                userNotification.IsArchived = true;
-                await _db.SaveChangesAsync();
-            }
+            var archived = await _db.UserNotifications
+                .Where(n => n.UserNotificationId == userNotificationId && n.UserId == userId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(n => n.IsArchived, true));
+            return archived > 0;
         }
 
         public async Task<int> GetUnreadNotificationCountAsync(string userId)

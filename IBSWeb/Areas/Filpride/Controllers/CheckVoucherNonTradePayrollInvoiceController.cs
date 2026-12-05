@@ -32,8 +32,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
         private readonly ILogger<CheckVoucherNonTradeInvoiceController> _logger;
 
-        private readonly ICacheService _cacheService;
-
         private readonly CheckVoucherDocumentationService _documentationService;
 
         private const string FilterTypeClaimType = "CheckVoucherNonTradePayrollInvoice.FilterType";
@@ -43,7 +41,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
             ApplicationDbContext dbContext,
             ICloudStorageService cloudStorageService,
             ILogger<CheckVoucherNonTradeInvoiceController> logger,
-            ICacheService cacheService,
             CheckVoucherDocumentationService documentationService)
         {
             _unitOfWork = unitOfWork;
@@ -51,7 +48,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
             _dbContext = dbContext;
             _cloudStorageService = cloudStorageService;
             _logger = logger;
-            _cacheService = cacheService;
             _documentationService = documentationService;
         }
 
@@ -693,6 +689,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,AccountingManager")]
         public async Task<IActionResult> Approve(int id, int? supplierId, CancellationToken cancellationToken)
         {
@@ -824,6 +822,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CheckVoucherNonTradePayrollInvoice.CheckVoucherNonTradePayrollInvoiceUnpost))]
         public async Task<IActionResult> Unpost(int id, int? supplierId, CancellationToken cancellationToken)
         {
@@ -876,6 +876,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CheckVoucherNonTradePayrollInvoice.CheckVoucherNonTradePayrollInvoicePreview))]
         public async Task<IActionResult> Printed(int id, int? supplierId, CancellationToken cancellationToken)
         {
@@ -963,6 +965,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             return Json(selectList);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CheckVoucherNonTradePayrollInvoice.CheckVoucherNonTradePayrollInvoicePost))]
         public async Task<IActionResult> Post(int id, int? supplierId, CancellationToken cancellationToken)
         {

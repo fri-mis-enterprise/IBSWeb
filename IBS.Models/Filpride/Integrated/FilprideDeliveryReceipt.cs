@@ -180,5 +180,9 @@ namespace IBS.Models.Filpride.Integrated
 
         [Column(TypeName = "numeric(18,4)")]
         public decimal HaulerInvoiceAmount { get; set; }
+
+        // Maps to PostgreSQL xmin so concurrent payments fail instead of overwriting paid amounts.
+        [Timestamp]
+        public uint Version { get; set; }
     }
 }

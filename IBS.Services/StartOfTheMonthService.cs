@@ -54,13 +54,16 @@ namespace IBS.Services
                 var hasUnliftedDrs = await _dbContext.FilprideDeliveryReceipts
                     .AnyAsync(x => x.Date.Month == previousMonthDate.Month
                                    && x.Date.Year == previousMonthDate.Year
+                                   && x.VoidedBy == null
+                                   && x.CanceledBy == null
                                    && !x.HasReceivingReport);
 
                 if (hasUnliftedDrs)
                 {
                     var users = await _dbContext.ApplicationUsers
-                        .Where(u => u.Department == SD.Department_TradeAndSupply
-                                    || u.Department == SD.Department_ManagementAccounting)
+                        .Where(u => u.IsActive
+                                    && (u.Department == SD.Department_TradeAndSupply
+                                        || u.Department == SD.Department_ManagementAccounting))
                         .Select(u => u.Id)
                         .ToListAsync();
 

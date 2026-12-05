@@ -352,6 +352,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(AuthorityToLoad.AuthorityToLoadPreview))]
         public async Task<IActionResult> Printed(int id, CancellationToken cancellationToken)
         {
