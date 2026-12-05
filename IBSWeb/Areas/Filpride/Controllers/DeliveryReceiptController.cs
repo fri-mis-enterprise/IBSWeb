@@ -1456,7 +1456,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
         }
 
         [Authorize(Policy = nameof(DeliveryReceipts.DeliveryReceiptsRecordLiftingDate))]
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> RecordLiftingDate(int id, DateOnly liftingDate, CancellationToken cancellationToken)
         {
             var model = await _unitOfWork.FilprideDeliveryReceipt

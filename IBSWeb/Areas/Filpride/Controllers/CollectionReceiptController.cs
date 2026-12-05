@@ -465,7 +465,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
         }
 
         [Authorize(Policy = nameof(CollectionReceipt.CollectionReceiptAddDepositInfo))]
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Deposit(int id, int bankId, DateOnly depositDate, CancellationToken cancellationToken)
         {
             var bank = await _unitOfWork.FilprideBankAccount
@@ -4091,7 +4092,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
         }
 
         [Authorize(Policy = nameof(CollectionReceipt.CollectionReceiptReturnCheck))]
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Return(int id, CancellationToken cancellationToken)
         {
             var model = await _unitOfWork.FilprideCollectionReceipt
@@ -4155,7 +4157,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
         }
 
         [Authorize(Policy = nameof(CollectionReceipt.CollectionReceiptRedeposit))]
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Redeposit(int id, int bankId, DateOnly redepositDate, CancellationToken cancellationToken)
         {
             var bank = await _unitOfWork.FilprideBankAccount
@@ -4228,7 +4231,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
         }
 
         [Authorize(Policy = nameof(CollectionReceipt.CollectionReceiptApplyClearingDate))]
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ApplyClearingDate(int id, DateOnly clearingDate, CancellationToken cancellationToken)
         {
             var model = await _unitOfWork.FilprideCollectionReceipt
@@ -4473,6 +4477,16 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 if (await _unitOfWork.IsPeriodPostedAsync(Module.CollectionReceipt, DateOnly.FromDateTime(collectionReceipt.PostedDate.Value), cancellationToken))
                 {
                     TempData["error"] = $"Cannot unpost this record because the period {collectionReceipt.TransactionDate:MMM yyyy} is already closed.";
+                    return RedirectToAction(collectionReceipt.MultipleSVId?.Length > 0
+                        ? nameof(MultipleCollectionPrintForService)
+                        : isMultipleSi ? nameof(MultipleCollectionPrint) : nameof(Print), new { id });
+                }
+
+                if (!await _unitOfWork.FilprideCollectionReceipt
+                        .TryClaimForUnpostAsync(id, cancellationToken))
+                {
+                    await transaction.RollbackAsync(cancellationToken);
+                    TempData["warning"] = "Only posted collection receipts that are not yet deposited, voided or canceled can be unposted.";
                     return RedirectToAction(collectionReceipt.MultipleSVId?.Length > 0
                         ? nameof(MultipleCollectionPrintForService)
                         : isMultipleSi ? nameof(MultipleCollectionPrint) : nameof(Print), new { id });

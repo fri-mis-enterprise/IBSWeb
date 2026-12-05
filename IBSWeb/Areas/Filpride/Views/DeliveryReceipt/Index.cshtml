@@ -501,7 +501,7 @@
                 if (result.isConfirmed) {
                     let liftingDate = result.value;
                     let url = `@Url.Action("RecordLiftingDate", "DeliveryReceipt", new { area = "Filpride" })/${id}?liftingDate=${encodeURIComponent(liftingDate)}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             });
         }

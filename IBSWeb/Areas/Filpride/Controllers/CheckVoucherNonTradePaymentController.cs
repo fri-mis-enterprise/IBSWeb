@@ -2770,6 +2770,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             return Json(exists);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CheckVoucherNonTradePayment.CheckVoucherNonTradePaymentLiquidateAdvances))]
         public async Task<IActionResult> LiquidateAdvances(int id, DateOnly? liquidateDate, CancellationToken cancellationToken)
         {

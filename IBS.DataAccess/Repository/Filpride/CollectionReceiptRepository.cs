@@ -151,6 +151,25 @@ namespace IBS.DataAccess.Repository.Filpride
             return claimed == 1;
         }
 
+        public async Task<bool> TryClaimForUnpostAsync(
+            int collectionReceiptId,
+            CancellationToken cancellationToken = default)
+        {
+            var claimed = await _db.FilprideCollectionReceipts
+                .Where(cr => cr.CollectionReceiptId == collectionReceiptId &&
+                             cr.Status == nameof(CollectionReceiptStatus.Posted) &&
+                             cr.PostedBy != null &&
+                             cr.CanceledBy == null &&
+                             cr.VoidedBy == null)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(cr => cr.PostedBy, (string?)null)
+                    .SetProperty(cr => cr.PostedDate, (DateTime?)null)
+                    .SetProperty(cr => cr.Status, nameof(CollectionReceiptStatus.Pending)),
+                    cancellationToken);
+
+            return claimed == 1;
+        }
+
         public async Task PostAsync(
             FilprideCollectionReceipt collectionReceipt,
             CancellationToken cancellationToken = default,

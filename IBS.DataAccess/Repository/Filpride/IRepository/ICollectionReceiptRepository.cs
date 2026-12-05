@@ -45,6 +45,9 @@ namespace IBS.DataAccess.Repository.Filpride.IRepository
             DateTime voidedDate,
             CancellationToken cancellationToken = default);
 
+        Task<bool> TryClaimForUnpostAsync(int collectionReceiptId,
+            CancellationToken cancellationToken = default);
+
         Task PostAsync(FilprideCollectionReceipt collectionReceipt,
             CancellationToken cancellationToken = default,
             List<AccountTitleDto>? accountTitlesDto = null,
