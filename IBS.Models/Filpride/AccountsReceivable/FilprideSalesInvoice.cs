@@ -176,5 +176,9 @@ namespace IBS.Models.Filpride.AccountsReceivable
 
         [Column(TypeName = "numeric(18,4)")]
         public decimal CwVatPercent { get; set; }
+
+        // Maps to PostgreSQL xmin so concurrent payments fail instead of overwriting AmountPaid.
+        [Timestamp]
+        public uint Version { get; set; }
     }
 }

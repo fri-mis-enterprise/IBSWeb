@@ -59,5 +59,9 @@ namespace IBS.Models.Filpride.AccountsPayable
 
         [Column(TypeName = "varchar(200)")]
         public string? SubAccountName { get; set; }
+
+        // Maps to PostgreSQL xmin so concurrent payments fail instead of overwriting AmountPaid.
+        [Timestamp]
+        public uint Version { get; set; }
     }
 }
