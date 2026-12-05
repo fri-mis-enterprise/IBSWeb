@@ -9,8 +9,6 @@ namespace IBS.Utility.Helpers
     {
         private static readonly TimeZoneInfo _philippineTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Manila");
 
-        private static readonly object _lock = new();
-        private static DateTime? _lastGeneratedTime;
         private static readonly HttpClient _httpClient = new();
         private static string _calendarificApiKey = string.Empty;
         private static readonly ConcurrentDictionary<(string country, int year), List<DateOnly>> _holidayCache = new();
@@ -40,39 +38,6 @@ namespace IBS.Utility.Helpers
         {
             var currentDate = GetCurrentPhilippineTime();
             return new DateOnly(currentDate.Year, currentDate.Month, DateTime.DaysInMonth(currentDate.Year, currentDate.Month));
-        }
-
-        public static DateTime GenerateRandomTransactionDateTime(DateOnly date)
-        {
-            lock (_lock)
-            {
-                var baseDate = date.ToDateTime(TimeOnly.MinValue);
-
-                var workStart = baseDate.AddHours(8).AddMinutes(30);
-                var workEnd = baseDate.AddHours(17).AddMinutes(30);
-
-                var random = Random.Shared;
-
-                if (_lastGeneratedTime == null || _lastGeneratedTime.Value.Date != baseDate.Date)
-                {
-                    var initial = workStart
-                        .AddMinutes(random.Next(2, 6))
-                        .AddSeconds(random.Next(0, 60));
-
-                    _lastGeneratedTime = initial;
-                    return initial;
-                }
-
-                var next = _lastGeneratedTime.Value
-                    .AddMinutes(random.Next(2, 6))
-                    .AddSeconds(random.Next(0, 60));
-
-                if (next > workEnd)
-                    next = workEnd;
-
-                _lastGeneratedTime = next;
-                return next;
-            }
         }
 
         public static string GetCurrentPhilippineTimeFormatted(DateTime dateTime = default, string format = "MM/dd/yyyy hh:mm tt")
