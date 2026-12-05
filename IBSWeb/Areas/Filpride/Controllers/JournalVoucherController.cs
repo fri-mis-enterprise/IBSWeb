@@ -1014,6 +1014,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
             var selectedList = await _dbContext.FilprideJournalVoucherHeaders
                 .Where(jv => recordIds.Contains(jv.JournalVoucherHeaderId))
                 .Include(jv => jv.CheckVoucherHeader)
+                .ThenInclude(cv => cv!.Supplier)
                 .OrderBy(jv => jv.JournalVoucherHeaderNo)
                 .ToListAsync();
 
@@ -1261,6 +1262,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 worksheet.Cells["W1"].Value = "ApprovedDate";
                 worksheet.Cells["X1"].Value = "Payee";
                 worksheet.Cells["Y1"].Value = "AutoReverseNextMonth";
+                worksheet.Cells["Z1"].Value = "SupplierAddress";
+                worksheet.Cells["AA1"].Value = "SupplierTin";
+                worksheet.Cells["AB1"].Value = "Category";
+                worksheet.Cells["AC1"].Value = "SupplierId";
 
                 #endregion -- Journal Voucher Header Table Header --
 
@@ -1312,6 +1317,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     worksheet.Cells[row, 23].Value = item.ApprovedDate?.ToString("yyyy-MM-dd HH:mm:ss.ffffff") ?? null;
                     worksheet.Cells[row, 24].Value = item.Payee;
                     worksheet.Cells[row, 25].Value = item.AutoReverseNextMonth;
+                    worksheet.Cells[row, 26].Value = item.CheckVoucherHeader?.Supplier?.SupplierAddress;
+                    worksheet.Cells[row, 27].Value = item.CheckVoucherHeader?.Supplier?.SupplierTin;
+                    worksheet.Cells[row, 28].Value = item.CheckVoucherHeader?.Category;
+                    worksheet.Cells[row, 29].Value = item.CheckVoucherHeader?.SupplierId;
 
                     row++;
                 }
