@@ -5737,10 +5737,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     .Where(rr => rr.DeliveryReceipt!.Freight > 0)
                     .ToList();
                 var sumOfFreightAmountWithFreight = receivingReportsWithFreight
-                    .Sum(rr => RoundToFour(rr.DeliveryReceipt!.FreightAmount));
+                    .Sum(rr => RoundToFour(rr.QuantityReceived * rr.DeliveryReceipt!.Freight));
 
                 var sumOfQuantityWithFreight = receivingReportsWithFreight
-                    .Sum(rr => rr.DeliveryReceipt!.Quantity);
+                    .Sum(rr => rr.QuantityReceived);
 
                 var sumOfQuantity = receivingReports.Sum(rr => rr.QuantityReceived);
                 var sumOfAmount = receivingReports.Sum(rr => rr.Amount);
@@ -5832,11 +5832,13 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 foreach (var rrByHauler in groupedByHauler)
                 {
-                    var freightAmountPerSupplier = rrByHauler.Where(rr => rr.DeliveryReceipt!.Freight > 0)
-                        .Sum(rr => rr.DeliveryReceipt!.FreightAmount);
+                    var rrWithFreight = rrByHauler.Where(rr => rr.DeliveryReceipt!.Freight > 0).ToList();
 
-                    var freightQuantityPerSupplier = rrByHauler.Where(rr => rr.DeliveryReceipt!.Freight > 0)
-                        .Sum(rr => rr.DeliveryReceipt!.Quantity);
+                    var freightAmountPerSupplier = rrWithFreight
+                        .Sum(rr => RoundToFour(rr.QuantityReceived * rr.DeliveryReceipt!.Freight));
+
+                    var freightQuantityPerSupplier = rrWithFreight
+                        .Sum(rr => rr.QuantityReceived);
 
                     worksheet.Cells[38, col].Value = freightQuantityPerSupplier > 0
                         ? DivideOrZero(freightAmountPerSupplier, freightQuantityPerSupplier)
@@ -5851,15 +5853,15 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 foreach (var rrByHauler in groupedByHauler)
                 {
-                    worksheet.Cells[39, col].Value = rrByHauler
+                    var freightAmountPerHauler = rrByHauler
                         .Where(rr => rr.DeliveryReceipt!.Freight > 0)
-                        .Sum(rr => rr.DeliveryReceipt!.FreightAmount);
+                        .Sum(rr => RoundToFour(rr.QuantityReceived * rr.DeliveryReceipt!.Freight));
+
+                    worksheet.Cells[39, col].Value = freightAmountPerHauler;
                     worksheet.Cells[39, col].Style.Numberformat.Format = currencyFormatTwoDecimal;
                     col++;
 
-                    totalFreightAmount += rrByHauler
-                        .Where(rr => rr.DeliveryReceipt!.Freight > 0)
-                        .Sum(rr => RoundToFour(rr.DeliveryReceipt!.FreightAmount));
+                    totalFreightAmount += freightAmountPerHauler;
                 }
 
                 worksheet.Cells[39, col].Value = totalFreightAmount; // total of freight
@@ -6114,7 +6116,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 foreach (var rr in receivingReports)
                 {
                     var costPerLiter = DivideOrZero(rr.Amount, rr.QuantityReceived);
-                    var amountWithFreight = (rr.Amount + rr.DeliveryReceipt!.FreightAmount);
+                    var freightAmount = RoundToFour(rr.QuantityReceived * rr.DeliveryReceipt!.Freight);
+                    var amountWithFreight = rr.Amount + freightAmount;
 
                     worksheet.Cells[row, 3].Value = rr.Date;
                     worksheet.Cells[row, 4].Value = rr.PurchaseOrder!.PurchaseOrderNo;
@@ -6130,7 +6133,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     worksheet.Cells[row, 14].Value = costPerLiter;
                     worksheet.Cells[row, 15].Value = rr.Amount;
                     worksheet.Cells[row, 16].Value = rr.DeliveryReceipt.Freight;
-                    worksheet.Cells[row, 17].Value = rr.DeliveryReceipt.FreightAmount;
+                    worksheet.Cells[row, 17].Value = freightAmount;
                     worksheet.Cells[row, 18].Value = RoundToFour(costPerLiter + rr.DeliveryReceipt.Freight);
                     worksheet.Cells[row, 19].Value = amountWithFreight;
 
@@ -6156,7 +6159,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 worksheet.Cells[row, 16].Value = averageFreightPerLiter;
                 worksheet.Cells[row, 17].Value = sumOfFreightAmount;
                 worksheet.Cells[row, 18].Value = RoundToFour(averageCostPerLiter + averageFreightPerLiter);
-                worksheet.Cells[row, 19].Value = RoundToFour(receivingReports.Sum(rr => rr.Amount + rr.DeliveryReceipt!.FreightAmount));
+                worksheet.Cells[row, 19].Value = RoundToFour(sumOfAmount + sumOfFreightAmount);
 
                 using (var range = worksheet.Cells[row, 13, row, 19])
                 {

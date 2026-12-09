@@ -6,6 +6,20 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 
 ---
 
+## [v5.7.1] - 2026-12-09
+
+### Added
+- Add supplier address, supplier TIN, category, and supplier ID columns from the linked check voucher to the Filpride Journal Voucher Excel export.
+
+### Changed
+- Remove the net assets less total liabilities and equity check against NIBIT from the Filpride Level Account Excel export.
+
+### Fixed
+- Calculate freight in the Filpride Liquidation Report Excel export (TOPSHEET and ANNEX A-3) as the quantity received times the delivery receipt's freight rate, instead of the delivery receipt's freight amount and quantity.
+- Determine vatable and VAT amounts in the Filpride Sales Invoice Excel export from the customer order slip's VAT type when the invoice has one, falling back to the customer's VAT type.
+
+---
+
 ## [v5.7.0] - 2026-12-03
 
 ### Changed
