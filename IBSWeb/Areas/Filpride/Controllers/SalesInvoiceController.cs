@@ -953,10 +953,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     vatableAmount = item.CustomerOrderSlip.VatType == SD.VatType_Vatable ? item.Amount / 1.12m : item.Amount;
                     vatAmount = item.CustomerOrderSlip.VatType == SD.VatType_Vatable ? item.Amount - vatableAmount : 0m;
                 }
-                if (item.Customer != null && item.CustomerId != 0)
+                else
                 {
-                    vatableAmount = item.Customer.VatType == SD.VatType_Vatable ? item.Amount / 1.12m : item.Amount;
-                    vatAmount = item.Customer.VatType == SD.VatType_Vatable ? item.Amount - vatableAmount : 0m;
+                    vatableAmount = item.Customer?.VatType == SD.VatType_Vatable ? item.Amount / 1.12m : item.Amount;
+                    vatAmount = item.Customer?.VatType == SD.VatType_Vatable ? item.Amount - vatableAmount : 0m;
                 }
 
                 worksheet.Cells[row, 1].Value = item.OtherRefNo;
