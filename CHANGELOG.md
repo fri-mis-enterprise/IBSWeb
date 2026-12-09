@@ -6,6 +6,13 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 
 ---
 
+## [v5.7.2] - 2026-12-09
+
+### Added
+- Add a DCP Date column before the DCR Date column in the Filpride CV Disbursement Report Excel export.
+
+---
+
 ## [v5.7.1] - 2026-12-09
 
 ### Added

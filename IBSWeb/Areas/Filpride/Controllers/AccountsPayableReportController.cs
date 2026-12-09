@@ -816,17 +816,19 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 bool showVoidCancelColumns = statusFilter != "ValidOnly";
 
                 const int dateColumn = 1;
-                const int dcrDateColumn = 3;
-                const int subAccountNameColumn = 14;
-                const int debitColumn = 15;
-                const int creditColumn = 16;
-                const int statusColumn = 17;
+                const int dcpDateColumn = 3;
+                const int dcrDateColumn = 4;
+                const int subAccountNameColumn = 15;
+                const int debitColumn = 16;
+                const int creditColumn = 17;
+                const int statusColumn = 18;
 
                 int row = 7;
                 int col = 1;
 
                 worksheet.Cells[row, col].Value = "DATE"; col++;
                 worksheet.Cells[row, col].Value = "CV No."; col++;
+                worksheet.Cells[row, col].Value = "DCP DATE"; col++;
                 worksheet.Cells[row, col].Value = "DCR DATE"; col++;
                 worksheet.Cells[row, col].Value = "CHECK #"; col++;
                 worksheet.Cells[row, col].Value = "BANK"; col++;
@@ -875,6 +877,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         col = 1;
                         worksheet.Cells[row, col].Value = header.Date.ToDateTime(TimeOnly.MinValue); col++;
                         worksheet.Cells[row, col].Value = header.CheckVoucherHeaderNo; col++;
+                        worksheet.Cells[row, col].Value = header.DcpDate?.ToDateTime(TimeOnly.MinValue); col++;
                         worksheet.Cells[row, col].Value = header.DcrDate?.ToDateTime(TimeOnly.MinValue); col++;
                         worksheet.Cells[row, col].Value = header.CheckNo; col++;
                         worksheet.Cells[row, col].Value = header.BankAccount!.Bank; col++;
@@ -952,6 +955,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         }
 
                         worksheet.Cells[row, dateColumn].Style.Numberformat.Format = "MMM/dd/yyyy";
+                        worksheet.Cells[row, dcpDateColumn].Style.Numberformat.Format = "MMM/dd/yyyy";
                         worksheet.Cells[row, dcrDateColumn].Style.Numberformat.Format = "MMM/dd/yyyy";
                         worksheet.Cells[row, debitColumn].Style.Numberformat.Format = currencyFormat;
                         worksheet.Cells[row, creditColumn].Style.Numberformat.Format = currencyFormat;
