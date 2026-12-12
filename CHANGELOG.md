@@ -6,6 +6,13 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 
 ---
 
+## [v5.7.3] - 2026-12-10
+
+### Changed
+- Update the ASP.NET Core, Entity Framework Core, and related Microsoft packages from 10.0.13 to 10.0.16 to resolve known security vulnerabilities (GHSA-47j5-f64q-w7xc and GHSA-rqwp-67g9-2w53) that were failing the build.
+
+---
+
 ## [v5.7.2] - 2026-12-09
 
 ### Added
