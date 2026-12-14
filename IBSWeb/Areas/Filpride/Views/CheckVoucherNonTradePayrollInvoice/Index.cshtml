@@ -212,7 +212,7 @@
                     },
                     {
                         "data": "date",
-                        "name": "date",
+                        "name": "checkVoucherHeader.date",
                         "render": function (data, type, row) {
                             // Assuming 'Date' is in ISO format like "2024-07-12T00:00:00"
                             var date = new Date(data);
@@ -225,7 +225,7 @@
                     },
                     {
                         "data": "payee",
-                        "name": "payee",
+                        "name": "subAccountName",
                     },
                     {
                         "data": "amount",
@@ -252,7 +252,7 @@
                     },
                     {
                         "data": "status",
-                        "name": "status",
+                        "name": "checkVoucherHeader.status",
                         "render": function (data, type, row) {
                             var statusClass = data === "@nameof(CheckVoucherInvoiceStatus.ForApproval)" ? "bg-secondary" :
                                 data === "@nameof(CheckVoucherInvoiceStatus.ForPayment)" ? "bg-info" :
