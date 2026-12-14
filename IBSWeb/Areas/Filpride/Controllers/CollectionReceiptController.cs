@@ -368,7 +368,12 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 if (parameters.Order?.Count > 0)
                 {
                     var orderColumn = parameters.Order[0];
-                    var columnName = parameters.Columns[orderColumn.Column].Data;
+                    var columnName = parameters.Columns[orderColumn.Column].Data switch
+                    {
+                        "customerName" => "Customer.CustomerName",
+                        "paymentAmount" => "CheckAmount + CashAmount + ManagersCheckAmount",
+                        var data => data
+                    };
                     var sortDirection = orderColumn.Dir.ToLower() == "asc" ? "ascending" : "descending";
 
                     collectionReceipts = collectionReceipts

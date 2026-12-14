@@ -928,7 +928,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 { "crNo", "CRNo" },
                 { "jvReason", "JVReason" },
                 { "createdBy", "CreatedBy" },
-                { "status", "Status" }
+                { "status", "Status" },
+                { "isPosted", "Status" }
             };
 
                     // Get the actual property name

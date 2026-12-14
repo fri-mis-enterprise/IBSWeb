@@ -6,6 +6,17 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 
 ---
 
+## [v5.7.4] - 2026-12-14
+
+### Fixed
+- Fix column sorting in the Filpride Collection Receipt list for the Customer and Payment Amount columns.
+- Fix sorting by the Status column in the Filpride Journal Voucher export list.
+- Fix sorting by the Date, Payee, and Status columns in the Filpride CV Non-Trade Payroll Invoice list.
+- Fix sorting by the Created By column in the Filpride Sales Invoice list.
+- Disable sorting on the invoice number column in the Filpride Debit Memo list, which failed when clicked.
+
+---
+
 ## [v5.7.3] - 2026-12-10
 
 ### Changed
