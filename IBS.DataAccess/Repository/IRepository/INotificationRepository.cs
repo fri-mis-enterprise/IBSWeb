@@ -4,9 +4,9 @@ namespace IBS.DataAccess.Repository.IRepository
 {
     public interface INotificationRepository
     {
-        Task AddNotificationAsync(string userId, string message, bool requiresResponse = false);
+        Task AddNotificationAsync(string userId, string message);
 
-        Task AddNotificationToMultipleUsersAsync(List<string> userIds, string message, bool requiresResponse = false);
+        Task AddNotificationToMultipleUsersAsync(List<string> userIds, string message);
 
         Task<List<UserNotification>> GetUserNotificationsAsync(string userId);
 
@@ -16,7 +16,7 @@ namespace IBS.DataAccess.Repository.IRepository
 
         Task<int> GetUnreadNotificationCountAsync(string userId);
 
-        Task ArchiveAsync(Guid userNotificationId);
+        Task<bool> ArchiveAsync(Guid userNotificationId, string userId);
 
         Task MarkAllAsReadAsync(string userId, CancellationToken cancellation = default);
 

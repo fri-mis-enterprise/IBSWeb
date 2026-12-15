@@ -479,6 +479,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             return View(purchaseOrder);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(PurchaseOrder.PurchaseOrderPost))]
         public async Task<IActionResult> Post(int id, CancellationToken cancellationToken)
         {
@@ -625,6 +627,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(PurchaseOrder.PurchaseOrderPreview))]
         public async Task<IActionResult> Printed(int id, CancellationToken cancellationToken)
         {
@@ -900,6 +904,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "OperationManager, Admin, HeadApprover")]
         public async Task<IActionResult> Approve(int id, CancellationToken cancellationToken)
         {
@@ -1047,6 +1052,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(PurchaseOrder.PurchaseOrderClose))]
         public async Task<IActionResult> Close(int id, CancellationToken cancellationToken)
         {

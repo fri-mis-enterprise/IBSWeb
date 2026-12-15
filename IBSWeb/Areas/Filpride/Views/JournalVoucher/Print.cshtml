@@ -269,7 +269,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     var url = `@Url.Action("Post", "JournalVoucher", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -286,7 +286,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     var url = `@Url.Action("Unpost", "JournalVoucher", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -303,7 +303,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     var url = `@Url.Action("Approve", "JournalVoucher", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -357,7 +357,7 @@
     <script>
         function controllerThenPrint(id) {
             var url = `@Url.Action("Printed", "JournalVoucher", new { area = "Filpride" })/${id}`;
-            window.location.href = url;
+            postWithToken(url);
         }
     </script>
 

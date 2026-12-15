@@ -190,5 +190,9 @@ namespace IBS.Models.Filpride.AccountsPayable
 
         [Column(TypeName = "timestamp without time zone")]
         public DateTime? ApprovedDate { get; set; }
+
+        // Maps to PostgreSQL xmin so concurrent payments fail instead of overwriting AmountPaid.
+        [Timestamp]
+        public uint Version { get; set; }
     }
 }

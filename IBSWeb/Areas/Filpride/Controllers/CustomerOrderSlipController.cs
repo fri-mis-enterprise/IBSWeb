@@ -891,6 +891,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CustomerOrderSlip.CustomerOrderSlipPreview))]
         public async Task<IActionResult> Printed(int id, CancellationToken cancellationToken)
         {
@@ -969,6 +971,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             model.NetOfVatProductCost = totalQuantity > 0 ? totalPoAmount / totalQuantity : 0;
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "OperationManager, Admin, HeadApprover")]
         public async Task<IActionResult> ApproveByOperationManager(int? id, string reason, CancellationToken cancellationToken)
         {
@@ -1080,6 +1084,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "FinanceManager, Admin, HeadApprover")]
         public async Task<IActionResult> ApproveByFinance(int? id, string? terms, string? instructions, CancellationToken cancellationToken)
         {
@@ -1134,6 +1140,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "MarketingSupervisor, Admin, HeadApprover")]
         public async Task<IActionResult> ApproveByMarketing(int? id, string? terms, string? instructions, CancellationToken cancellationToken)
         {
@@ -1187,6 +1195,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "CncManager, Admin, HeadApprover")]
         public async Task<IActionResult> ApproveByCnc(int? id, string? terms, string? instructions, CancellationToken cancellationToken)
         {
@@ -1236,6 +1246,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "OperationManager, FinanceManager, CncManager, MarketingSupervisor, Admin, HeadApprover")]
         public async Task<IActionResult> Disapprove(int? id, CancellationToken cancellationToken)
         {
@@ -1680,6 +1692,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             return Json(balance);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CustomerOrderSlip.CustomerOrderSlipClose))]
         public async Task<IActionResult> Close(int? id, CancellationToken cancellationToken)
         {

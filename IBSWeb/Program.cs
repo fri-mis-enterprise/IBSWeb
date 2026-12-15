@@ -56,6 +56,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddDefaultIdentity<ApplicationUser>()
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddSignInManager<ApplicationSignInManager>()
     .AddClaimsPrincipalFactory<ApplicationUserClaimsPrincipalFactory>();
 
 builder.Services.ConfigureApplicationCookie(options =>
@@ -65,6 +66,20 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = $"/Identity/Account/Login";
     options.LogoutPath = $"/Identity/Account/Logout";
     options.AccessDeniedPath = $"/Identity/Account/AccessDenied";
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        var signInManager = context.HttpContext.RequestServices.GetRequiredService<SignInManager<ApplicationUser>>();
+        if (await signInManager.ValidateSecurityStampAsync(context.Principal) is null)
+        {
+            context.RejectPrincipal();
+            await signInManager.SignOutAsync();
+            await signInManager.ForgetTwoFactorClientAsync();
+            return;
+        }
+
+        // Keep Identity's periodic claims refresh after checking for revocation on every request.
+        await SecurityStampValidator.ValidatePrincipalAsync(context);
+    };
 });
 
 // Razor
@@ -87,7 +102,6 @@ builder.Services.Configure<GCSConfigOptions>(builder.Configuration);
 builder.Services.AddScoped<IGoogleDriveService, GoogleDriveService>();
 builder.Services.AddScoped<IHubConnectionRepository, HubConnectionRepository>();
 builder.Services.AddScoped<IMonthlyClosureService, MonthlyClosureService>();
-builder.Services.AddSingleton<ICacheService, MemoryCacheService>();
 builder.Services.AddSingleton<ICloudStorageService, CloudStorageService>();
 builder.Services.AddScoped<ISubAccountResolver, SubAccountResolver>();
 builder.Services.AddScoped<ITransactionMasterControlService, TransactionMasterControlService>();
@@ -96,11 +110,6 @@ builder.Services.AddScoped<DailyService>();
 
 // SignalR
 builder.Services.AddSignalR();
-
-builder.Services.AddMemoryCache(options =>
-{
-    options.SizeLimit = 1024 * 1024 * 100; // 100MB cap
-});
 
 if (builder.Environment.IsProduction())
 {

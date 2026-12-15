@@ -501,6 +501,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             return View(viewModel);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(JournalVoucher.JournalVoucherPost))]
         public async Task<IActionResult> Post(int id, CancellationToken cancellationToken)
         {
@@ -827,6 +829,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(JournalVoucher.JournalVoucherPreview))]
         public async Task<IActionResult> Printed(int id, CancellationToken cancellationToken)
         {
@@ -3068,6 +3072,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(JournalVoucher.JournalVoucherUnpost))]
         public async Task<IActionResult> Unpost(int id, CancellationToken cancellationToken)
         {
@@ -3115,6 +3121,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,AccountingManager,ManagementAccountingManager")]
         public async Task<IActionResult> Approve(int id, CancellationToken cancellationToken)
         {

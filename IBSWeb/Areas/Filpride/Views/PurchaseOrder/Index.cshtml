@@ -698,7 +698,7 @@
                 if (result.isConfirmed) {
                     // Replace with the actual URL that you want to redirect to
                     var url = `@Url.Action("Close", "PurchaseOrder", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }

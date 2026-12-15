@@ -181,7 +181,7 @@
         }
 
         function controllerThenPrint(id) {
-            window.location.href = `@Url.Action("Printed", "AuthorityToLoad", new { area = "Filpride" })/${id}`;
+            postWithToken(`@Url.Action("Printed", "AuthorityToLoad", new { area = "Filpride" })/${id}`);
         }
     </script>
 }

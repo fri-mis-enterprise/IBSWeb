@@ -1,9 +1,7 @@
 using IBS.DataAccess.Repository.IRepository;
 using IBS.DTOs;
-using IBS.Models.Filpride;
 using IBS.Models.Filpride.AccountsReceivable;
 using IBS.Models.Filpride.Integrated;
-using IBS.Models.Filpride.MasterFile;
 
 namespace IBS.DataAccess.Repository.Filpride.IRepository
 {
@@ -31,6 +29,25 @@ namespace IBS.DataAccess.Repository.Filpride.IRepository
 
         Task UpdateSV(int id, decimal paidAmount, CancellationToken cancellationToken = default);
 
+        Task<bool> TryClaimForPostingAsync(int collectionReceiptId,
+            string postedBy,
+            DateTime postedDate,
+            CancellationToken cancellationToken = default);
+
+        Task<bool> TryClaimForCancelAsync(int collectionReceiptId,
+            string canceledBy,
+            DateTime canceledDate,
+            string? cancellationRemarks,
+            CancellationToken cancellationToken = default);
+
+        Task<bool> TryClaimForVoidAsync(int collectionReceiptId,
+            string voidedBy,
+            DateTime voidedDate,
+            CancellationToken cancellationToken = default);
+
+        Task<bool> TryClaimForUnpostAsync(int collectionReceiptId,
+            CancellationToken cancellationToken = default);
+
         Task PostAsync(FilprideCollectionReceipt collectionReceipt,
             CancellationToken cancellationToken = default,
             List<AccountTitleDto>? accountTitlesDto = null,
@@ -51,10 +68,5 @@ namespace IBS.DataAccess.Repository.Filpride.IRepository
             bool saveChanges = true,
             bool checkExistingEntry = true,
             int? sourceCollectionReceiptDetailId = null);
-
-        Task BatchPostCollectionAsync(FilprideCollectionReceipt collectionReceipt, List<AccountTitleDto> accountTitlesDto, CancellationToken cancellationToken = default);
-
-        Task BatchDepositAsync(FilprideCollectionReceipt collectionReceipt, Dictionary<string, FilprideChartOfAccount> accountTitlesDto,
-            CancellationToken cancellationToken = default);
     }
 }

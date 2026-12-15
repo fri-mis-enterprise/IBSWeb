@@ -185,7 +185,7 @@
                     var encodedLiquidationDate = encodeURIComponent(liquidationDate);
                     // Append the encoded remarks as a parameter in the URL
                     var url = `@Url.Action("LiquidateAdvances", "CheckVoucherNonTradePayment", new { area = "Filpride" })?id=${id}&liquidateDate=${encodedLiquidationDate}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }

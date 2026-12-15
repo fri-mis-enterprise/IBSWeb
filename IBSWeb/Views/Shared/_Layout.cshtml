@@ -67,6 +67,7 @@
         <partial name="_Notification" />
         <main role="main">
             <input type="hidden" id="hfUsername" value="@userName" />
+            @Html.AntiForgeryToken()
             @RenderBody()
         </main>
     </div>

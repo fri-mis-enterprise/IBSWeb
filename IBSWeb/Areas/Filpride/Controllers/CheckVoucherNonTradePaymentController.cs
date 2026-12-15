@@ -293,6 +293,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             return View(viewModel);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CheckVoucherNonTradePayment.CheckVoucherNonTradePaymentPreview))]
         public async Task<IActionResult> Printed(int id, CancellationToken cancellationToken)
         {
@@ -329,6 +331,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             return RedirectToAction(nameof(Print), new { id });
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CheckVoucherNonTradePayment.CheckVoucherNonTradePaymentPost))]
         public async Task<IActionResult> Post(int id, CancellationToken cancellationToken)
         {
@@ -562,6 +566,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CheckVoucherNonTradePayment.CheckVoucherNonTradePaymentUnpost))]
         public async Task<IActionResult> Unpost(int id, CancellationToken cancellationToken)
         {
@@ -2764,6 +2770,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             return Json(exists);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CheckVoucherNonTradePayment.CheckVoucherNonTradePaymentLiquidateAdvances))]
         public async Task<IActionResult> LiquidateAdvances(int id, DateOnly? liquidateDate, CancellationToken cancellationToken)
         {

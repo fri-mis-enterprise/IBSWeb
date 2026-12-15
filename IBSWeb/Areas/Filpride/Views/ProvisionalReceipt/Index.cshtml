@@ -100,7 +100,7 @@
                         confirmButtonText: 'Confirm'
                     }).then((confirmResult) => {
                         if (confirmResult.isConfirmed) {
-                            window.location.href = `@Url.Action("Deposit", "ProvisionalReceipt", new { area = "Filpride" })/${provisionalReceiptId}?depositDate=${encodeURIComponent(depositDate)}&bankId=${encodeURIComponent(bankId)}`;
+                            postWithToken(`@Url.Action("Deposit", "ProvisionalReceipt", new { area = "Filpride" })/${provisionalReceiptId}?depositDate=${encodeURIComponent(depositDate)}&bankId=${encodeURIComponent(bankId)}`);
                         }
                     });
                 }
@@ -173,7 +173,7 @@
                         confirmButtonText: 'Confirm'
                     }).then((confirmResult) => {
                         if (confirmResult.isConfirmed) {
-                            window.location.href = `@Url.Action("Redeposit", "ProvisionalReceipt", new { area = "Filpride" })/${provisionalReceiptId}?redepositDate=${encodeURIComponent(depositDate)}&bankId=${encodeURIComponent(bankId)}`;
+                            postWithToken(`@Url.Action("Redeposit", "ProvisionalReceipt", new { area = "Filpride" })/${provisionalReceiptId}?redepositDate=${encodeURIComponent(depositDate)}&bankId=${encodeURIComponent(bankId)}`);
                         }
                     });
                 }
@@ -191,7 +191,7 @@
                 confirmButtonText: 'Yes'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    window.location.href = `@Url.Action("Return", "ProvisionalReceipt", new { area = "Filpride" })/${id}`;
+                    postWithToken(`@Url.Action("Return", "ProvisionalReceipt", new { area = "Filpride" })/${id}`);
                 }
             });
         }
@@ -239,7 +239,7 @@
                         confirmButtonText: 'Confirm'
                     }).then((confirmResult) => {
                         if (confirmResult.isConfirmed) {
-                            window.location.href = `@Url.Action("ApplyClearingDate", "ProvisionalReceipt", new { area = "Filpride" })/${provisionalReceiptId}?clearingDate=${encodeURIComponent(clearingDate)}`;
+                            postWithToken(`@Url.Action("ApplyClearingDate", "ProvisionalReceipt", new { area = "Filpride" })/${provisionalReceiptId}?clearingDate=${encodeURIComponent(clearingDate)}`);
                         }
                     });
                 }

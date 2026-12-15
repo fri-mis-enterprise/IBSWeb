@@ -5,7 +5,6 @@ using IBS.Models;
 using IBS.Models.Enums;
 using IBS.Models.Filpride.Books;
 using IBS.Models.Filpride.ViewModels;
-using IBS.Services;
 using IBS.Utility.Helpers;
 using IBSWeb.Hubs;
 using Microsoft.AspNetCore.Authorization;
@@ -17,7 +16,7 @@ using Microsoft.EntityFrameworkCore;
 namespace IBSWeb.Areas.Filpride.Controllers
 {
     [Area(nameof(Filpride))]
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class PostedPeriodController : Controller
     {
         private readonly ApplicationDbContext _dbContext;
@@ -26,8 +25,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
         private readonly ILogger<PostedPeriodController> _logger;
 
-        private readonly ICacheService _cacheService;
-
         private readonly IUnitOfWork _unitOfWork;
 
         private readonly IHubContext<NotificationHub> _hubContext;
@@ -35,14 +32,12 @@ namespace IBSWeb.Areas.Filpride.Controllers
         public PostedPeriodController(ApplicationDbContext dbContext,
             UserManager<ApplicationUser> userManager,
             ILogger<PostedPeriodController> logger,
-            ICacheService cacheService,
             IUnitOfWork unitOfWork,
             IHubContext<NotificationHub> hubContext)
         {
             _dbContext = dbContext;
             _userManager = userManager;
             _logger = logger;
-            _cacheService = cacheService;
             _unitOfWork = unitOfWork;
             _hubContext = hubContext;
         }
@@ -152,8 +147,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     $"{GetUserFullName()} posted {modulesPosted} for {request.Month:00}/{request.Year}.",
                     cancellationToken);
 
-                await _cacheService.RemoveAsync("coa", cancellationToken);
-
                 TempData["SuccessMessage"] = $"Successfully posted {postedPeriods.Count} module(s) for period {request.Month}/{request.Year}.";
                 return RedirectToAction(nameof(Index));
             }
@@ -208,8 +201,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 await _dbContext.SaveChangesAsync(cancellationToken);
 
                 await NotifyAdminAsync($"{GetUserFullName()} unposted {modules}.", cancellationToken);
-
-                await _cacheService.RemoveAsync("coa", cancellationToken);
 
                 TempData["SuccessMessage"] = $"Successfully unposted {postedPeriods.Count} period(s).";
             }

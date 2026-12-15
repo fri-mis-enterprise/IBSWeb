@@ -138,7 +138,7 @@
                         confirmButtonText: 'Confirm'
                     }).then((confirmResult) => {
                         if (confirmResult.isConfirmed) {
-                            window.location.href = `@Url.Action("Deposit", "CollectionReceipt", new { area = "Filpride" })/${collectionReceiptId}?depositDate=${encodeURIComponent(depositDate)}&bankId=${encodeURIComponent(bankId)}`;
+                            postWithToken(`@Url.Action("Deposit", "CollectionReceipt", new { area = "Filpride" })/${collectionReceiptId}?depositDate=${encodeURIComponent(depositDate)}&bankId=${encodeURIComponent(bankId)}`);
                         }
                     });
                 }
@@ -286,7 +286,7 @@
                         confirmButtonText: 'Confirm'
                     }).then((confirmResult) => {
                         if (confirmResult.isConfirmed) {
-                            window.location.href = `@Url.Action("Redeposit", "CollectionReceipt", new { area = "Filpride" })/${collectionReceiptId}?redepositDate=${encodeURIComponent(depositDate)}`;
+                            postWithToken(`@Url.Action("Redeposit", "CollectionReceipt", new { area = "Filpride" })/${collectionReceiptId}?redepositDate=${encodeURIComponent(depositDate)}`);
                         }
                     });
                 }
@@ -307,7 +307,7 @@
                 if (result.isConfirmed) {
                     // Replace with the actual URL that you want to redirect to
                     var url = `@Url.Action("Return", "CollectionReceipt", new { area = "Filpride" })/${id}`;
-                    window.location.href = url;
+                    postWithToken(url);
                 }
             })
         }
@@ -363,7 +363,7 @@
                         confirmButtonText: 'Confirm'
                     }).then((confirmResult) => {
                         if (confirmResult.isConfirmed) {
-                            window.location.href = `@Url.Action("ApplyClearingDate", "CollectionReceipt", new { area = "Filpride" })/${collectionReceiptId}?clearingDate=${encodeURIComponent(clearingDate)}`;
+                            postWithToken(`@Url.Action("ApplyClearingDate", "CollectionReceipt", new { area = "Filpride" })/${collectionReceiptId}?clearingDate=${encodeURIComponent(clearingDate)}`);
                         }
                     });
                 }

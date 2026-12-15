@@ -344,7 +344,7 @@
                     if (result.isConfirmed) {
                         const reason = result.value;
                         var url = `@Url.Action("ApproveByOperationManager", "CustomerOrderSlip", new { area = "Filpride" })?id=${@Model.CustomerOrderSlip.CustomerOrderSlipId}&reason=${encodeURIComponent(reason)}`;
-                        window.location.href = url;
+                        postWithToken(url);
                     }
                 });
             } else {
@@ -360,9 +360,9 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         var url = `@Url.Action("ApproveByOperationManager", "CustomerOrderSlip", new { area = "Filpride" })?id=${@Model.CustomerOrderSlip.CustomerOrderSlipId}`;
-                        window.location.href = url;
+                        postWithToken(url);
                     } else if (result.isDenied) {
-                    window.location.href = '@Url.Action("Disapprove", "CustomerOrderSlip", new { area = "Filpride", id = Model.CustomerOrderSlip.CustomerOrderSlipId })';
+                    postWithToken('@Url.Action("Disapprove", "CustomerOrderSlip", new { area = "Filpride", id = Model.CustomerOrderSlip.CustomerOrderSlipId })');
                     }
                 });
             }
@@ -451,7 +451,7 @@
     <script>
         function controllerThenPrint(id) {
             var url = `@Url.Action("Printed", "CustomerOrderSlip", new { area = "Filpride" })/${id}`;
-            window.location.href = url; // only redirect
+            postWithToken(url);
         }
     </script>
 

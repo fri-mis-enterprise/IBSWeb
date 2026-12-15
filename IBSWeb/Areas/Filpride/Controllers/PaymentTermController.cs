@@ -211,6 +211,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(string code, CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(code))

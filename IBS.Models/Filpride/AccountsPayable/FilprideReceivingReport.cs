@@ -115,5 +115,9 @@ namespace IBS.Models.Filpride.AccountsPayable
 
         [Column(TypeName = "numeric(18,4)")]
         public decimal TaxPercentage { get; set; }
+
+        // Maps to PostgreSQL xmin so concurrent payments fail instead of overwriting AmountPaid.
+        [Timestamp]
+        public uint Version { get; set; }
     }
 }
