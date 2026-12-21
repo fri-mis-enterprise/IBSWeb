@@ -101,6 +101,35 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
+// Numeric keypad on touch devices and no browser autofill history for amount, quantity and TIN fields.
+// Set on first pointer/focus so rows added later by page scripts are covered too.
+(function () {
+    const decimalSelector = 'input[data-val-number]:not([type]), input[data-val-number][type="text"], input.moneyInput, input.money, input.editable-amount';
+    const numericSelector = 'input.formattedTinNumberInput';
+
+    function applyNumericHints(event) {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement) || input.inputMode) {
+            return;
+        }
+
+        if (input.matches(numericSelector)) {
+            input.inputMode = 'numeric';
+        } else if (input.matches(decimalSelector)) {
+            input.inputMode = 'decimal';
+        } else {
+            return;
+        }
+
+        if (!input.hasAttribute('autocomplete')) {
+            input.autocomplete = 'off';
+        }
+    }
+
+    document.addEventListener('pointerdown', applyNumericHints, true);
+    document.addEventListener('focusin', applyNumericHints, true);
+})();
+
 // Format the tin number
 document.addEventListener('DOMContentLoaded', () => {
     const inputFields = document.querySelectorAll('.formattedTinNumberInput');
