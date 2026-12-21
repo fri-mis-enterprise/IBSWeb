@@ -269,6 +269,20 @@ namespace IBS.DataAccess.Repository.Filpride
             return lastSeries.Substring(0, 4) + incrementedNumber.ToString("D8");
         }
 
+        public async Task<Dictionary<string, string>> GetAccountNamesAsync(IEnumerable<string> accountNumbers, CancellationToken cancellationToken = default)
+        {
+            var accountNames = (await GetListOfAccountTitleDto(cancellationToken))
+                .ToDictionary(account => account.AccountNumber, account => account.AccountName);
+
+            var missingAccountNumber = accountNumbers.FirstOrDefault(accountNumber => !accountNames.ContainsKey(accountNumber));
+            if (missingAccountNumber != null)
+            {
+                throw new ArgumentException($"Account title '{missingAccountNumber}' not found.");
+            }
+
+            return accountNames;
+        }
+
         public async Task PostAsync(FilprideCheckVoucherHeader header,
             IEnumerable<FilprideCheckVoucherDetail> details,
             CancellationToken cancellationToken = default)

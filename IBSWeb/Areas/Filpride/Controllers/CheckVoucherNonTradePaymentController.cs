@@ -1018,8 +1018,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 var details = new List<FilprideCheckVoucherDetail>();
 
-                var accountNames = (await _unitOfWork.FilprideCheckVoucher.GetListOfAccountTitleDto(cancellationToken))
-                    .ToDictionary(a => a.AccountNumber, a => a.AccountName);
+                var accountNames = await _unitOfWork.FilprideCheckVoucher.GetAccountNamesAsync(viewModel.AccountNumber, cancellationToken);
                 for (var i = 0; i < viewModel.AccountNumber.Length; i++)
                 {
                     if (viewModel.Debit[i] == 0 && viewModel.Credit[i] == 0)
@@ -1031,7 +1030,9 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     int? subAccountId;
                     string? subAccountName = null;
 
-                    if (viewModel.AccountTitle[i].Contains("Cash in Bank"))
+                    var accountName = accountNames[viewModel.AccountNumber[i]];
+
+                    if (accountName.Contains("Cash in Bank"))
                     {
                         subAccountType = SubAccountType.BankAccount;
                         subAccountId = viewModel.BankId;
@@ -1067,7 +1068,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     details.Add(new FilprideCheckVoucherDetail
                     {
                         AccountNo = viewModel.AccountNumber[i],
-                        AccountName = accountNames.GetValueOrDefault(viewModel.AccountNumber[i]) ?? throw new ArgumentException($"Account title '{viewModel.AccountNumber[i]}' not found."),
+                        AccountName = accountName,
                         TransactionNo = existingHeaderModel.CheckVoucherHeaderNo!,
                         CheckVoucherHeaderId = existingHeaderModel.CheckVoucherHeaderId,
                         Debit = viewModel.Debit[i],
@@ -1495,8 +1496,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 List<FilprideCheckVoucherDetail> checkVoucherDetails = [];
 
-                var accountNames = (await _unitOfWork.FilprideCheckVoucher.GetListOfAccountTitleDto(cancellationToken))
-                    .ToDictionary(a => a.AccountNumber, a => a.AccountName);
+                var accountNames = await _unitOfWork.FilprideCheckVoucher.GetAccountNamesAsync(viewModel.AccountNumber, cancellationToken);
                 for (var i = 0; i < viewModel.AccountNumber.Length; i++)
                 {
                     if (viewModel.Debit[i] == 0 && viewModel.Credit[i] == 0)
@@ -1508,7 +1508,9 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     int? subAccountId;
                     string? subAccountName = null;
 
-                    if (viewModel.AccountTitle[i].Contains("Cash in Bank"))
+                    var accountName = accountNames[viewModel.AccountNumber[i]];
+
+                    if (accountName.Contains("Cash in Bank"))
                     {
                         subAccountType = SubAccountType.BankAccount;
                         subAccountId = viewModel.BankId;
@@ -1544,7 +1546,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     checkVoucherDetails.Add(new FilprideCheckVoucherDetail
                     {
                         AccountNo = viewModel.AccountNumber[i],
-                        AccountName = accountNames.GetValueOrDefault(viewModel.AccountNumber[i]) ?? throw new ArgumentException($"Account title '{viewModel.AccountNumber[i]}' not found."),
+                        AccountName = accountName,
                         TransactionNo = checkVoucherHeader.CheckVoucherHeaderNo,
                         CheckVoucherHeaderId = checkVoucherHeader.CheckVoucherHeaderId,
                         Debit = viewModel.Debit[i],

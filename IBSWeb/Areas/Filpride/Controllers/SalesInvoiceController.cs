@@ -5,6 +5,7 @@ using IBS.DataAccess.Repository.IRepository;
 using IBS.Models.Enums;
 using IBS.Models.Filpride.AccountsReceivable;
 using IBS.Models.Filpride.Books;
+using IBS.Models.Filpride.Integrated;
 using IBS.Models.Filpride.ViewModels;
 using IBS.Models;
 using IBS.Utility.Constants;
@@ -41,6 +42,16 @@ namespace IBSWeb.Areas.Filpride.Controllers
         {
             return User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.GivenName)?.Value
                    ?? User.Identity?.Name!;
+        }
+
+        private static void EnsureDeliveryReceiptMatchesOrderSlip(FilprideDeliveryReceipt deliveryReceipt, FilprideCustomerOrderSlip customerOrderSlip, SalesInvoiceViewModel viewModel)
+        {
+            if (deliveryReceipt.CustomerOrderSlipId != customerOrderSlip.CustomerOrderSlipId
+                || customerOrderSlip.CustomerId != viewModel.CustomerId
+                || customerOrderSlip.ProductId != viewModel.ProductId)
+            {
+                throw new ArgumentException($"Delivery receipt {deliveryReceipt.DeliveryReceiptNo} does not belong to customer order slip {customerOrderSlip.CustomerOrderSlipNo} for the selected customer and product.");
+            }
         }
 
         public IActionResult Index(string? view)
@@ -206,6 +217,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
             try
             {
+                EnsureDeliveryReceiptMatchesOrderSlip(deliveryReceipt, customerOrderSlip, viewModel);
+
                 var cosTerms = customerOrderSlip.Terms ?? throw new ArgumentException($"Customer order slip {customerOrderSlip.CustomerOrderSlipNo} has no terms.");
 
                 #region Saving Default Entries
@@ -416,6 +429,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 {
                     return NotFound();
                 }
+
+                EnsureDeliveryReceiptMatchesOrderSlip(deliveryReceipt, customerOrderSlip, viewModel);
 
                 // These fields are read-only on the form: take them from the linked records, and keep the saved values while the links are unchanged.
                 if (existingRecord.DeliveryReceiptId != viewModel.DeliveryReceiptId)

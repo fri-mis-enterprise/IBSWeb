@@ -18,14 +18,6 @@ $(document).ready(function () {
         spinnerWrapper.hide();
     }
 
-    // Pages restored from the back/forward cache keep the spinner that was shown on submit.
-    window.addEventListener('pageshow', function (event) {
-        if (event.persisted) {
-            spinnerWrapper.hide();
-            $('body').removeClass('loading');
-        }
-    });
-
     $('form').on('submit', function () {
         // jQuery Validate is only loaded on pages that include _ValidationScriptsPartial.
         if ($.fn.validate) {
@@ -34,19 +26,10 @@ $(document).ready(function () {
                 return false; // Stop execution if invalid
             }
         }
-        // Show the spinner wrapper when submitting
-        spinnerWrapper.show();
-        $('body').addClass('loading'); // Optional: prevent scrolling
-
-        // Set flag for submission in progress
-        sessionStorage.setItem('isSubmitting', 'true');
-
-        // Let the form submit naturally - the spinner will show until the new page loads
-        return true;
     });
 });
 
-// Blocks a second submit of a form while the first one is still loading, to prevent duplicate postings.
+// Shows the spinner and blocks a second submit of a form while the first one is still loading, to prevent duplicate postings.
 // Delegated to document so it runs after each page's own submit handlers and sees their preventDefault.
 (function () {
     const lockedForms = new Map();
@@ -77,6 +60,10 @@ $(document).ready(function () {
             return;
         }
 
+        $('.loader-container').show();
+        $('body').addClass('loading');
+        sessionStorage.setItem('isSubmitting', 'true');
+
         form.dataset.submitting = 'true';
         lockedForms.set(form, []);
 
@@ -97,9 +84,11 @@ $(document).ready(function () {
         }, 0);
     });
 
-    // Pages restored from the back/forward cache must not keep the locked buttons.
+    // Pages restored from the back/forward cache must not keep the spinner or the locked buttons.
     window.addEventListener('pageshow', function (event) {
         if (event.persisted) {
+            $('.loader-container').hide();
+            $('body').removeClass('loading');
             lockedForms.forEach(function (_, form) {
                 unlockForm(form);
             });
