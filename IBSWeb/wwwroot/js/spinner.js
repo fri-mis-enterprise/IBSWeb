@@ -45,3 +45,64 @@ $(document).ready(function () {
         return true;
     });
 });
+
+// Blocks a second submit of a form while the first one is still loading, to prevent duplicate postings.
+// Delegated to document so it runs after each page's own submit handlers and sees their preventDefault.
+(function () {
+    const lockedForms = new Map();
+
+    function unlockForm(form) {
+        const buttons = lockedForms.get(form);
+        if (!buttons) {
+            return;
+        }
+
+        buttons.forEach(function (button) {
+            button.disabled = false;
+        });
+        delete form.dataset.submitting;
+        lockedForms.delete(form);
+    }
+
+    $(document).on('submit', 'form', function (event) {
+        const form = this;
+
+        // Cancelled, invalid or AJAX-handled submits, and forms opening a new tab, never leave this page.
+        if (event.isDefaultPrevented() || (form.target && form.target !== '_self')) {
+            return;
+        }
+
+        if (form.dataset.submitting === 'true') {
+            event.preventDefault();
+            return;
+        }
+
+        form.dataset.submitting = 'true';
+        lockedForms.set(form, []);
+
+        // Disable after the browser has read the form data, so the clicked button's name/value is still sent.
+        setTimeout(function () {
+            const buttons = Array.from(form.elements).filter(function (element) {
+                return element.type === 'submit' && !element.disabled;
+            });
+            buttons.forEach(function (button) {
+                button.disabled = true;
+            });
+            lockedForms.set(form, buttons);
+
+            // shortcut: fixed 10s unlock so same-window file downloads (page never unloads) can be resubmitted; track the download response if a slower export needs longer.
+            setTimeout(function () {
+                unlockForm(form);
+            }, 10000);
+        }, 0);
+    });
+
+    // Pages restored from the back/forward cache must not keep the locked buttons.
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            lockedForms.forEach(function (_, form) {
+                unlockForm(form);
+            });
+        }
+    });
+})();
