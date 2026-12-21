@@ -58,13 +58,21 @@
 
 @section Scripts {
     <script>
-        document.getElementById('maintenanceForm').addEventListener('submit', function (event) {
+        let enableConfirmed = false;
+
+        document.getElementById('maintenanceForm').addEventListener('submit', async function (event) {
             const maintenanceMode = document.getElementById('maintenanceMode');
             const wasEnabled = maintenanceMode.dataset.initialState === 'true';
 
-            if (!wasEnabled && maintenanceMode.checked &&
-                !confirm('Enable maintenance mode? Non-admin users will be signed out on their next request.')) {
-                event.preventDefault();
+            if (wasEnabled || !maintenanceMode.checked || enableConfirmed) {
+                enableConfirmed = false;
+                return;
+            }
+
+            event.preventDefault();
+            if (await showConfirm('Enable maintenance mode? Non-admin users will be signed out on their next request.')) {
+                enableConfirmed = true;
+                this.requestSubmit();
             }
         });
     </script>

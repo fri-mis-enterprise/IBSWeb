@@ -310,19 +310,19 @@
 
             if (debit === 0 && credit === 0) {
                 event.preventDefault();
-                alert('Please input amount.');
+                showAlert('Please input amount.');
                 return;
             }
 
             if (debit !== 0 && credit !== 0) {
                 event.preventDefault();
-                alert('Invalid please input to debit or credit only.');
+                showAlert('Invalid please input to debit or credit only.');
                 return;
             }
 
             if (accountNumberText === "") {
                 event.preventDefault();
-                alert('Please select Account No.');
+                showAlert('Please select Account No.');
                 return;
             }
 

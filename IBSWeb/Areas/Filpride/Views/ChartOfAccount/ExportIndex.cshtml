@@ -96,7 +96,7 @@
                     },
                     error: function (xhr) {
                         console.error('DataTables error:', xhr.responseText);
-                        alert('An error occurred while loading the data');
+                        showAlert('An error occurred while loading the data');
                     }
                 },
                 columns: [
@@ -202,7 +202,7 @@
                 document.body.appendChild(form);
                 form.submit();
             } else {
-                alert('No Chart of Account selected.');
+                showAlert('No Chart of Account selected.');
             }
         }
     </script>

@@ -94,7 +94,7 @@
                     },
                     error: function (xhr) {
                         console.error('DataTables error:', xhr.responseText);
-                        alert('An error occurred while loading the data');
+                        showAlert('An error occurred while loading the data');
                     }
                 },
                 columns: [
@@ -215,7 +215,7 @@
                 document.body.appendChild(form);
                 form.submit();
             } else {
-                alert('No Receiving Report selected.');
+                showAlert('No Receiving Report selected.');
             }
         }
     </script>

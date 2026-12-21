@@ -28,11 +28,29 @@ $(document).on('select2:open', (e) => {
     }
 });
 
+// Non-blocking replacements for window.alert/window.confirm, styled like the rest of the app.
+function showAlert(message) {
+    return Swal.fire({ text: message, icon: 'warning', customClass: { htmlContainer: 'swal-preline' } });
+}
+
+function showConfirm(message) {
+    return Swal.fire({
+        text: message,
+        icon: 'question',
+        customClass: { htmlContainer: 'swal-preline' },
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'Cancel'
+    }).then(function (result) {
+        return result.isConfirmed;
+    });
+}
+
 function validateDate() {
     let dateFrom = document.getElementById("dateFrom").value;
     let dateTo = document.getElementById("dateTo").value;
     if (dateFrom > dateTo) {
-        alert("Date From must be less than or equal to Date To");
+        showAlert("Date From must be less than or equal to Date To");
         return false;
     }
     return true;

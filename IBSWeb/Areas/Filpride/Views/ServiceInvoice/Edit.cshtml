@@ -139,7 +139,7 @@
                             calculateTotal(); // Initial total
                         },
                         error: function () {
-                            alert("Error fetching delivery receipts.");
+                            showAlert("Error fetching delivery receipts.");
                             $drSelect.prop("disabled", false);
                         }
                     });

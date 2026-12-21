@@ -482,14 +482,15 @@
                     data: { customerId: customerId },
                     success: function (data) {
                         if (totalAmount > data) {
-                            if (confirm("Customer balance exceeded! Current balance: " + formatNumber(data) + ". Do you want to proceed with the creation?")) {
-                                // User chose to proceed
-                            } else {
-                                // User chose not to proceed
+                            showConfirm("Customer balance exceeded! Current balance: " + formatNumber(data) + ". Do you want to proceed with the creation?").then(function (proceed) {
+                                if (proceed) {
+                                    return;
+                                }
+
                                 $('input[name="DeliveredPrice"]').val('0.0000');
                                 $('input[name="TotalAmount"]').val('0.0000');
                                 $('input[name="Vat"]').val('0.0000');
-                            }
+                            });
                         }
                     },
                     error: function (xhr, status, error) {

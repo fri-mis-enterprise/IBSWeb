@@ -631,19 +631,19 @@
 
             if (!accountNumber || !accountTitle) {
                 event.preventDefault();
-                alert('Please select Account No.');
+                showAlert('Please select Account No.');
                 return;
             }
 
             if (debit === 0 && credit === 0) {
                 event.preventDefault();
-                alert('Please input amount.');
+                showAlert('Please input amount.');
                 return;
             }
 
             if (debit !== 0 && credit !== 0) {
                 event.preventDefault();
-                alert('Invalid please input to debit or credit only.');
+                showAlert('Invalid please input to debit or credit only.');
                 return;
             }
 
@@ -663,13 +663,13 @@
 
             if (credit > 0 && credit >= currentCashInBank) {
                 event.preventDefault();
-                alert('Credit entry must be less than the available Cash in Bank amount.');
+                showAlert('Credit entry must be less than the available Cash in Bank amount.');
                 return;
             }
 
             if ((totalCreditExcludingCib + credit) > totalDebit) {
                 event.preventDefault();
-                alert('Credit entry exceeds the available Cash in Bank amount.');
+                showAlert('Credit entry exceeds the available Cash in Bank amount.');
                 return;
             }
 
@@ -792,7 +792,7 @@
                         const submitButton = $('button[type="submit"]');
 
                         if (exists) {
-                            alert("Check # already exists. Please enter a different number.");
+                            showAlert("Check # already exists. Please enter a different number.");
                             $('input[name="CheckNo"]').addClass('is-invalid');
 
                             if ($('input[name="CheckNo"]').next('.text-danger.check-no-exists').length === 0) {

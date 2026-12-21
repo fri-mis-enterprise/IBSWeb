@@ -76,7 +76,7 @@
                 const transactionLabel = document.getElementById("transactionType")?.selectedOptions?.[0]?.text || transactionType;
                 const sequenceText = "Purchase -> Sales -> Service -> Collection -> Provisional Receipt -> Debit Memo -> Credit Memo -> Payment -> JV";
 
-                const confirmed = confirm(
+                const confirmed = await showConfirm(
                     `This will delete and rebuild posted general ledger entries for ${transactionLabel} for ${month}/${year}.` +
                     `${transactionType === "All" ? `\nIt will run in this order:\n${sequenceText}.\n` : "\n"}\n` +
                     `Purchase and Sales also remove and rebuild matching inventory records. Collection recalculates commission and cost-of-money from the complete cleared-payment history of affected DRs. Other operational records will not be recreated by this batch action.\n\n` +

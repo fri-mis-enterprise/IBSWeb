@@ -359,7 +359,7 @@
                 var maxVolume = Math.min(remainingVolume, maxUnserved);
 
                 if (volume > maxVolume) {
-                    alert("Volume cannot exceed " + formatNumber(maxVolume));
+                    showAlert("Volume cannot exceed " + formatNumber(maxVolume));
                     $("#Volume").val(maxVolume);
                 }
             }
@@ -519,7 +519,7 @@
                             const submitButton = $('button[type="submit"]');
 
                             if (exists) {
-                                alert("Manual DR# already exists. Please enter a different number.");
+                                showAlert("Manual DR# already exists. Please enter a different number.");
                                 $('input[name="ManualDrNo"]').addClass('is-invalid');
                                 if ($('input[name="ManualDrNo"]').next('.text-danger.manual-dr-exists').length === 0) {
                                     $('input[name="ManualDrNo"]').after('<span class="text-danger manual-dr-exists">Manual DR# already exists</span>');

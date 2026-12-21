@@ -284,18 +284,18 @@
 
             if (debit === 0 && credit === 0) {
                 event.preventDefault();
-                alert('Please input amount');
+                showAlert('Please input amount');
                 return;
             } else if (accountNumberText === "") {
                 event.preventDefault();
-                alert('Please select Account No.!');
+                showAlert('Please select Account No.!');
                 return;
             }
 
             if ($("#MultipleSupplierId").length !== undefined){
                 if ($("#MultipleSupplierId option:selected").val() === "") {
                     event.preventDefault();
-                    alert('Please select a sub-account');
+                    showAlert('Please select a sub-account');
                     return;
                 }
             }

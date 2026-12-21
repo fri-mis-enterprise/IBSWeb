@@ -244,7 +244,7 @@
                 },
                 "error": function (xhr, error, thrown) {
                     console.error('DataTables error:', error);
-                    alert('An error occurred while loading the data');
+                    showAlert('An error occurred while loading the data');
                 }
             },
             "preDrawCallback": function(settings) {
@@ -560,7 +560,7 @@
                 })
                 .catch(error => {
                     console.error('Error fetching pickup points:', error);
-                    alert('Failed to load pickup points.');
+                    showAlert('Failed to load pickup points.');
                 });
         }
 
@@ -614,7 +614,7 @@
                     },
                     error: function (xhr, status, error) {
                         console.error('Error:', error);
-                        alert('Failed to process transfer.');
+                        showAlert('Failed to process transfer.');
                     }
                 });
 

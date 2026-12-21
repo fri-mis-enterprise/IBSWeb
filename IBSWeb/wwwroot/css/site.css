@@ -1070,3 +1070,8 @@ body.loading {
 #paginatedTable_wrapper .dt-scroll-body > table > tfoot {
     display: none;
 }
+
+/* Keep line breaks in showAlert/showConfirm messages */
+.swal-preline {
+    white-space: pre-line;
+}

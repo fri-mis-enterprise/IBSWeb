@@ -404,7 +404,7 @@
                         const submitButton = $('button[type="submit"]');
 
                         if (exists) {
-                            alert("Check # already exists. Please enter a different number.");
+                            showAlert("Check # already exists. Please enter a different number.");
                             $('input[name="CheckNo"]').addClass('is-invalid');
 
                             if ($('input[name="CheckNo"]').next('.text-danger.check-no-exists').length === 0) {

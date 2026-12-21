@@ -184,20 +184,20 @@
 
                 if (nextStepId === 'step2') {
                     if (!$('#PickUpPointId').val()) {
-                        alert('Please select a pick-up point before proceeding.');
+                        showAlert('Please select a pick-up point before proceeding.');
                         isValid = false;
                     }
                 }
 
                 if (nextStepId === 'step3') {
                     if (!$('input[name="DeliveryOption"]:checked').val()) {
-                        alert('Please select a delivery option before proceeding.');
+                        showAlert('Please select a delivery option before proceeding.');
                         isValid = false;
                     }
 
                     if ($('#DeliveryType_DirectDelivery').is(':checked')) {
                         if (!$('#Freight').val() || !$('#SubPoRemarks').val()) {
-                            alert('Please enter freight and remarks for direct delivery.');
+                            showAlert('Please enter freight and remarks for direct delivery.');
                             isValid = false;
                         }
                     }
@@ -205,7 +205,7 @@
 
                 if (nextStepId === 'step4') {
                     if (!$('#SupplierIds').val() || $('#SupplierIds').val().length === 0) {
-                        alert('Please select at least one supplier before proceeding.');
+                        showAlert('Please select at least one supplier before proceeding.');
                         isValid = false;
                     }
                 }
@@ -328,7 +328,7 @@
                             $('.loader-container').hide();
                         },
                         error: function () {
-                            alert('Failed to retrieve purchase orders. Please try again.');
+                            showAlert('Failed to retrieve purchase orders. Please try again.');
                             $('.loader-container').hide();
                         }
                     });
@@ -476,7 +476,7 @@
 
                 if (Math.abs(totalAllocated - cosVolume) > 0.01) {
                     e.preventDefault();
-                    alert(`Total allocated quantity (${formatNumber(totalAllocated)}) must equal the COS volume (${formatNumber(cosVolume)}).`);
+                    showAlert(`Total allocated quantity (${formatNumber(totalAllocated)}) must equal the COS volume (${formatNumber(cosVolume)}).`);
                     return false;
                 }
 
@@ -484,7 +484,7 @@
                 if ($('#DeliveryType_DirectDelivery').is(':checked')) {
                     if (!$('#Freight').val() || !$('#SubPoRemarks').val()) {
                         e.preventDefault();
-                        alert('Please enter freight and remarks for direct delivery.');
+                        showAlert('Please enter freight and remarks for direct delivery.');
                         return false;
                     }
                 }

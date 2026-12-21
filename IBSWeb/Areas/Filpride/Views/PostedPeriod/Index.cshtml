@@ -193,7 +193,7 @@
             const checkedBoxes = document.querySelectorAll('input[name="SelectedModules"]:checked');
             if (checkedBoxes.length === 0) {
                 e.preventDefault();
-                alert('Please select at least one module to post.');
+                showAlert('Please select at least one module to post.');
                 return false;
             }
         });
@@ -362,17 +362,25 @@
 
         table.on('draw', syncVisibleCheckboxes);
 
-        unpostForm.addEventListener('submit', function (event) {
+        let unpostConfirmed = false;
+
+        unpostForm.addEventListener('submit', async function (event) {
             const count = selectedPeriodIds.size;
             if (count === 0) {
                 event.preventDefault();
                 return;
             }
 
-            if (!confirm(`Are you sure you want to unpost ${count} period${count === 1 ? '' : 's'}?`)) {
+            if (!unpostConfirmed) {
                 event.preventDefault();
+                if (await showConfirm(`Are you sure you want to unpost ${count} period${count === 1 ? '' : 's'}?`)) {
+                    unpostConfirmed = true;
+                    unpostForm.requestSubmit();
+                }
                 return;
             }
+
+            unpostConfirmed = false;
 
             unpostForm.querySelectorAll('input[name="selectedPeriodIds"]').forEach(input => input.remove());
             selectedPeriodIds.forEach(periodId => {
