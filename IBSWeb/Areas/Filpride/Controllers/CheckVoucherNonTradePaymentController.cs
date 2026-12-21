@@ -936,7 +936,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 existingHeaderModel.SINo = invoicingVoucher.Select(i => i.SINo).FirstOrDefault();
                 existingHeaderModel.SupplierId = viewModel.MultipleSupplierId;
                 existingHeaderModel.Particulars = $"{viewModel.Particulars}. Payment for {string.Join(",", invoicingVoucher.Select(i => i.CheckVoucherHeaderNo))}";
-                existingHeaderModel.Total = viewModel.Total;
+                existingHeaderModel.Total = viewModel.Credit.Sum();
                 existingHeaderModel.EditedBy = GetUserFullName();
                 existingHeaderModel.EditedDate = DateTimeHelper.GetCurrentPhilippineTime();
                 existingHeaderModel.Category = "Non-Trade";
@@ -948,8 +948,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 existingHeaderModel.Tin = supplier.SupplierTin;
                 existingHeaderModel.CheckNo = viewModel.CheckNo;
                 existingHeaderModel.CheckDate = viewModel.CheckDate;
-                existingHeaderModel.CheckAmount = viewModel.Total;
-                existingHeaderModel.Total = viewModel.Total;
+                existingHeaderModel.CheckAmount = viewModel.Credit.Sum();
+                existingHeaderModel.Total = viewModel.Credit.Sum();
                 existingHeaderModel.OldCvNo = viewModel.OldCVNo;
                 existingHeaderModel.SupplierName = supplier.SupplierName;
                 existingHeaderModel.BankAccountName = bank.AccountName;
@@ -1018,6 +1018,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 var details = new List<FilprideCheckVoucherDetail>();
 
+                var accountNames = (await _unitOfWork.FilprideCheckVoucher.GetListOfAccountTitleDto(cancellationToken))
+                    .ToDictionary(a => a.AccountNumber, a => a.AccountName);
                 for (var i = 0; i < viewModel.AccountNumber.Length; i++)
                 {
                     if (viewModel.Debit[i] == 0 && viewModel.Credit[i] == 0)
@@ -1065,7 +1067,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     details.Add(new FilprideCheckVoucherDetail
                     {
                         AccountNo = viewModel.AccountNumber[i],
-                        AccountName = viewModel.AccountTitle[i],
+                        AccountName = accountNames.GetValueOrDefault(viewModel.AccountNumber[i]) ?? throw new ArgumentException($"Account title '{viewModel.AccountNumber[i]}' not found."),
                         TransactionNo = existingHeaderModel.CheckVoucherHeaderNo!,
                         CheckVoucherHeaderId = existingHeaderModel.CheckVoucherHeaderId,
                         Debit = viewModel.Debit[i],
@@ -1425,7 +1427,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     SINo = invoicingVoucher.Select(i => i.SINo).FirstOrDefault(),
                     SupplierId = viewModel.MultipleSupplierId,
                     Particulars = $"{viewModel.Particulars}. Payment for {string.Join(",", invoicingVoucher.Select(i => i.CheckVoucherHeaderNo))}",
-                    Total = viewModel.Total,
+                    Total = viewModel.Credit.Sum(),
                     CreatedBy = GetUserFullName(),
                     Category = "Non-Trade",
                     CvType = nameof(CVType.Payment),
@@ -1436,7 +1438,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     Tin = supplier.SupplierTin,
                     CheckNo = viewModel.CheckNo,
                     CheckDate = viewModel.CheckDate,
-                    CheckAmount = viewModel.Total,
+                    CheckAmount = viewModel.Credit.Sum(),
                     Type = documentationClassification.Type,
                     OldCvNo = viewModel.OldCVNo,
                     SupplierName = supplier.SupplierName,
@@ -1493,6 +1495,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 List<FilprideCheckVoucherDetail> checkVoucherDetails = [];
 
+                var accountNames = (await _unitOfWork.FilprideCheckVoucher.GetListOfAccountTitleDto(cancellationToken))
+                    .ToDictionary(a => a.AccountNumber, a => a.AccountName);
                 for (var i = 0; i < viewModel.AccountNumber.Length; i++)
                 {
                     if (viewModel.Debit[i] == 0 && viewModel.Credit[i] == 0)
@@ -1540,7 +1544,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     checkVoucherDetails.Add(new FilprideCheckVoucherDetail
                     {
                         AccountNo = viewModel.AccountNumber[i],
-                        AccountName = viewModel.AccountTitle[i],
+                        AccountName = accountNames.GetValueOrDefault(viewModel.AccountNumber[i]) ?? throw new ArgumentException($"Account title '{viewModel.AccountNumber[i]}' not found."),
                         TransactionNo = checkVoucherHeader.CheckVoucherHeaderNo,
                         CheckVoucherHeaderId = checkVoucherHeader.CheckVoucherHeaderId,
                         Debit = viewModel.Debit[i],

@@ -206,6 +206,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
             try
             {
+                var cosTerms = customerOrderSlip.Terms ?? throw new ArgumentException($"Customer order slip {customerOrderSlip.CustomerOrderSlipNo} has no terms.");
+
                 #region Saving Default Entries
 
                 var model = new FilprideSalesInvoice
@@ -213,24 +215,24 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     SalesInvoiceNo = await _unitOfWork.FilprideSalesInvoice.GenerateCodeAsync(viewModel.Type, cancellationToken),
                     CustomerId = viewModel.CustomerId,
                     ProductId = viewModel.ProductId,
-                    OtherRefNo = viewModel.OtherRefNo,
-                    Quantity = viewModel.Quantity,
-                    UnitPrice = DecimalRoundingHelper.RoundToFour(viewModel.UnitPrice),
-                    Amount = DecimalRoundingHelper.ComputeAmountFromUnitPrice(viewModel.Quantity, viewModel.UnitPrice),
-                    Balance = DecimalRoundingHelper.ComputeAmountFromUnitPrice(viewModel.Quantity, viewModel.UnitPrice),
+                    OtherRefNo = deliveryReceipt.ManualDrNo,
+                    Quantity = deliveryReceipt.Quantity,
+                    UnitPrice = DecimalRoundingHelper.RoundToFour(customerOrderSlip.DeliveredPrice),
+                    Amount = DecimalRoundingHelper.ComputeAmountFromUnitPrice(deliveryReceipt.Quantity, customerOrderSlip.DeliveredPrice),
+                    Balance = DecimalRoundingHelper.ComputeAmountFromUnitPrice(deliveryReceipt.Quantity, customerOrderSlip.DeliveredPrice),
                     Remarks = viewModel.Remarks,
                     TransactionDate = viewModel.TransactionDate,
                     Discount = viewModel.Discount,
-                    DueDate = await _unitOfWork.FilprideSalesInvoice.ComputeDueDateAsync(viewModel.Terms, viewModel.TransactionDate, cancellationToken),
+                    DueDate = await _unitOfWork.FilprideSalesInvoice.ComputeDueDateAsync(cosTerms, viewModel.TransactionDate, cancellationToken),
                     PurchaseOrderId = viewModel.PurchaseOrderId,
                     CreatedBy = GetUserFullName(),
                     Type = viewModel.Type,
                     ReceivingReportId = viewModel.ReceivingReportId,
                     CustomerOrderSlipId = viewModel.CustomerOrderSlipId,
                     DeliveryReceiptId = viewModel.DeliveryReceiptId,
-                    Terms = viewModel.Terms,
-                    CustomerAddress = viewModel.CustomerAddress,
-                    CustomerTin = viewModel.CustomerTin,
+                    Terms = cosTerms,
+                    CustomerAddress = customerOrderSlip.CustomerAddress,
+                    CustomerTin = customerOrderSlip.CustomerTin,
                     CwVatPercent = deliveryReceipt.CwvPercent,
                     CwtPercent = deliveryReceipt.CwtPercent
                 };
@@ -415,24 +417,33 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     return NotFound();
                 }
 
+                // These fields are read-only on the form: take them from the linked records, and keep the saved values while the links are unchanged.
+                if (existingRecord.DeliveryReceiptId != viewModel.DeliveryReceiptId)
+                {
+                    existingRecord.OtherRefNo = deliveryReceipt.ManualDrNo;
+                    existingRecord.Quantity = deliveryReceipt.Quantity;
+                }
+
+                if (existingRecord.CustomerOrderSlipId != viewModel.CustomerOrderSlipId)
+                {
+                    existingRecord.UnitPrice = DecimalRoundingHelper.RoundToFour(customerOrderSlip.DeliveredPrice);
+                    existingRecord.Terms = customerOrderSlip.Terms ?? throw new ArgumentException($"Customer order slip {customerOrderSlip.CustomerOrderSlipNo} has no terms.");
+                    existingRecord.CustomerAddress = customerOrderSlip.CustomerAddress;
+                    existingRecord.CustomerTin = customerOrderSlip.CustomerTin;
+                }
+
                 existingRecord.CustomerId = viewModel.CustomerId;
                 existingRecord.TransactionDate = viewModel.TransactionDate;
-                existingRecord.OtherRefNo = viewModel.OtherRefNo;
                 existingRecord.PurchaseOrderId = viewModel.PurchaseOrderId;
-                existingRecord.Quantity = viewModel.Quantity;
-                existingRecord.UnitPrice = DecimalRoundingHelper.RoundToFour(viewModel.UnitPrice);
                 existingRecord.Remarks = viewModel.Remarks;
                 existingRecord.Discount = viewModel.Discount;
-                existingRecord.Amount = DecimalRoundingHelper.ComputeAmountFromUnitPrice(viewModel.Quantity, existingRecord.UnitPrice);
-                existingRecord.Balance = DecimalRoundingHelper.ComputeAmountFromUnitPrice(viewModel.Quantity, existingRecord.UnitPrice);
+                existingRecord.Amount = DecimalRoundingHelper.ComputeAmountFromUnitPrice(existingRecord.Quantity, existingRecord.UnitPrice);
+                existingRecord.Balance = DecimalRoundingHelper.ComputeAmountFromUnitPrice(existingRecord.Quantity, existingRecord.UnitPrice);
                 existingRecord.ProductId = viewModel.ProductId;
                 existingRecord.ReceivingReportId = viewModel.ReceivingReportId;
                 existingRecord.CustomerOrderSlipId = viewModel.CustomerOrderSlipId;
                 existingRecord.DeliveryReceiptId = viewModel.DeliveryReceiptId;
-                existingRecord.Terms = viewModel.Terms;
                 existingRecord.DueDate = await _unitOfWork.FilprideSalesInvoice.ComputeDueDateAsync(existingRecord.Terms, viewModel.TransactionDate, cancellationToken);
-                existingRecord.CustomerAddress = viewModel.CustomerAddress;
-                existingRecord.CustomerTin = viewModel.CustomerTin;
                 existingRecord.CwVatPercent = deliveryReceipt.CwvPercent;
                 existingRecord.CwtPercent = deliveryReceipt.CwtPercent;
 
