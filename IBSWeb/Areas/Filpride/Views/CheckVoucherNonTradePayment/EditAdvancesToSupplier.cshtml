@@ -33,7 +33,7 @@
                     <span asp-validation-for="TransactionDate" class="text-danger"></span>
                 </div>
                 <div class="form-group mb-3">
-                    <label class="control-label">Supplier<span class="required">*</span></label>
+                    <label asp-for="SupplierId" class="control-label">Supplier<span class="required">*</span></label>
                     <select asp-for="SupplierId" asp-items="@Model.Suppliers" class="form-select js-select2" style="width: 100%" required>
                         <option></option>
                     </select>
@@ -63,7 +63,7 @@
                     <span asp-validation-for="Total" class="text-danger"></span>
                 </div>
                 <div class="form-group mb-3">
-                    <label class="control-label">Bank Account<span class="required">*</span></label>
+                    <label asp-for="BankId" class="control-label">Bank Account<span class="required">*</span></label>
                     <select asp-for="BankId" asp-items="@Model.Banks" class="form-select js-select2" style="width: 100%" required>
                         <option></option>
                     </select>
@@ -80,7 +80,7 @@
                     <span asp-validation-for="CheckDate" class="text-danger"></span>
                 </div>
                 <div class="form-group mb-3">
-                    <label class="control-label">Upload File (Optional)</label>
+                    <label asp-for="SupportingFile" class="control-label">Upload File (Optional)</label>
                     <input asp-for="SupportingFile" class="form-control"/>
                 </div>
                 <div class="form-floating mb-3">

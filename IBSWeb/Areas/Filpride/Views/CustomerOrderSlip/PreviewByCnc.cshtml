@@ -321,7 +321,7 @@
             init();
         });
         
-        document.getElementById('approveButton').addEventListener('click', function () {
+        document.getElementById('approveButton')?.addEventListener('click', function () {
             Swal.fire({
                 title: 'Choose an action',
                 text: "Approve or Disapprove the action.",

@@ -28,7 +28,7 @@
                 <div asp-validation-summary="ModelOnly"></div>
                 <input type="hidden" asp-for="CustomerCode" />
                 <div class="form-group mb-3">
-                    <label class="control-label">Type<span class="required">*</span></label>
+                    <label asp-for="Type" class="control-label">Type<span class="required">*</span></label>
                     <select asp-for="Type" class="form-select js-select2 border-0 shadow" style="width:100%; max-height: 200px;">
                         @foreach (var customerDocumentType in Enum.GetValues<DocumentType>())
                         {
@@ -80,7 +80,7 @@
                 </div>
 
                 <div class="form-group mb-3">
-                    <label class="control-label">Commissionee</label>
+                    <label asp-for="CommissioneeId" class="control-label">Commissionee</label>
                     <select asp-for="CommissioneeId" asp-items="@Model.Commissionees" class="form-select js-select2" style="width:100%">
                         <option></option>
                     </select>
@@ -88,7 +88,7 @@
                 </div>
 
                 <div class="form-group py-2 col-12">
-                    <label class="control-label">Cluster Area</label>
+                    <label asp-for="ClusterCode" class="control-label">Cluster Area</label>
                     <select asp-for="ClusterCode" class="form-select js-select2 border-0 shadow" style="width:100%; max-height: 200px;">
                         <option value="" selected disabled>Select cluster area</option>
                         @foreach (var clusterArea in Enum.GetValues(typeof(ClusterArea)).Cast<ClusterArea>())
@@ -100,7 +100,7 @@
                 </div>
                 <div class="form-group py-2 col-12">
                     <input asp-for="CustomerType" hidden/>
-                    <label class="control-label">Customer Type</label>
+                    <label asp-for="CustomerType" class="control-label">Customer Type</label>
                     <select asp-for="CustomerType" class="form-select js-select2 border-0 shadow" style="width:100%; max-height: 200px;" disabled>
                         <option value="" selected disabled>Select customer type</option>
                         @foreach (CustomerType customerType in Enum.GetValues<CustomerType>())
@@ -126,7 +126,7 @@
                 </div>
 
                 <div class="form-group mb-3">
-                    <label class="control-label">Retention Rate</label>
+                    <label asp-for="RetentionRate" class="control-label">Retention Rate</label>
                     <select asp-for="RetentionRate" class="form-select js-select2" style="width: 100%">
                         <option value="" selected disabled>%</option>
                         <option value="0.0000">0%</option>
@@ -139,7 +139,7 @@
                 </div>
 
                 <div class="form-group py-2 col-12">
-                    <label class="control-label">Vat Type</label>
+                    <label asp-for="VatType" class="control-label">Vat Type</label>
                     <select asp-for="VatType" class="form-select js-select2 border-0 shadow" style="width:100%; max-height: 200px;">
                         <option value="" selected disabled>Select vat type</option>
                         <option value="@SD.VatType_Vatable">@SD.VatType_Vatable</option>
@@ -154,7 +154,7 @@
                     </label>
                 </div>
                 <div class="form-group mb-3" id="WithholdingVatPercent" style="display: none;">
-                    <label class="control-label">Withholding Vat Percentage</label>
+                    <label asp-for="CwVatPercent" class="control-label">Withholding Vat Percentage</label>
                     <select asp-for="CwVatPercent" asp-items="@Model.CwVatPercentList" class="form-select js-select2 withHoldingVatPercent" style="width: 100%">
                         <option></option>
                     </select>
@@ -166,7 +166,7 @@
                     </label>
                 </div>
                 <div class="form-group mb-3" id="WithholdingTaxPercent" style="display: none;">
-                    <label class="control-label">Withholding Tax Percentage</label>
+                    <label asp-for="CwtPercent" class="control-label">Withholding Tax Percentage</label>
                     <select asp-for="CwtPercent" asp-items="@Model.CwtPercentList" class="form-select js-select2 withHoldingTaxPercent" style="width: 100%">
                         <option></option>
                     </select>

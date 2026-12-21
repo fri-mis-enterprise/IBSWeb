@@ -1,8 +1,6 @@
 /* Please see documentation at https://docs.microsoft.com/aspnet/core/client-side/bundling-and-minification
 for details on configuring this project to bundle and minify static web assets. */
 
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap');
-
 /* Debugging purpose */
 
 /** {*/
@@ -1064,11 +1062,6 @@ body.loading {
 .actions-dropdown .dropdown-menu {
     position: fixed !important;
     z-index: 99999 !important;
-}
-
-/* Hide the duplicate footer inside the scrollable table body */
-#paginatedTable_wrapper .dt-scroll-body > table > tfoot {
-    display: none;
 }
 
 /* Keep line breaks in showAlert/showConfirm messages */

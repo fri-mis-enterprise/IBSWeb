@@ -28,7 +28,7 @@
                     <input type="hidden" asp-for="AdvancesCVNo"/>
                     <input type="hidden" asp-for="AppliedAdvanceAmount"/>
                     <div class="form-group mb-3">
-                        <label class="control-label">Type<span class="required">*</span></label>
+                        <label asp-for="Type" class="control-label">Type<span class="required">*</span></label>
                         <select asp-for="Type" class="form-select js-select2 border-0 shadow check-voucher-document-type" style="width:100%; max-height: 200px;" required>
                             <option value="" selected disabled>Select PO type</option>
                             @foreach (var documentType in Enum.GetValues<DocumentType>())
@@ -206,7 +206,7 @@
             </div>
             <div class="modal-body">
                 <div class="form-group">
-                    <label class="control-label">Account No.</label>
+                    <label for="AccountNo" class="control-label">Account No.</label>
                     <select id="AccountNo" asp-items="@Model.COA" class="form-select js-select2" style="width: 100%">
                         <option></option>
                     </select>
@@ -216,7 +216,7 @@
                 @*     <input id="debit" value="0.0000" class="form-control moneyInput" placeholder="0.0000" /> *@
                 @* </div> *@
                 <div class="form-group pt-4">
-                    <label class="control-label">Credit</label>
+                    <label for="credit" class="control-label">Credit</label>
                     <input id="credit" value="0.0000" class="form-control moneyInput" placeholder="0.0000" />
                 </div>
             </div>

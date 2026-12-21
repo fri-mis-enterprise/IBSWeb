@@ -92,7 +92,7 @@
                         <span asp-validation-for="CustomerOrderSlipId" class="text-danger"></span>
                     </div>
                     <div class="form-group py-2 col-12">
-                        <label class="control-label">ATL List<span class="required">*</span></label>
+                        <label for="AtlSelector" class="control-label">ATL List<span class="required">*</span></label>
                         <select id="AtlSelector" class="form-select js-select2 border-0 shadow" style="width:100%" @(Model.HasReceivingReport ? "disabled" : "")>
                             <option value="">Select ATL</option>
                         </select>
@@ -148,7 +148,7 @@
                     <span asp-validation-for="ATLNo" class="text-danger"></span>
                 </div>
                 <div class="form-group py-2 col-12" id="haulerList">
-                    <label class="control-label">Hauler List<span class="required">*</span></label>
+                    <label asp-for="HaulerId" class="control-label">Hauler List<span class="required">*</span></label>
                     <select asp-for="HaulerId" asp-items="@Model.Haulers" class="form-select js-select2 border-0 shadow" style="width:100%" required>
                         <option value="" selected>Select hauler</option>
                     </select>

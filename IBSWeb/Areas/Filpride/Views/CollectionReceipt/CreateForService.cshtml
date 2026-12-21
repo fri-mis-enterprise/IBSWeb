@@ -39,7 +39,7 @@
                     <div class="col-12 col-md-8">
                         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                         <div class="form-group mb-3">
-                            <label class="control-label">Customers<span class="required">*</span></label>
+                            <label asp-for="CustomerId" class="control-label">Customers<span class="required">*</span></label>
                             <select asp-for="CustomerId" asp-items="@Model.Customers" class="form-select js-select2" style="width:100%" required>
                                 <option></option>
                             </select>
@@ -47,7 +47,7 @@
                         </div>
 
                         <div class="form-group mb-3">
-                            <label class="control-label">SV NO.<span class="required">*</span></label>
+                            <label for="invoices" class="control-label">SV NO.<span class="required">*</span></label>
                             <select asp-for="ServiceInvoiceId" id="invoices" asp-items="@Model.ServiceInvoices" class="form-select js-select2" style="width:100%" required>
                                 <option></option>
                             </select>

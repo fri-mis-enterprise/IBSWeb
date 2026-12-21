@@ -34,7 +34,7 @@
                     <span asp-validation-for="TransactionDate" class="text-danger"></span>
                 </div>
                 <div class="form-group mb-3">
-                    <label class="control-label">Supplier<span class="required">*</span></label>
+                    <label asp-for="SupplierId" class="control-label">Supplier<span class="required">*</span></label>
                     <select asp-for="SupplierId" asp-items="@Model.Suppliers" class="form-select js-select2 supplier" style="width:100%" required>
                         <option></option>
                     </select>
@@ -150,19 +150,19 @@
                 <form>
                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                     <div class="form-group">
-                        <label class="control-label">Account No.</label>
+                        <label for="AccountNo" class="control-label">Account No.</label>
                         <select id="AccountNo" asp-items="@Model.ChartOfAccounts" class="form-select" style="width: 100%">
                             <option></option>
                         </select>
                         <span class="text-danger"></span>
                     </div>
                     <div class="form-group pt-4">
-                        <label class="control-label">Debit</label>
+                        <label for="debit" class="control-label">Debit</label>
                         <input id="debit" value="0.0000" class="form-control moneyInput" placeholder="0.0000" />
                         <span class="text-danger"></span>
                     </div>
                     <div class="form-group pt-4">
-                        <label class="control-label">Credit</label>
+                        <label for="credit" class="control-label">Credit</label>
                         <input id="credit" value="0.0000" class="form-control moneyInput" placeholder="0.0000" />
                         <span class="text-danger"></span>
                     </div>
@@ -210,7 +210,7 @@
 
             let newRow = `
                             <div class="form-group pt-4" id="categoryGroup">
-                                <label class="control-label">Select Category</label>
+                                <label for="Category" class="control-label">Select Category</label>
                                 <select id="Category" name="Category" class="form-select" style="width: 100%"></select>
                                 <span class="text-danger"></span>
                             </div>`;
@@ -243,7 +243,7 @@
                     if (Array.isArray(data) && data.length > 0) {
                         let newRow = `
                         <div class="form-group pt-4" id="selectionGroup">
-                            <label class="control-label">Select Supplier</label>
+                            <label for="MultipleSupplierId" class="control-label">Select Supplier</label>
                             <select name='MultipleSupplierId' id="MultipleSupplierId" class='form-select js-select2 w-100'></select>
                             <span class="text-danger"></span>
                         </div>`;

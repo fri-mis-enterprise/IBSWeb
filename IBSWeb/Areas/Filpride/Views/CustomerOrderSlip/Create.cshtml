@@ -101,7 +101,7 @@
                 <fieldset class="border px-2 mt-2">
                     <legend class="w-auto px-2">Delivered To</legend>
                     <div class="form-group py-2 col-12">
-                        <label class="control-label">Customer List<span class="required">*</span></label>
+                        <label asp-for="CustomerId" class="control-label">Customer List<span class="required">*</span></label>
                         <select asp-for="CustomerId" asp-items="@Model.Customers" class="form-select js-select2 border-0 shadow" style="width:100%">
                             <option value="" selected>Select customer</option>
                         </select>
@@ -118,7 +118,7 @@
                         <span asp-validation-for="TinNo" class="text-danger"></span>
                     </div>
                     <div class="form-group py-2 col-12">
-                        <label class="control-label">Customer Terms<span class="required">*</span></label>
+                        <label asp-for="Terms" class="control-label">Customer Terms<span class="required">*</span></label>
                         <select asp-for="Terms" asp-items="@Model.PaymentTerms" class="form-select js-select2" style="width:100%">
                             <option></option>
                         </select>
@@ -126,14 +126,14 @@
                         <input type="hidden" asp-for="Terms"/>
                     </div>
                     <div class="form-group py-2 col-12" style="display: none;">
-                        <label class="control-label">Branch<span class="required">*</span></label>
+                        <label asp-for="SelectedBranch" class="control-label">Branch<span class="required">*</span></label>
                         <select asp-for="SelectedBranch" asp-items="@Model.Branches" class="form-select js-select2 border-0 shadow" style="width:100%" required>
                             <option value="" selected>Select branch</option>
                         </select>
                         <span asp-validation-for="SelectedBranch" class="text-danger"></span>
                     </div>
                     <div class="form-group py-2 col-12">
-                        <label class="control-label">Product List<span class="required">*</span></label>
+                        <label asp-for="ProductId" class="control-label">Product List<span class="required">*</span></label>
                         <select asp-for="ProductId" asp-items="@Model.Products" class="form-select js-select2 border-0 shadow products" style="width:100%">
                             <option value="" selected>Select product</option>
                         </select>
@@ -145,7 +145,7 @@
                         <span asp-validation-for="CustomerPoNo" class="text-danger"></span>
                     </div>
                     <div class="form-group py-2 col-12 substituteCustomerPOContainer" style="display: none">
-                        <label class="control-label">Customer PO List<span class="required">*</span></label>
+                        <label asp-for="CustomerPoNo" class="control-label">Customer PO List<span class="required">*</span></label>
                         <select asp-for="CustomerPoNo" asp-items="@Model.PurchaseOrder" class="form-select js-select2 border-0 shadow customerPoNo" style="width:100%">
                             <option value="" selected>Select customer PO</option>
                         </select>
@@ -194,7 +194,7 @@
                 <!-- Commission info fields -->
                 <div id="commissionInfo" style="display: none;">
                     <div class="form-group py-2 col-12">
-                        <label class="control-label">Commissionee List<span class="required">*</span></label>
+                        <label asp-for="CommissioneeId" class="control-label">Commissionee List<span class="required">*</span></label>
                         <select asp-for="CommissioneeId" asp-items="@Model.Commissionee" class="form-select js-select2 border-0 shadow" style="width:100%" required>
                             <option value="" selected>Select commissionee</option>
                         </select>

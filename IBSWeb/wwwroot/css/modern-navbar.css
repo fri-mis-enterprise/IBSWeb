@@ -366,6 +366,10 @@ body.mnav-enabled {
     width: 260px;
     border-color: rgba(255,255,255,0.3);
 }
+.mnav-search:focus-visible {
+    outline: 2px solid var(--mnav-on-primary);
+    outline-offset: 2px;
+}
 .mnav-search-icon {
     position: absolute;
     left: 10px;

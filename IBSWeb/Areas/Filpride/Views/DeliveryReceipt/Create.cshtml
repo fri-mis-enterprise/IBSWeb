@@ -28,7 +28,7 @@
             <div class="border-2">
                 <div asp-validation-summary="ModelOnly"></div>
                 <div class="form-group mb-3">
-                    <label class="control-label">Type<span class="required">*</span></label>
+                    <label asp-for="Type" class="control-label">Type<span class="required">*</span></label>
                     <select asp-for="Type" class="form-select js-select2 border-0 shadow" style="width:100%;" required>
                         <option value="" selected disabled>Select DR type</option>
                         @foreach (var documentType in Enum.GetValues<DocumentType>())
@@ -54,7 +54,7 @@
                 <fieldset class="border p-2 py-2">
                     <legend class="w-auto px-2">Customer Details</legend>
                     <div class="form-group py-2 col-12">
-                        <label class="control-label">Customer List<span class="required">*</span></label>
+                        <label asp-for="CustomerId" class="control-label">Customer List<span class="required">*</span></label>
                         <select asp-for="CustomerId" asp-items="@Model.Customers" class="form-select js-select2 border-0 shadow" style="width:100%" required>
                             <option value="" selected>Select customer</option>
                         </select>
@@ -75,14 +75,14 @@
                 <fieldset class="border p-2 py-2">
                     <legend class="w-auto px-2">Order Details</legend>
                     <div class="form-group py-2 col-12">
-                        <label class="control-label">COS List<span class="required">*</span></label>
+                        <label asp-for="CustomerOrderSlipId" class="control-label">COS List<span class="required">*</span></label>
                         <select asp-for="CustomerOrderSlipId" asp-items="@Model.CustomerOrderSlips" class="form-select js-select2 border-0 shadow" style="width:100%" required>
                             <option value="" selected>Select cos</option>
                         </select>
                         <span asp-validation-for="CustomerOrderSlipId" class="text-danger"></span>
                     </div>
                     <div class="form-group py-2 col-12">
-                        <label class="control-label">ATL List<span class="required">*</span></label>
+                        <label for="AtlSelector" class="control-label">ATL List<span class="required">*</span></label>
                         <select id="AtlSelector" class="form-select js-select2 border-0 shadow" style="width:100%">
                             <option value="">Select ATL</option>
                         </select>
@@ -132,7 +132,7 @@
                     <input asp-for="ATLId" type="hidden" />
                 </div>
                 <div class="form-group py-2 col-12" id="haulerList">
-                    <label class="control-label">Hauler List<span class="required">*</span></label>
+                    <label asp-for="HaulerId" class="control-label">Hauler List<span class="required">*</span></label>
                     <select asp-for="HaulerId" asp-items="@Model.Haulers" class="form-select js-select2 border-0 shadow" style="width:100%" required>
                         <option value="" selected>Select hauler</option>
                     </select>

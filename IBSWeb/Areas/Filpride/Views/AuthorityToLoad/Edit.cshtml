@@ -24,7 +24,7 @@
             </div>
 
             <div class="form-group py-2 col-12">
-                <label class="control-label">Load Port<span class="required">*</span></label>
+                <label for="LoadPortSelect" class="control-label">Load Port<span class="required">*</span></label>
                 <select id="LoadPortSelect" name="LoadPortId" class="form-select js-select2 border-0 shadow" style="width:100%">
                     <option value="">Select load port</option>
                     @foreach (var port in Model.LoadPorts)
@@ -35,7 +35,7 @@
             </div>
 
             <div class="form-group py-2 col-12">
-                <label class="control-label">Supplier List<span class="required">*</span></label>
+                <label for="SupplierIds" class="control-label">Supplier List<span class="required">*</span></label>
                 <select asp-for="SupplierIds" asp-items="@Model.SupplierList" class="form-select js-select2 border-0 shadow" id="SupplierIds" style="width:100%" multiple="multiple">
                 </select>
                 <span asp-validation-for="SupplierIds" class="text-danger"></span>

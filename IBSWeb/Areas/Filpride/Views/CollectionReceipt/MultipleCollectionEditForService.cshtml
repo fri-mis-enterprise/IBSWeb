@@ -39,7 +39,7 @@
                 <div class="col-12 col-md-4">
                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                     <div class="form-group mb-3">
-                        <label class="control-label">Customers<span class="required">*</span></label>
+                        <label asp-for="CustomerId" class="control-label">Customers<span class="required">*</span></label>
                         <select asp-for="CustomerId" asp-items="@Model.Customers" class="form-select js-select2" style="width:100%" required>
                             <option></option>
                         </select>
@@ -69,7 +69,7 @@
                         <span asp-validation-for="BatchNumber" class="text-danger"></span>
                     </div>
                     <div class="form-group mb-3">
-                        <label class="control-label">SI NO.<span class="required">*</span></label>
+                        <label for="invoices" class="control-label">SI NO.<span class="required">*</span></label>
                         <select asp-for="MultipleSVId" id="invoices" asp-items="@Model.ServiceInvoices" class="form-select js-multiple siNo" multiple="multiple" style="width:100%">
                             <option></option>
                         </select>

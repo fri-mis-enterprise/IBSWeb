@@ -26,7 +26,7 @@
             <div class="row">
                 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                 <div class="form-group mb-3">
-                    <label class="control-label">Type<span class="required">*</span></label>
+                    <label asp-for="DocumentType" class="control-label">Type<span class="required">*</span></label>
                     <select asp-for="DocumentType" class="form-select js-select2 border-0 shadow check-voucher-document-type" style="width:100%; max-height: 200px;" required>
                         <option value="" selected disabled>Select document type</option>
                         @foreach (DocumentType documentType in Enum.GetValues<DocumentType>())
@@ -43,7 +43,7 @@
                     <span asp-validation-for="TransactionDate" class="text-danger"></span>
                 </div>
                 <div class="form-group mb-3">
-                    <label class="control-label">Employee<span class="required">*</span></label>
+                    <label asp-for="SupplierId" class="control-label">Employee<span class="required">*</span></label>
                     <select asp-for="SupplierId" asp-items="@Model.Suppliers" class="form-select js-select2" style="width: 100%" required>
                         <option></option>
                     </select>
@@ -73,7 +73,7 @@
                     <span asp-validation-for="Total" class="text-danger"></span>
                 </div>
                 <div class="form-group mb-3">
-                    <label class="control-label">Bank Account<span class="required">*</span></label>
+                    <label asp-for="BankId" class="control-label">Bank Account<span class="required">*</span></label>
                     <select asp-for="BankId" asp-items="@Model.Banks" class="form-select js-select2" style="width: 100%" required>
                         <option></option>
                     </select>
@@ -90,7 +90,7 @@
                     <span asp-validation-for="CheckDate" class="text-danger"></span>
                 </div>
                 <div class="form-group mb-3">
-                    <label class="control-label">Upload File (Optional)</label>
+                    <label asp-for="SupportingFile" class="control-label">Upload File (Optional)</label>
                     <input asp-for="SupportingFile" class="form-control"/>
                 </div>
                 <div class="form-floating mb-3">

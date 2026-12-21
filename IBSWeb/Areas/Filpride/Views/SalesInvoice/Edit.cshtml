@@ -32,7 +32,7 @@
                             <span asp-validation-for="SalesInvoiceNo" class="text-danger"></span>
                         </div>
                         <div class="form-group mb-3">
-                            <label class="control-label">Customer Name</label>
+                            <label asp-for="CustomerId" class="control-label">Customer Name</label>
                             <select asp-for="CustomerId" asp-items="@Model.Customers" class="form-control js-select2" style="width:100%">
                                 <option></option>
                             </select>
@@ -42,39 +42,39 @@
                         <input type="hidden" id="soldTo" class="form-control" readonly tabindex="-1"/>
 
                         <div class="form-group mb-3">
-                            <label class="control-label">Tin No</label>
+                            <label for="tinNo" class="control-label">Tin No</label>
                             <input asp-for="CustomerTin" id="tinNo" class="form-control" value="@Model.CustomerTin" readonly tabindex="-1"/>
                         </div>
 
                         <div class="form-group mb-3">
-                            <label class="control-label">Customer Type</label>
+                            <label for="customerType" class="control-label">Customer Type</label>
                             <input id="customerType" class="form-control" value="@Model.CustomerType" readonly tabindex="-1"/>
                         </div>
 
                         <div class="form-group mb-3">
-                            <label class="control-label">Address</label>
+                            <label for="address" class="control-label">Address</label>
                             <input asp-for="CustomerAddress" id="address" class="form-control" value="@Model.CustomerAddress" readonly tabindex="-1"/>
                         </div>
 
                         <div class="form-group mb-3">
-                            <label class="control-label">Business Style</label>
+                            <label for="businessStyle" class="control-label">Business Style</label>
                             <input id="businessStyle" class="form-control" value="@Model.BusinessStyle" readonly tabindex="-1"/>
                         </div>
 
                         <div class="form-group mb-3">
-                            <label class="control-label">Terms</label>
+                            <label asp-for="Terms" class="control-label">Terms</label>
                             <input asp-for="Terms" class="form-control" readonly tabindex="-1"/>
                         </div>
                     </div>
                     <div class="col-12 col-md-4">
                         <input type="hidden" asp-for="ProductId"/>
                         <div class="form-group mb-3">
-                            <label class="control-label">Product Name</label>
+                            <label for="productName" class="control-label">Product Name</label>
                             <input id="productName" class="form-control" readonly/>
                         </div>
 
                         <div class="form-group mb-3">
-                            <label class="control-label">Unit</label>
+                            <label for="productUnit" class="control-label">Unit</label>
                             <input id="productUnit" class="form-control" readonly/>
                         </div>
                         <div class="form-group mb-3">
