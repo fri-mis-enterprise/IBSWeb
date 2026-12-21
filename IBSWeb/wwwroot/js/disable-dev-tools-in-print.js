@@ -1,59 +1,24 @@
-document.addEventListener("keydown", function (event) {
-    // Disable Ctrl+P (Print)
-    if (event.ctrlKey && event.key.toLowerCase() === "p") {
-        event.preventDefault();
-    }
+// Only the page's Print button may print, because it records ORIGINAL vs REPRINT COPY.
+// Its call to window.print() unlocks printing; Ctrl+P or the browser menu prints a notice instead.
+(function () {
+    const style = document.createElement('style');
+    style.textContent =
+        '@media print {' +
+        '  html:not(.print-allowed) body > * { display: none !important; }' +
+        '  html:not(.print-allowed) body::before {' +
+        '    content: "Use the Print button on the page to print this document.";' +
+        '    display: block; padding: 2rem; font: 16px sans-serif; text-align: center;' +
+        '  }' +
+        '}';
+    document.head.appendChild(style);
 
-    // Disable F12
-    if (event.key === "F12" || event.keyCode === 123) {
-        event.preventDefault();
-    }
-
-    // Disable Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C
-    if (event.ctrlKey && event.shiftKey) {
-        const key = event.key.toUpperCase();
-        if (["I", "J", "C"].includes(key)) {
-            event.preventDefault();
-        }
-    }
-
-    // Disable Ctrl+U (View Source)
-    if (event.ctrlKey && event.key.toLowerCase() === "u") {
-        event.preventDefault();
-    }
-});
-
-document.addEventListener("contextmenu", function (e) {
-    e.preventDefault();
-});
-
-$(document).ready(function () {
-    let devtoolsOpen = false;
-    const originalContent = document.body.innerHTML;
-
-    function detectDevTools() {
-        const before = new Date();
-        debugger;
-        const after = new Date();
-        if (after - before > 100) {
-            return true;
-        }
-        return false;
-    }
-
-    function checkDevTools() {
-        if (detectDevTools()) {
-            if (!devtoolsOpen) {
-                devtoolsOpen = true;
-                document.body.innerHTML = '';
-            }
-        } else {
-            if (devtoolsOpen) {
-                devtoolsOpen = false;
-                document.body.innerHTML = originalContent;
-            }
-        }
-    }
-
-    setInterval(checkDevTools, 500);
-});
+    const nativePrint = window.print.bind(window);
+    window.print = function () {
+        const root = document.documentElement;
+        root.classList.add('print-allowed');
+        window.addEventListener('afterprint', function () {
+            root.classList.remove('print-allowed');
+        }, { once: true });
+        nativePrint();
+    };
+})();
