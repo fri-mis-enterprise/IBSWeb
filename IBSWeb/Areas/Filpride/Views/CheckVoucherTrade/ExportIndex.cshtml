@@ -93,7 +93,7 @@
                     },
                     error: function (xhr) {
                         console.error('DataTables error:', xhr.responseText);
-                        showAlert('An error occurred while loading the data');
+                        showLoadError(xhr);
                     }
                 },
                 columns: [

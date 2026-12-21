@@ -367,7 +367,7 @@
                     },
                     error: function (xhr, error, thrown) {
                         console.error('DataTables error:', error);
-                        showAlert('An error occurred while loading the data');
+                        showLoadError(xhr);
                     }
                 },
                 preDrawCallback: function() {

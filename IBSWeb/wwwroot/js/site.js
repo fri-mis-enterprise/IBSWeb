@@ -46,6 +46,30 @@ function showConfirm(message) {
     });
 }
 
+// Tell the user why a list failed to load and what to do about it.
+function showLoadError(xhr) {
+    if (xhr && xhr.statusText === 'abort') {
+        return;
+    }
+    const status = xhr ? xhr.status : 0;
+    const redirectedToLogin = !!(xhr && xhr.responseURL && xhr.responseURL.indexOf('/Identity/Account/Login') !== -1);
+    if (status === 401 || redirectedToLogin) {
+        Swal.fire({ text: 'Your session has expired. Please sign in again.', icon: 'info' }).then(function () {
+            window.location.reload();
+        });
+        return;
+    }
+    if (status === 0) {
+        showAlert("Can't reach the server. Check your connection and refresh the page.");
+        return;
+    }
+    if (status === 403) {
+        showAlert("You don't have access to this data.");
+        return;
+    }
+    showAlert("The list couldn't be loaded. Refresh the page; if it keeps happening, contact IT.");
+}
+
 function validateDate() {
     let dateFrom = document.getElementById("dateFrom").value;
     let dateTo = document.getElementById("dateTo").value;
