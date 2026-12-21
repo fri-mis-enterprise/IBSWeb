@@ -136,11 +136,35 @@
                     });
                     deck.style.width = (visibleCols.length * 270) + 'px';
                 }
+
+                // Keyboard activation (Enter/Space) reports detail 0: move focus into the column just opened.
+                if (e.detail === 0) {
+                    var firstItem = targetCol.querySelector('.mnav-col-item');
+                    if (firstItem) firstItem.focus();
+                }
             });
         });
 
         if (overlay) overlay.addEventListener('click', closeAllDecks);
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAllDecks(); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            var openItem = document.querySelector('.mnav-item.mnav-open[data-nav-deck]');
+            closeAllDecks();
+            // Return keyboard users to the menu they were in instead of the top of the page.
+            if (openItem && openItem.contains(document.activeElement)) {
+                var openTrigger = openItem.querySelector(':scope > .mnav-trigger');
+                if (openTrigger) openTrigger.focus();
+            }
+        });
+
+        // Close a menu once Tab moves focus out of it.
+        topItems.forEach(function (topItem) {
+            topItem.addEventListener('focusout', function (e) {
+                if (topItem.classList.contains('mnav-open') && e.relatedTarget && !topItem.contains(e.relatedTarget)) {
+                    closeAllDecks();
+                }
+            });
+        });
     }
 
     /* ══════════════════════════════════════════════════════
@@ -567,7 +591,10 @@
         }
         overlay.addEventListener('click', close);
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && document.body.classList.contains('mnav-drawer-open')) close();
+            if (e.key === 'Escape' && document.body.classList.contains('mnav-drawer-open')) {
+                close();
+                hamburger.focus();
+            }
         });
         drawer.addEventListener('click', function (e) {
             if (e.target.closest('a[href], button[type="submit"]')) close();
@@ -606,8 +633,17 @@
         });
 
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') close();
+            if (e.key !== 'Escape' || !menu.classList.contains('open')) return;
+            var focusWasInside = menu.contains(document.activeElement);
+            close();
+            if (focusWasInside) trigger.focus();
         });
+
+        if (container) {
+            container.addEventListener('focusout', function (e) {
+                if (e.relatedTarget && !container.contains(e.relatedTarget)) close();
+            });
+        }
     }
 
     /* ══════════════════════════════════════════════════════

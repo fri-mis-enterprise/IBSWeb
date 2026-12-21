@@ -941,3 +941,22 @@ body.mnav-drawer-open .mnav-drawer-overlay {
     margin-bottom: 8px;
     opacity: 0.4;
 }
+
+/* ── Keyboard focus ring ── */
+.mnav-brand:focus-visible,
+.mnav-trigger:focus-visible,
+.mnav-icon-btn:focus-visible,
+.mnav-user-trigger:focus-visible,
+.mnav-hamburger:focus-visible,
+.mnav-drawer-close:focus-visible,
+.mm-trigger:focus-visible,
+.mm-item:focus-visible {
+    outline: 2px solid var(--mnav-on-primary);
+    outline-offset: -2px;
+}
+
+.mnav-col-item:focus-visible,
+.mnav-dropdown-item:focus-visible {
+    outline: 2px solid var(--mnav-secondary);
+    outline-offset: -2px;
+}

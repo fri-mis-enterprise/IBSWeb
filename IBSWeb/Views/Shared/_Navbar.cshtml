@@ -76,11 +76,11 @@
 
         <!-- ── Desktop Navigation ── -->
         <nav class="mnav-nav-area" aria-label="Main menu">
-            <ul class="mnav-list" role="menubar">
+            <ul class="mnav-list">
 
                 <!-- Home -->
-                <li class="mnav-item" role="none">
-                    <a class="mnav-trigger" asp-area="User" asp-controller="Home" asp-action="Index" role="menuitem">
+                <li class="mnav-item">
+                    <a class="mnav-trigger" asp-area="User" asp-controller="Home" asp-action="Index">
                         <span class="material-symbols-outlined">home</span>
                         <span>Home</span>
                     </a>
@@ -90,16 +90,16 @@
                    FILPRIDE MODULE
                    ══════════════════════════════════════════════════════ *@
                 <!-- A. Receivable (Expanding Column Deck) -->
-                <li class="mnav-item" data-nav-deck role="none">
-                    <button class="mnav-trigger" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                <li class="mnav-item" data-nav-deck>
+                    <button class="mnav-trigger" aria-expanded="false">
                         <span>A. Receivable</span>
                         <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                     </button>
-                    <div class="mnav-column-deck" role="menu">
+                    <div class="mnav-column-deck">
                         <!-- Col 1: Main Receivable Items -->
                         <div class="mnav-col" data-col-level="1" data-col-id="rec-root">
                             <div class="mnav-col-header">Receivable Items</div>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CustomerOrderSlip" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CustomerOrderSlip" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">description</span>
                                     <div class="mnav-col-item-text">
@@ -108,7 +108,7 @@
                                     </div>
                                 </div>
                             </a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="DeliveryReceipt" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="DeliveryReceipt" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">local_shipping</span>
                                     <div class="mnav-col-item-text">
@@ -117,7 +117,7 @@
                                     </div>
                                 </div>
                             </a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="SalesInvoice" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="SalesInvoice" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">receipt_long</span>
                                     <div class="mnav-col-item-text">
@@ -126,7 +126,7 @@
                                     </div>
                                 </div>
                             </a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="ServiceInvoice" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="ServiceInvoice" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">design_services</span>
                                     <div class="mnav-col-item-text">
@@ -139,7 +139,7 @@
                             <div class="mnav-divider"></div>
 
                             <!-- Trigger for Sub-Column: Collection Receipt -->
-                            <button class="mnav-col-item" type="button" data-expand="rec-col-receipts" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                            <button class="mnav-col-item" type="button" data-expand="rec-col-receipts" aria-expanded="false">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">payments</span>
                                     <div class="mnav-col-item-text">
@@ -150,7 +150,7 @@
                                 <span class="material-symbols-outlined mnav-chevron">chevron_right</span>
                             </button>
 
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="ProvisionalReceipt" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="ProvisionalReceipt" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">pending_actions</span>
                                     <div class="mnav-col-item-text">
@@ -162,7 +162,7 @@
 
                             <div class="mnav-divider"></div>
 
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="DebitMemo" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="DebitMemo" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">add_circle_outline</span>
                                     <div class="mnav-col-item-text">
@@ -171,7 +171,7 @@
                                     </div>
                                 </div>
                             </a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CreditMemo" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CreditMemo" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">remove_circle_outline</span>
                                     <div class="mnav-col-item-text">
@@ -185,7 +185,7 @@
                         <!-- Col 2: Collection Receipt Options (Expands to Right) -->
                         <div class="mnav-col" data-col-level="2" data-col-id="rec-col-receipts" data-parent-col="rec-root" style="display:none;">
                             <div class="mnav-col-header">Collection Receipts</div>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CollectionReceipt" asp-action="ServiceInvoiceIndex" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CollectionReceipt" asp-action="ServiceInvoiceIndex">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">receipt</span>
                                     <div class="mnav-col-item-text">
@@ -194,7 +194,7 @@
                                     </div>
                                 </div>
                             </a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CollectionReceipt" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CollectionReceipt" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">paid</span>
                                     <div class="mnav-col-item-text">
@@ -208,16 +208,16 @@
                 </li>
 
                 <!-- A. Payable (Expanding Column Deck) -->
-                <li class="mnav-item" data-nav-deck role="none">
-                    <button class="mnav-trigger" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                <li class="mnav-item" data-nav-deck>
+                    <button class="mnav-trigger" aria-expanded="false">
                         <span>A. Payable</span>
                         <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                     </button>
-                    <div class="mnav-column-deck" role="menu">
+                    <div class="mnav-column-deck">
                         <!-- Col 1: Main Payable Items (Level 1) -->
                         <div class="mnav-col" data-col-level="1" data-col-id="pay-root">
                             <div class="mnav-col-header">Payable Items</div>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AuthorityToLoad" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AuthorityToLoad" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">fact_check</span>
                                     <div class="mnav-col-item-text">
@@ -226,7 +226,7 @@
                                     </div>
                                 </div>
                             </a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="PurchaseOrder" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="PurchaseOrder" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">shopping_cart</span>
                                     <div class="mnav-col-item-text">
@@ -235,7 +235,7 @@
                                     </div>
                                 </div>
                             </a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="ReceivingReport" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="ReceivingReport" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">inventory</span>
                                     <div class="mnav-col-item-text">
@@ -248,7 +248,7 @@
                             <div class="mnav-divider"></div>
 
                             <!-- Trigger for Sub-Column: Check Voucher -->
-                            <button class="mnav-col-item" type="button" data-expand="pay-cv-types" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                            <button class="mnav-col-item" type="button" data-expand="pay-cv-types" aria-expanded="false">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">request_quote</span>
                                     <div class="mnav-col-item-text">
@@ -261,7 +261,7 @@
 
                             <div class="mnav-divider"></div>
 
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="JournalVoucher" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="JournalVoucher" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">menu_book</span>
                                     <div class="mnav-col-item-text">
@@ -275,7 +275,7 @@
                         <!-- Col 2: Check Voucher Types (Level 2) -->
                         <div class="mnav-col" data-col-level="2" data-col-id="pay-cv-types" data-parent-col="pay-root" style="display:none;">
                             <div class="mnav-col-header">Check Voucher</div>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CheckVoucherTrade" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CheckVoucherTrade" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">storefront</span>
                                     <div class="mnav-col-item-text">
@@ -286,7 +286,7 @@
                             </a>
 
                             <!-- Trigger for Sub-Column: Non-Trade -->
-                            <button class="mnav-col-item" type="button" data-expand="pay-cv-nontrade-types" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                            <button class="mnav-col-item" type="button" data-expand="pay-cv-nontrade-types" aria-expanded="false">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">account_balance_wallet</span>
                                     <div class="mnav-col-item-text">
@@ -303,7 +303,7 @@
                             <div class="mnav-col-header">Non-Trade</div>
 
                             <!-- Trigger for Sub-Column: Invoice -->
-                            <button class="mnav-col-item" type="button" data-expand="pay-cv-invoices" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                            <button class="mnav-col-item" type="button" data-expand="pay-cv-invoices" aria-expanded="false">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">receipt</span>
                                     <div class="mnav-col-item-text">
@@ -314,7 +314,7 @@
                                 <span class="material-symbols-outlined mnav-chevron">chevron_right</span>
                             </button>
 
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CheckVoucherNonTradePayment" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CheckVoucherNonTradePayment" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">paid</span>
                                     <div class="mnav-col-item-text">
@@ -328,7 +328,7 @@
                         <!-- Col 4: Non-Trade Invoices (Level 4) -->
                         <div class="mnav-col" data-col-level="4" data-col-id="pay-cv-invoices" data-parent-col="pay-cv-nontrade-types" style="display:none;">
                             <div class="mnav-col-header">Invoices</div>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CheckVoucherNonTradeInvoice" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CheckVoucherNonTradeInvoice" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">description</span>
                                     <div class="mnav-col-item-text">
@@ -337,7 +337,7 @@
                                     </div>
                                 </div>
                             </a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CheckVoucherNonTradePayrollInvoice" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="CheckVoucherNonTradePayrollInvoice" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">badge</span>
                                     <div class="mnav-col-item-text">
@@ -351,15 +351,15 @@
                 </li>
 
                 <!-- Treasury (Expanding Column Deck) -->
-                <li class="mnav-item" data-nav-deck role="none">
-                    <button class="mnav-trigger" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                <li class="mnav-item" data-nav-deck>
+                    <button class="mnav-trigger" aria-expanded="false">
                         <span>Treasury</span>
                         <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                     </button>
-                    <div class="mnav-column-deck" role="menu">
+                    <div class="mnav-column-deck">
                         <div class="mnav-col" data-col-level="1" data-col-id="treasury-root">
                             <div class="mnav-col-header">Treasury</div>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="Disbursement" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="Disbursement" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">payments</span>
                                     <div class="mnav-col-item-text">
@@ -372,62 +372,62 @@
                 </li>
 
                 <!-- Reports (Expanding Column Deck) -->
-                <li class="mnav-item" data-nav-deck role="none">
-                    <button class="mnav-trigger" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                <li class="mnav-item" data-nav-deck>
+                    <button class="mnav-trigger" aria-expanded="false">
                         <span>Report</span>
                         <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                     </button>
-                    <div class="mnav-column-deck" role="menu">
+                    <div class="mnav-column-deck">
                         <!-- Col 1: Report Categories -->
                         <div class="mnav-col" data-col-level="1" data-col-id="rep-root">
                             <div class="mnav-col-header">Report Categories</div>
-                            <button class="mnav-col-item" type="button" data-expand="rep-gl" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                            <button class="mnav-col-item" type="button" data-expand="rep-gl" aria-expanded="false">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">account_balance</span>
                                     <div class="mnav-col-item-text"><div class="mnav-col-item-title">General Ledger</div><div class="mnav-col-item-sub">Transactions &amp; journals</div></div>
                                 </div>
                                 <span class="material-symbols-outlined mnav-chevron">chevron_right</span>
                             </button>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="SubsidiaryLedgerReport" asp-action="SubsidiaryLedgerReport" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="SubsidiaryLedgerReport" asp-action="SubsidiaryLedgerReport">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">menu_book</span>
                                     <div class="mnav-col-item-text"><div class="mnav-col-item-title">Subsidiary Ledger</div></div>
                                 </div>
                             </a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="InventoryReport" asp-action="InventoryReport" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="InventoryReport" asp-action="InventoryReport">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">warehouse</span>
                                     <div class="mnav-col-item-text"><div class="mnav-col-item-title">Inventory</div></div>
                                 </div>
                             </a>
-                            <button class="mnav-col-item" type="button" data-expand="rep-ap" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                            <button class="mnav-col-item" type="button" data-expand="rep-ap" aria-expanded="false">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">receipt</span>
                                     <div class="mnav-col-item-text"><div class="mnav-col-item-title">A. Payable</div><div class="mnav-col-item-sub">Payable &amp; purchase reports</div></div>
                                 </div>
                                 <span class="material-symbols-outlined mnav-chevron">chevron_right</span>
                             </button>
-                            <button class="mnav-col-item" type="button" data-expand="rep-ar" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                            <button class="mnav-col-item" type="button" data-expand="rep-ar" aria-expanded="false">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">monitoring</span>
                                     <div class="mnav-col-item-text"><div class="mnav-col-item-title">A. Receivable</div><div class="mnav-col-item-sub">Sales &amp; aging reports</div></div>
                                 </div>
                                 <span class="material-symbols-outlined mnav-chevron">chevron_right</span>
                             </button>
-                            <button class="mnav-col-item" type="button" data-expand="rep-fin" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                            <button class="mnav-col-item" type="button" data-expand="rep-fin" aria-expanded="false">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">account_balance_wallet</span>
                                     <div class="mnav-col-item-text"><div class="mnav-col-item-title">Financial</div><div class="mnav-col-item-sub">Trial balance, PNL, SRE</div></div>
                                 </div>
                                 <span class="material-symbols-outlined mnav-chevron">chevron_right</span>
                             </button>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="ComparativeReport" asp-action="Index" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="ComparativeReport" asp-action="Index">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">compare_arrows</span>
                                     <div class="mnav-col-item-text"><div class="mnav-col-item-title">Comparative Report</div></div>
                                 </div>
                             </a>
-                            <button class="mnav-col-item" type="button" data-expand="rep-master" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                            <button class="mnav-col-item" type="button" data-expand="rep-master" aria-expanded="false">
                                 <div class="mnav-col-item-content">
                                     <span class="material-symbols-outlined">download</span>
                                     <div class="mnav-col-item-text"><div class="mnav-col-item-title">Master File</div><div class="mnav-col-item-sub">Excel file downloads</div></div>
@@ -439,13 +439,13 @@
                         <!-- Col 2: General Ledger Reports -->
                         <div class="mnav-col" data-col-level="2" data-col-id="rep-gl" data-parent-col="rep-root" style="display:none;">
                             <div class="mnav-col-header">General Ledger</div>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="GeneralLedgerReport" asp-action="GeneralLedgerBook" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="GeneralLedgerReport" asp-action="GeneralLedgerBook">
                                 <div class="mnav-col-item-content"><span class="material-symbols-outlined">list</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">General Ledger by Transaction</div></div></div>
                             </a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="GeneralLedgerReport" asp-action="GeneralLedgerReportByAccountNumber" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="GeneralLedgerReport" asp-action="GeneralLedgerReportByAccountNumber">
                                 <div class="mnav-col-item-content"><span class="material-symbols-outlined">tag</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">General Ledger By Acct#</div></div></div>
                             </a>
-                            <button class="mnav-col-item" type="button" data-expand="rep-gl-jv" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                            <button class="mnav-col-item" type="button" data-expand="rep-gl-jv" aria-expanded="false">
                                 <div class="mnav-col-item-content"><span class="material-symbols-outlined">edit_note</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Journal Voucher</div><div class="mnav-col-item-sub">Price &amp; cost updates</div></div></div>
                                 <span class="material-symbols-outlined mnav-chevron">chevron_right</span>
                             </button>
@@ -454,16 +454,16 @@
                         <!-- Col 3: JV Updates -->
                         <div class="mnav-col" data-col-level="3" data-col-id="rep-gl-jv" data-parent-col="rep-gl" style="display:none;">
                             <div class="mnav-col-header">JV Updates</div>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="GeneralLedgerReport" asp-action="JournalVoucherSellingPriceReport" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="GeneralLedgerReport" asp-action="JournalVoucherSellingPriceReport">
                                 <div class="mnav-col-item-content"><span class="material-symbols-outlined">price_change</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Selling Price Updates</div></div></div>
                             </a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="GeneralLedgerReport" asp-action="JournalVoucherUnitCostReport" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="GeneralLedgerReport" asp-action="JournalVoucherUnitCostReport">
                                 <div class="mnav-col-item-content"><span class="material-symbols-outlined">request_quote</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Unit Cost Updates</div></div></div>
                             </a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="GeneralLedgerReport" asp-action="JournalVoucherCommissionReport" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="GeneralLedgerReport" asp-action="JournalVoucherCommissionReport">
                                 <div class="mnav-col-item-content"><span class="material-symbols-outlined">percent</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Commission Updates</div></div></div>
                             </a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="GeneralLedgerReport" asp-action="JournalVoucherFreightReport" role="menuitem">
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="GeneralLedgerReport" asp-action="JournalVoucherFreightReport">
                                 <div class="mnav-col-item-content"><span class="material-symbols-outlined">local_shipping</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Freight Updates</div></div></div>
                             </a>
                         </div>
@@ -471,53 +471,53 @@
                         <!-- Col 2: A. Payable Reports -->
                         <div class="mnav-col" data-col-level="2" data-col-id="rep-ap" data-parent-col="rep-root" style="display:none;">
                             <div class="mnav-col-header">A. Payable Reports</div>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="ClearedDisbursementReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Cleared Disbursement</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="PurchaseOrderReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Purchase Order</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="PurchaseReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Purchase</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="GrossMarginReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Gross Margin</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="TradePayableReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Trade Payable</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="ApReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Ap Monitoring</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="NonTradeInvoiceReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Non-Trade Invoice</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="CvDisbursementReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">CV Disbursement</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="LiquidationReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Liquidation</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="PurchaseJournalReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Purchase Journal</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="HaulerPayableReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Hauler Payable</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="JournalVoucherReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Journal Voucher</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="ClearedDisbursementReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Cleared Disbursement</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="PurchaseOrderReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Purchase Order</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="PurchaseReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Purchase</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="GrossMarginReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Gross Margin</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="TradePayableReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Trade Payable</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="ApReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Ap Monitoring</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="NonTradeInvoiceReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Non-Trade Invoice</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="CvDisbursementReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">CV Disbursement</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="LiquidationReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Liquidation</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="PurchaseJournalReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Purchase Journal</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="HaulerPayableReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Hauler Payable</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="JournalVoucherReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Journal Voucher</div></div></div></a>
                         </div>
 
                         <!-- Col 2: A. Receivable Reports -->
                         <div class="mnav-col" data-col-level="2" data-col-id="rep-ar" data-parent-col="rep-root" style="display:none;">
                             <div class="mnav-col-header">A. Receivable Reports</div>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="COSUnservedVolume" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">COS Unserved Volume</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="DispatchReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Dispatch</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="SalesReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Sales</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="OtcFuelSalesReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">OTC Fuel Sales</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="PostedCollection" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Collection</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="AgingReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Aging</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="ArPerCustomer" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">AR Per Customer</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="ServiceInvoiceReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Service</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="SalesInvoiceReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Sales Invoice</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="CosSummaryReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">COS Summary</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="COSUnservedVolume"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">COS Unserved Volume</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="DispatchReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Dispatch</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="SalesReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Sales</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="OtcFuelSalesReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">OTC Fuel Sales</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="PostedCollection"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Collection</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="AgingReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Aging</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="ArPerCustomer"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">AR Per Customer</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="ServiceInvoiceReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Service</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="SalesInvoiceReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Sales Invoice</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="CosSummaryReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">COS Summary</div></div></div></a>
                         </div>
 
                         <!-- Col 2: Financial Reports -->
                         <div class="mnav-col" data-col-level="2" data-col-id="rep-fin" data-parent-col="rep-root" style="display:none;">
                             <div class="mnav-col-header">Financial Reports</div>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="FinancialReport" asp-action="LevelOneReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Level Account</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="FinancialReport" asp-action="TrialBalanceReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Trial Balance</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="FinancialReport" asp-action="ProfitAndLossReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">PNL</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="FinancialReport" asp-action="StatementOfRetainedEarningsReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">SRE</div></div></div></a>
-                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="FinancialReport" asp-action="BalanceSheetReport" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Balance Sheet</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="FinancialReport" asp-action="LevelOneReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Level Account</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="FinancialReport" asp-action="TrialBalanceReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Trial Balance</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="FinancialReport" asp-action="ProfitAndLossReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">PNL</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="FinancialReport" asp-action="StatementOfRetainedEarningsReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">SRE</div></div></div></a>
+                            <a class="mnav-col-item" asp-area="Filpride" asp-controller="FinancialReport" asp-action="BalanceSheetReport"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Balance Sheet</div></div></div></a>
                         </div>
 
                         <!-- Col 2: Master File Exports -->
                         <div class="mnav-col" data-col-level="2" data-col-id="rep-master" data-parent-col="rep-root" style="display:none;">
                             <div class="mnav-col-header">Export Master Files</div>
-                            <a class="mnav-col-item" href="@Url.Action("GenerateExcel", "MasterFile", new { area = "Filpride", masterFileType = "Customer" })" role="menuitem"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Customer</div></div></div></a>
-                            <a class="mnav-col-item" href="@Url.Action("GenerateExcel", "MasterFile", new { area = "Filpride", masterFileType = "Supplier" })" role="menuitem"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Supplier</div></div></div></a>
-                            <a class="mnav-col-item" href="@Url.Action("GenerateExcel", "MasterFile", new { area = "Filpride", masterFileType = "BankAccount" })" role="menuitem"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Bank Account</div></div></div></a>
-                            <a class="mnav-col-item" href="@Url.Action("GenerateExcel", "MasterFile", new { area = "Filpride", masterFileType = "Service" })" role="menuitem"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Service</div></div></div></a>
-                            <a class="mnav-col-item" href="@Url.Action("GenerateChartOfAccountExcel", "MasterFile", new { area = "Filpride" })" role="menuitem"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Chart Of Account</div></div></div></a>
+                            <a class="mnav-col-item" href="@Url.Action("GenerateExcel", "MasterFile", new { area = "Filpride", masterFileType = "Customer" })"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Customer</div></div></div></a>
+                            <a class="mnav-col-item" href="@Url.Action("GenerateExcel", "MasterFile", new { area = "Filpride", masterFileType = "Supplier" })"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Supplier</div></div></div></a>
+                            <a class="mnav-col-item" href="@Url.Action("GenerateExcel", "MasterFile", new { area = "Filpride", masterFileType = "BankAccount" })"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Bank Account</div></div></div></a>
+                            <a class="mnav-col-item" href="@Url.Action("GenerateExcel", "MasterFile", new { area = "Filpride", masterFileType = "Service" })"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Service</div></div></div></a>
+                            <a class="mnav-col-item" href="@Url.Action("GenerateChartOfAccountExcel", "MasterFile", new { area = "Filpride" })"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Chart Of Account</div></div></div></a>
                         </div>
                     </div>
                 </li>
@@ -525,54 +525,54 @@
                 @* Export to AAS (RCD Department / Admin) *@
                 @if (userDepartment == SD.Department_RCD || User.IsInRole("Admin"))
                 {
-                    <li class="mnav-item" data-nav-deck role="none">
-                        <button class="mnav-trigger" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                    <li class="mnav-item" data-nav-deck>
+                        <button class="mnav-trigger" aria-expanded="false">
                             <span>Export to AAS</span>
                             <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                         </button>
-                        <div class="mnav-column-deck" role="menu">
+                        <div class="mnav-column-deck">
                             <div class="mnav-col" data-col-level="1" data-col-id="aas-root">
                                 <div class="mnav-col-header">Transaction Exports</div>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="SalesInvoice" asp-action="Index" asp-route-view="@nameof(DynamicView.SalesInvoice)" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Sales Invoice</div></div></div></a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="ServiceInvoice" asp-action="Index" asp-route-view="@nameof(DynamicView.ServiceInvoice)" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Service Invoice</div></div></div></a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="CollectionReceipt" asp-action="Index" asp-route-view="@nameof(DynamicView.CollectionReceipt)" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Collection Receipt</div></div></div></a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="DebitMemo" asp-action="Index" asp-route-view="@nameof(DynamicView.DebitMemo)" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Debit Memo</div></div></div></a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="CreditMemo" asp-action="Index" asp-route-view="@nameof(DynamicView.CreditMemo)" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Credit Memo</div></div></div></a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="PurchaseOrder" asp-action="Index" asp-route-view="@nameof(DynamicView.PurchaseOrder)" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Purchase Order</div></div></div></a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="ReceivingReport" asp-action="Index" asp-route-view="@nameof(DynamicView.ReceivingReport)" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Receiving Report</div></div></div></a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="CheckVoucherTrade" asp-action="Index" asp-route-view="@nameof(DynamicView.CheckVoucher)" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Check Voucher</div></div></div></a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="JournalVoucher" asp-action="Index" asp-route-view="@nameof(DynamicView.JournalVoucher)" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Journal Voucher</div></div></div></a>
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="SalesInvoice" asp-action="Index" asp-route-view="@nameof(DynamicView.SalesInvoice)"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Sales Invoice</div></div></div></a>
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="ServiceInvoice" asp-action="Index" asp-route-view="@nameof(DynamicView.ServiceInvoice)"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Service Invoice</div></div></div></a>
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="CollectionReceipt" asp-action="Index" asp-route-view="@nameof(DynamicView.CollectionReceipt)"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Collection Receipt</div></div></div></a>
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="DebitMemo" asp-action="Index" asp-route-view="@nameof(DynamicView.DebitMemo)"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Debit Memo</div></div></div></a>
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="CreditMemo" asp-action="Index" asp-route-view="@nameof(DynamicView.CreditMemo)"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Credit Memo</div></div></div></a>
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="PurchaseOrder" asp-action="Index" asp-route-view="@nameof(DynamicView.PurchaseOrder)"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Purchase Order</div></div></div></a>
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="ReceivingReport" asp-action="Index" asp-route-view="@nameof(DynamicView.ReceivingReport)"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Receiving Report</div></div></div></a>
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="CheckVoucherTrade" asp-action="Index" asp-route-view="@nameof(DynamicView.CheckVoucher)"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Check Voucher</div></div></div></a>
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="JournalVoucher" asp-action="Index" asp-route-view="@nameof(DynamicView.JournalVoucher)"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Journal Voucher</div></div></div></a>
                                 <div class="mnav-divider"></div>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="Customer" asp-action="Index" asp-route-view="@nameof(DynamicView.Customer)" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Customer Master</div></div></div></a>
-                                <a class="mnav-col-item" asp-area="User" asp-controller="Product" asp-action="Index" asp-route-view="@nameof(DynamicView.Product)" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Product Master</div></div></div></a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="Supplier" asp-action="Index" asp-route-view="@nameof(DynamicView.Supplier)" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Supplier Master</div></div></div></a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="Service" asp-action="Index" asp-route-view="@nameof(DynamicView.Service)" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Service Master</div></div></div></a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="BankAccount" asp-action="Index" asp-route-view="@nameof(DynamicView.BankAccount)" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Bank Account Master</div></div></div></a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="ChartOfAccount" asp-action="Index" asp-route-view="@nameof(DynamicView.ChartOfAccount)" role="menuitem"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Chart Of Account</div></div></div></a>
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="Customer" asp-action="Index" asp-route-view="@nameof(DynamicView.Customer)"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Customer Master</div></div></div></a>
+                                <a class="mnav-col-item" asp-area="User" asp-controller="Product" asp-action="Index" asp-route-view="@nameof(DynamicView.Product)"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Product Master</div></div></div></a>
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="Supplier" asp-action="Index" asp-route-view="@nameof(DynamicView.Supplier)"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Supplier Master</div></div></div></a>
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="Service" asp-action="Index" asp-route-view="@nameof(DynamicView.Service)"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Service Master</div></div></div></a>
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="BankAccount" asp-action="Index" asp-route-view="@nameof(DynamicView.BankAccount)"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Bank Account Master</div></div></div></a>
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="ChartOfAccount" asp-action="Index" asp-route-view="@nameof(DynamicView.ChartOfAccount)"><div class="mnav-col-item-content"><div class="mnav-col-item-text"><div class="mnav-col-item-title">Chart Of Account</div></div></div></a>
                             </div>
                         </div>
                     </li>
                 }
 
                 <!-- Request Forms Dropdown -->
-                <li class="mnav-item" data-nav-deck role="none">
-                    <button class="mnav-trigger" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                <li class="mnav-item" data-nav-deck>
+                    <button class="mnav-trigger" aria-expanded="false">
                         <span>Request Form</span>
                         <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                     </button>
-                    <div class="mnav-column-deck" role="menu">
+                    <div class="mnav-column-deck">
                         <div class="mnav-col" data-col-level="1" data-col-id="forms-root">
                             <div class="mnav-col-header">Download Request Forms</div>
-                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1y8vKyPZ6k3P3pKZXcC2hREajVyOb-4c8" role="menuitem" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Bank Account</div></div></div></a>
-                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1Xen2P4t5eUMFmmxaqdAjpfedvnYhoof8" role="menuitem" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Customer Branch</div></div></div></a>
-                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1jcsnfG3XvNmmMcdHk12NTvYPCzGjqmoF" role="menuitem" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Customer</div></div></div></a>
-                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1Gd9r13vgT4a2yCxVOH1VgKSpE321qrr4" role="menuitem" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Enhancement</div></div></div></a>
-                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1yDD_04KOY7P_arfUwJKNjSSBMUu5k0qL" role="menuitem" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Payment Terms</div></div></div></a>
-                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1y4pyqXlbkKdQooV4mV__Vd4Vwau_iKHm" role="menuitem" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Pickup Point</div></div></div></a>
-                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1DCZWITJZu5lbVAr7uPJ84TAq2-8RpmGz" role="menuitem" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Product</div></div></div></a>
-                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1Mg6PSyhNF2w0a2TdqU67NDRwwk-oONer" role="menuitem" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Service</div></div></div></a>
-                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1k6ZQb4aaK8oGjhvso1AzwYYqewuajzTk" role="menuitem" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Supplier</div></div></div></a>
-                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1VVkX_8e1LMsZE5HDBi1gcsayMycp9L7N" role="menuitem" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">User Account</div></div></div></a>
+                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1y8vKyPZ6k3P3pKZXcC2hREajVyOb-4c8" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Bank Account</div></div></div></a>
+                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1Xen2P4t5eUMFmmxaqdAjpfedvnYhoof8" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Customer Branch</div></div></div></a>
+                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1jcsnfG3XvNmmMcdHk12NTvYPCzGjqmoF" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Customer</div></div></div></a>
+                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1Gd9r13vgT4a2yCxVOH1VgKSpE321qrr4" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Enhancement</div></div></div></a>
+                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1yDD_04KOY7P_arfUwJKNjSSBMUu5k0qL" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Payment Terms</div></div></div></a>
+                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1y4pyqXlbkKdQooV4mV__Vd4Vwau_iKHm" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Pickup Point</div></div></div></a>
+                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1DCZWITJZu5lbVAr7uPJ84TAq2-8RpmGz" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Product</div></div></div></a>
+                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1Mg6PSyhNF2w0a2TdqU67NDRwwk-oONer" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Service</div></div></div></a>
+                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1k6ZQb4aaK8oGjhvso1AzwYYqewuajzTk" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">Supplier</div></div></div></a>
+                            <a class="mnav-col-item" href="https://drive.google.com/uc?export=download&id=1VVkX_8e1LMsZE5HDBi1gcsayMycp9L7N" target="_blank" rel="noopener noreferrer"><div class="mnav-col-item-content"><i class="bi bi-download me-2"></i><div class="mnav-col-item-text"><div class="mnav-col-item-title">User Account</div></div></div></a>
                         </div>
                     </div>
                 </li>
@@ -583,17 +583,17 @@
                 @if (User.IsInRole("Admin"))
                 {
                     <!-- Unified Master File (Expanding Column Deck) -->
-                    <li class="mnav-item" data-nav-deck role="none">
-                        <button class="mnav-trigger" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                    <li class="mnav-item" data-nav-deck>
+                        <button class="mnav-trigger" aria-expanded="false">
                             <span>Master File</span>
                             <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                         </button>
-                        <div class="mnav-column-deck" role="menu">
+                        <div class="mnav-column-deck">
                             <!-- Col 1: Master File Categories -->
                             <div class="mnav-col" data-col-level="1" data-col-id="mf-root">
                                 <div class="mnav-col-header">Master File Groups</div>
 
-                                <button class="mnav-col-item" type="button" data-expand="mf-company-records" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                                <button class="mnav-col-item" type="button" data-expand="mf-company-records" aria-expanded="false">
                                     <div class="mnav-col-item-content">
                                         <span class="material-symbols-outlined">domain</span>
                                         <div class="mnav-col-item-text">
@@ -604,7 +604,7 @@
                                     <span class="material-symbols-outlined mnav-chevron">chevron_right</span>
                                 </button>
 
-                                <button class="mnav-col-item" type="button" data-expand="mf-general-records" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                                <button class="mnav-col-item" type="button" data-expand="mf-general-records" aria-expanded="false">
                                     <div class="mnav-col-item-content">
                                         <span class="material-symbols-outlined">settings_suggest</span>
                                         <div class="mnav-col-item-text">
@@ -619,31 +619,31 @@
                             <!-- Col 2: Filpride Master Records -->
                             <div class="mnav-col" data-col-level="2" data-col-id="mf-company-records" data-parent-col="mf-root" style="display:none;">
                                 <div class="mnav-col-header">@branding.CompanyShortName Records</div>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="Customer" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="Customer" asp-action="Index">
                                     <div class="mnav-col-item-content"><span class="material-symbols-outlined">person</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Customer</div></div></div>
                                 </a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="CustomerBranch" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="CustomerBranch" asp-action="Index">
                                     <div class="mnav-col-item-content"><span class="material-symbols-outlined">store</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Customer Branch</div></div></div>
                                 </a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="Supplier" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="Supplier" asp-action="Index">
                                     <div class="mnav-col-item-content"><span class="material-symbols-outlined">local_shipping</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Supplier</div></div></div>
                                 </a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="BankAccount" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="BankAccount" asp-action="Index">
                                     <div class="mnav-col-item-content"><span class="material-symbols-outlined">account_balance</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Bank Account</div></div></div>
                                 </a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="Service" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="Service" asp-action="Index">
                                     <div class="mnav-col-item-content"><span class="material-symbols-outlined">design_services</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Service</div></div></div>
                                 </a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="ChartOfAccount" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="ChartOfAccount" asp-action="Index">
                                     <div class="mnav-col-item-content"><span class="material-symbols-outlined">list_alt</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Chart of Accounts</div></div></div>
                                 </a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="PickupPoint" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="PickupPoint" asp-action="Index">
                                     <div class="mnav-col-item-content"><span class="material-symbols-outlined">pin_drop</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Pickup Points</div></div></div>
                                 </a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="CollectionCategory" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="CollectionCategory" asp-action="Index">
                                     <div class="mnav-col-item-content"><span class="material-symbols-outlined">category</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Collection Categories</div></div></div>
                                 </a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="PaymentTerm" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="PaymentTerm" asp-action="Index">
                                     <div class="mnav-col-item-content"><span class="material-symbols-outlined">schedule</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Payment Terms</div></div></div>
                                 </a>
                             </div>
@@ -651,21 +651,21 @@
                             <!-- Col 2: General Master Records -->
                             <div class="mnav-col" data-col-level="2" data-col-id="mf-general-records" data-parent-col="mf-root" style="display:none;">
                                 <div class="mnav-col-header">General Records</div>
-                                <a class="mnav-col-item" asp-area="User" asp-controller="Company" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="User" asp-controller="Company" asp-action="Index">
                                     <div class="mnav-col-item-content"><span class="material-symbols-outlined">domain</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Company</div></div></div>
                                 </a>
-                                <a class="mnav-col-item" asp-area="User" asp-controller="Product" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="User" asp-controller="Product" asp-action="Index">
                                     <div class="mnav-col-item-content"><span class="material-symbols-outlined">category</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Product</div></div></div>
                                 </a>
                                 <div class="mnav-divider"></div>
-                                <a class="mnav-col-item" asp-area="Admin" asp-controller="AppRole" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Admin" asp-controller="AppRole" asp-action="Index">
                                     <div class="mnav-col-item-content"><span class="material-symbols-outlined">security</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Role</div></div></div>
                                 </a>
-                                <a class="mnav-col-item" asp-area="Admin" asp-controller="User" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Admin" asp-controller="User" asp-action="Index">
                                     <div class="mnav-col-item-content"><span class="material-symbols-outlined">manage_accounts</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">User</div></div></div>
                                 </a>
                                 <div class="mnav-divider"></div>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="DepartmentAccessConfiguration" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="DepartmentAccessConfiguration" asp-action="Index">
                                     <div class="mnav-col-item-content"><span class="material-symbols-outlined">lock_person</span><div class="mnav-col-item-text"><div class="mnav-col-item-title">Department Access</div></div></div>
                                 </a>
                             </div>
@@ -673,15 +673,15 @@
                     </li>
 
                     <!-- Utility (Admin) -->
-                    <li class="mnav-item" data-nav-deck role="none">
-                        <button class="mnav-trigger" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                    <li class="mnav-item" data-nav-deck>
+                        <button class="mnav-trigger" aria-expanded="false">
                             <span>Utility</span>
                             <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
                         </button>
-                        <div class="mnav-column-deck" role="menu">
+                        <div class="mnav-column-deck">
                             <div class="mnav-col" data-col-level="1" data-col-id="util-root">
                                 <div class="mnav-col-header">Utility Operations</div>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="TransactionMasterControl" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="TransactionMasterControl" asp-action="Index">
                                     <div class="mnav-col-item-content">
                                         <span class="material-symbols-outlined">tune</span>
                                         <div class="mnav-col-item-text">
@@ -690,7 +690,7 @@
                                         </div>
                                     </div>
                                 </a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="TransactionMasterControl" asp-action="BatchReJournal" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="TransactionMasterControl" asp-action="BatchReJournal">
                                     <div class="mnav-col-item-content">
                                         <span class="material-symbols-outlined">replay</span>
                                         <div class="mnav-col-item-text">
@@ -702,7 +702,7 @@
 
                                 <div class="mnav-divider"></div>
 
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="MonthlyPeriod" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="MonthlyPeriod" asp-action="Index">
                                     <div class="mnav-col-item-content">
                                         <span class="material-symbols-outlined">calendar_month</span>
                                         <div class="mnav-col-item-text">
@@ -711,7 +711,7 @@
                                         </div>
                                     </div>
                                 </a>
-                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="PostedPeriod" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Filpride" asp-controller="PostedPeriod" asp-action="Index">
                                     <div class="mnav-col-item-content">
                                         <span class="material-symbols-outlined">lock_clock</span>
                                         <div class="mnav-col-item-text">
@@ -723,7 +723,7 @@
 
                                 <div class="mnav-divider"></div>
 
-                                <a class="mnav-col-item" asp-area="Admin" asp-controller="Maintenance" asp-action="Index" role="menuitem">
+                                <a class="mnav-col-item" asp-area="Admin" asp-controller="Maintenance" asp-action="Index">
                                     <div class="mnav-col-item-content">
                                         <span class="material-symbols-outlined">construction</span>
                                         <div class="mnav-col-item-text">
@@ -757,7 +757,7 @@
 
             <!-- User Menu -->
             <div class="mnav-user-dropdown">
-                <button class="mnav-user-trigger" id="mnav-user-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="User menu">
+                <button class="mnav-user-trigger" id="mnav-user-trigger" type="button" aria-expanded="false" title="User menu">
                     <span class="material-symbols-outlined mnav-avatar-icon">account_circle</span>
                     <span class="mnav-user-name">@(userFullName ?? "User")</span>
                     <span class="material-symbols-outlined mnav-chevron">expand_more</span>
