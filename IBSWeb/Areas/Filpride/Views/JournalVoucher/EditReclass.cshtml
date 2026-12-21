@@ -233,15 +233,15 @@
                 </div>
 
                 <div class="form-group pt-4">
-                    <label class="control-label">Sub Account Type</label>
-                    <select name="subAccountType" asp-items="@Model.SubAccountTypeList" class="form-select js-select2 selectSubAccountType" style="width:100%;">
+                    <label for="subAccountType" class="control-label">Sub Account Type</label>
+                    <select id="subAccountType" name="subAccountType" asp-items="@Model.SubAccountTypeList" class="form-select js-select2 selectSubAccountType" style="width:100%;">
                         <option></option>
                     </select>
                 </div>
 
                 <div class="form-group pt-4">
-                    <label class="control-label">Sub Account</label>
-                    <select asp-items="@Model.SubAccountList" class="form-select js-select2 subAccountId" style="width:100%;" >
+                    <label for="subAccount" class="control-label">Sub Account</label>
+                    <select id="subAccount" asp-items="@Model.SubAccountList" class="form-select js-select2 subAccountId" style="width:100%;" >
                         <option></option>
                     </select>
                 </div>

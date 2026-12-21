@@ -118,7 +118,7 @@
                 </div>
 
                 <div class="form-group mb-3">
-                <label class="control-label">Customer Terms</label><span class="required">*</span>
+                <label asp-for="CustomerTerms" class="control-label">Customer Terms</label><span class="required">*</span>
                 <select asp-for="CustomerTerms" asp-items="@Model.PaymentTerms" class="form-select js-select2" style="width:100%">
                     <option></option>
                 </select>
@@ -178,8 +178,8 @@
                     </label>
                 </div>
                 <div class="form-group py-2 col-12">
-                    <label class="form-label">Upload BIR Documents</label>
-                    <input class="form-control form-control-sm" name="birDocument" type="file">
+                    <label for="birDocument" class="form-label">Upload BIR Documents</label>
+                    <input id="birDocument" class="form-control form-control-sm" name="birDocument" type="file">
                     @Html.ValidationMessage("birDocument", new { @class = "text-danger" })
                 </div>
                 <div class="row pt-2">

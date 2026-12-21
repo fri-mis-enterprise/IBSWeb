@@ -145,8 +145,8 @@
                         <span asp-validation-for="CustomerPoNo" class="text-danger"></span>
                     </div>
                     <div class="form-group py-2 col-12 substituteCustomerPOContainer" style="display: none">
-                        <label asp-for="CustomerPoNo" class="control-label">Customer PO List<span class="required">*</span></label>
-                        <select asp-for="CustomerPoNo" asp-items="@Model.PurchaseOrder" class="form-select js-select2 border-0 shadow customerPoNo" style="width:100%">
+                        <label for="customerPoList" class="control-label">Customer PO List<span class="required">*</span></label>
+                        <select asp-for="CustomerPoNo" id="customerPoList" asp-items="@Model.PurchaseOrder" class="form-select js-select2 border-0 shadow customerPoNo" style="width:100%">
                             <option value="" selected>Select customer PO</option>
                         </select>
                         <span asp-validation-for="CustomerPoNo" class="text-danger"></span>

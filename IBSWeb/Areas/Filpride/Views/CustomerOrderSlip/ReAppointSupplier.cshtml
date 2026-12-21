@@ -40,7 +40,7 @@
                 <div class="form-step" id="step1">
                     <h4 class="mb-3 text-primary">Step 1: Select Pick-up Point</h4>
                     <div class="form-group py-2">
-                        <label class="fw-bold">Pick-up Point<span class="required">*</span></label>
+                        <label asp-for="PickUpPointId" class="fw-bold">Pick-up Point<span class="required">*</span></label>
                         <select asp-for="PickUpPointId" asp-items="@Model.PickUpPoints" class="form-select js-select2 border-0 shadow" style="width:100%">
                         </select>
                         <span asp-validation-for="PickUpPointId" class="text-danger"></span>
@@ -99,7 +99,7 @@
                 <div class="form-step d-none" id="step3">
                     <h4 class="mb-3">Step 3: Select Supplier(s)</h4>
                     <div class="form-group py-2">
-                        <label class="fw-bold">Supplier List<span class="required">*</span></label>
+                        <label asp-for="SupplierIds" class="fw-bold">Supplier List<span class="required">*</span></label>
                         <select asp-for="SupplierIds" asp-items="@Model.Suppliers"
                                 class="form-select js-multiple border-0 shadow"
                                 style="width:100%"
@@ -118,7 +118,7 @@
                 <div class="form-step d-none" id="step4">
                     <h4 class="mb-3 text-primary">Step 4: Select Purchase Orders</h4>
                     <div class="form-group py-2">
-                        <label class="fw-bold">Purchase Order List<span class="required">*</span></label>
+                        <label asp-for="PurchaseOrderIds" class="fw-bold">Purchase Order List<span class="required">*</span></label>
                         <select asp-for="PurchaseOrderIds" asp-items="@Model.PurchaseOrders"
                                 class="form-select js-multiple border-0 shadow"
                                 style="width:100%"

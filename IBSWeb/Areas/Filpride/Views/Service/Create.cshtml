@@ -29,7 +29,7 @@
             </div>
 
             <div class="form-group mb-3">
-                <label asp-for="CurrentAndPreviousTitle" class="form-label">Current and Previous Title<span class="required">*</span></label>
+                <label for="CurrentAndPreviousId" asp-for="CurrentAndPreviousTitle" class="form-label">Current and Previous Title<span class="required">*</span></label>
                 <select asp-for="CurrentAndPreviousId" asp-items="@Model.CurrentAndPreviousTitles" class="form-select js-select2" style="width: 100%" required>
                     <option value="">-- Select a title --</option>
                 </select>
@@ -37,7 +37,7 @@
             </div>
 
             <div class="form-group mb-3">
-                <label asp-for="UnearnedTitle" class="form-label">Unearned Title<span class="required">*</span></label>
+                <label for="UnearnedId" asp-for="UnearnedTitle" class="form-label">Unearned Title<span class="required">*</span></label>
                 <select asp-for="UnearnedId" asp-items="@Model.UnearnedTitles" class="form-select js-select2" style="width: 100%" required>
                     <option value="">-- Select a title --</option>
                 </select>

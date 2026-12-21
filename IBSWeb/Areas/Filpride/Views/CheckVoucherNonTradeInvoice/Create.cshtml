@@ -77,13 +77,13 @@
                     <span asp-validation-for="SiNo" class="text-danger"></span>
                 </div>
                 <div class="form-group mb-3">
-                    <label asp-for="Total" class="control-label"></label><span class="required">*</span>
+                    <label for="totalAmount" asp-for="Total" class="control-label"></label><span class="required">*</span>
                     <input asp-for="Total" id="totalAmount" class="form-control money inputAmount" value="" placeholder="0.0000" />
                     <span asp-validation-for="Total" class="text-danger"></span>
                 </div>
                 <div class="form-group mb-3">
-                    <label class="control-label">Upload File (Optional)</label>
-                    <input name="file" type="file" class="form-control" />
+                    <label for="uploadFile" class="control-label">Upload File (Optional)</label>
+                    <input id="uploadFile" name="file" type="file" class="form-control" />
                 </div>
                 <div class="form-floating mb-3">
                     <textarea asp-for="Particulars" class="form-control" placeholder="Leave a remarks here" style="height: 100px"></textarea>

@@ -42,7 +42,7 @@
                 <fieldset class="border p-2 py-2">
                     <legend class="w-auto px-2">Customer Details</legend>
                     <div class="form-group py-2 col-12">
-                        <label class="control-label">Customer List<span class="required">*</span></label>
+                        <label asp-for="CustomerId" class="control-label">Customer List<span class="required">*</span></label>
                         @if (Model.HasReceivingReport)
                         {
                             <select asp-for="CustomerId" asp-items="@Model.Customers" class="form-select js-select2 border-0 shadow" style="width:100%" disabled>
@@ -74,7 +74,7 @@
                 <fieldset class="border p-2 py-2">
                     <legend class="w-auto px-2">Order Details</legend>
                     <div class="form-group py-2 col-12">
-                        <label class="control-label">COS List<span class="required">*</span></label>
+                        <label asp-for="CustomerOrderSlipId" class="control-label">COS List<span class="required">*</span></label>
                         @if (Model.HasReceivingReport)
                         {
                             <select asp-for="CustomerOrderSlipId" asp-items="@Model.CustomerOrderSlips" class="form-select js-select2 border-0 shadow" style="width:100%" disabled>

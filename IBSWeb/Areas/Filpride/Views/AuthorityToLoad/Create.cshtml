@@ -157,7 +157,7 @@
                         <div class="col-12">
                             <input type="hidden" name="SupplierAtlReferences[${index}].SupplierId" value="${supplierId}" />
                             <input type="hidden" name="SupplierAtlReferences[${index}].SupplierName" value="${supplier?.text || ''}" />
-                            <label class="form-label fw-semibold">${supplier?.text || 'Supplier'} ATL#${isUppi ? '<span class="required">*</span>' : ''}</label>
+                            <label for="${supplierId}" class="form-label fw-semibold">${supplier?.text || 'Supplier'} ATL#${isUppi ? '<span class="required">*</span>' : ''}</label>
                             <input type="text"
                                    name="SupplierAtlReferences[${index}].SupplierAtlNo"
                                    value="${value}"

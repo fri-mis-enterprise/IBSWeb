@@ -152,12 +152,12 @@
                 <fieldset class="mb-3">
                     <legend>Validity<span class="required">*</span></legend>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" asp-for="Validity" value="Permanent" onchange="toggleValidityDate(this)" required>
-                        <label class="form-check-label" asp-for="Validity">Permanent</label>
+                        <input class="form-check-input" type="radio" asp-for="Validity" id="validityPermanent" value="Permanent" onchange="toggleValidityDate(this)" required>
+                        <label class="form-check-label" for="validityPermanent">Permanent</label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" asp-for="Validity" value="Temporary" onchange="toggleValidityDate(this)">
-                        <label class="form-check-label" asp-for="Validity">Temporary</label>
+                        <input class="form-check-input" type="radio" asp-for="Validity" id="validityTemporary" value="Temporary" onchange="toggleValidityDate(this)">
+                        <label class="form-check-label" for="validityTemporary">Temporary</label>
                     </div>
                     <span asp-validation-for="Validity" class="text-danger"></span>
                 </fieldset>
@@ -169,31 +169,31 @@
                 @if (Model.ProofOfExemptionFilePath == null)
                 {
                     <div class="form-group mb-3">
-                        <label class="form-label">Upload the proof of exemption documents.</label>
-                        <input class="form-control form-control-sm" name="document" type="file">
+                        <label for="document" class="form-label">Upload the proof of exemption documents.</label>
+                        <input id="document" class="form-control form-control-sm" name="document" type="file">
                         <span asp-validation-for="ProofOfExemptionFilePath" class="text-danger"></span>
                     </div>
                 }
                 else
                 {
                     <a asp-action="DownloadProofOfExemption" asp-route-id="@Model.SupplierId" target="_blank" rel="noopener">Show Document</a>
-                    <label class="form-label d-block mt-2">Upload replacement proof of exemption</label>
-                    <input class="form-control form-control-sm" name="document" type="file">
+                    <label for="document2" class="form-label d-block mt-2">Upload replacement proof of exemption</label>
+                    <input id="document2" class="form-control form-control-sm" name="document" type="file">
                 }
             </div>
             @if (Model.ProofOfRegistrationFilePath == null)
             {
                 <div class="form-group mb-3">
-                    <label class="form-label">Upload the proof of BIR registration</label>
-                    <input class="form-control form-control-sm" name="registration" type="file">
+                    <label for="registration" class="form-label">Upload the proof of BIR registration</label>
+                    <input id="registration" class="form-control form-control-sm" name="registration" type="file">
                     <span asp-validation-for="ProofOfRegistrationFilePath" class="text-danger"></span>
                 </div>
             }
             else
             {
                 <a asp-action="DownloadProofOfRegistration" asp-route-id="@Model.SupplierId" target="_blank" rel="noopener">Show Document</a>
-                <label class="form-label d-block mt-2">Upload replacement proof of BIR registration</label>
-                <input class="form-control form-control-sm" name="registration" type="file">
+                <label for="registration2" class="form-label d-block mt-2">Upload replacement proof of BIR registration</label>
+                <input id="registration2" class="form-control form-control-sm" name="registration" type="file">
             }
 
             <div class="form-check pb-2">
@@ -241,7 +241,7 @@
                 document.getElementById('EmployeeNumber').required = true;
             }
 
-            var validity = document.getElementById('Validity');
+            var validity = document.querySelector('input[name="Validity"]:checked') ?? document.getElementById('validityPermanent');
             toggleValidityDate(validity);
 
         });

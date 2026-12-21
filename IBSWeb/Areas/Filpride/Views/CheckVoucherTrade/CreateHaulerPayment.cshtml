@@ -112,7 +112,7 @@
                 </div>
 
                 <div class="form-group mb-3">
-                    <label asp-for="BankId" class="control-label"></label><span class="required">*</span>
+                    <label for="bankAccounts" asp-for="BankId" class="control-label"></label><span class="required">*</span>
                     <select asp-for="BankId" asp-items="@Model.BankAccounts" class="form-select js-select2" id="bankAccounts" style="width:100%">
                         <option></option>
                     </select>
@@ -134,8 +134,8 @@
                     <label asp-for="Particulars" class="control-label mx-2">Particulars<span class="required">*</span></label>
                 </div>
                 <div class="form-group mb-3">
-                    <label class="control-label">Upload File (Optional)</label>
-                    <input name="file" type="file" class="form-control"/>
+                    <label for="uploadFile" class="control-label">Upload File (Optional)</label>
+                    <input id="uploadFile" name="file" type="file" class="form-control"/>
                 </div>
                 <br/>
                 <div class="form-group table-responsive">

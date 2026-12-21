@@ -99,8 +99,8 @@
                     <span asp-validation-for="CheckDate" class="text-danger"></span>
                 </div>
                 <div class="form-group mb-3">
-                    <label class="control-label">Upload File (Optional)</label>
-                    <input name="file" type="file" class="form-control"/>
+                    <label for="uploadFile" class="control-label">Upload File (Optional)</label>
+                    <input id="uploadFile" name="file" type="file" class="form-control"/>
                 </div>
                 <div class="form-floating mb-3">
                     <textarea asp-for="Particulars" class="form-control" placeholder="Leave a remarks here" style="height: 100px"></textarea>
