@@ -47,6 +47,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
     <!-- Modern Mega-Menu Navbar Styles -->
     <link rel="stylesheet" href="~/css/modern-navbar.css" asp-append-version="true" />
+    <link rel="expect" href="#main-content" blocking="render" />
 
     <style>
         :root {
@@ -64,7 +65,7 @@
     }
 
     <div class="container">
-        <main role="main">
+        <main role="main" id="main-content">
             <input type="hidden" id="hfUsername" value="@userName" />
             @Html.AntiForgeryToken()
             @RenderBody()
