@@ -1,22 +1,12 @@
 $(document).ready(function () {
     const spinnerWrapper = $('.loader-container');
-    let isSubmitting = sessionStorage.getItem('isSubmitting') === 'true';
 
     // Move spinner to body if not already there
     if (!spinnerWrapper.parent().is('body')) {
         $('body').append(spinnerWrapper);
     }
 
-    // If page was loaded during submission, show loader
-    if (isSubmitting) {
-        // Clear the flag immediately on the new page
-        sessionStorage.removeItem('isSubmitting');
-        spinnerWrapper.hide();
-        $('body').removeClass('loading');
-    } else {
-        // Initially hide the spinner
-        spinnerWrapper.hide();
-    }
+    spinnerWrapper.hide();
 
     $('form').on('submit', function () {
         // jQuery Validate is only loaded on pages that include _ValidationScriptsPartial.
@@ -62,7 +52,6 @@ $(document).ready(function () {
 
         $('.loader-container').show();
         $('body').addClass('loading');
-        sessionStorage.setItem('isSubmitting', 'true');
 
         form.dataset.submitting = 'true';
         lockedForms.set(form, []);
