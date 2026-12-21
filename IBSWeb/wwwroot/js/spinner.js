@@ -18,10 +18,21 @@ $(document).ready(function () {
         spinnerWrapper.hide();
     }
 
+    // Pages restored from the back/forward cache keep the spinner that was shown on submit.
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            spinnerWrapper.hide();
+            $('body').removeClass('loading');
+        }
+    });
+
     $('form').on('submit', function () {
-        $(this).validate();
-        if (!$(this).valid()) {
-            return false; // Stop execution if invalid
+        // jQuery Validate is only loaded on pages that include _ValidationScriptsPartial.
+        if ($.fn.validate) {
+            $(this).validate();
+            if (!$(this).valid()) {
+                return false; // Stop execution if invalid
+            }
         }
         // Show the spinner wrapper when submitting
         spinnerWrapper.show();

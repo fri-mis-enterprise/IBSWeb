@@ -39,19 +39,19 @@
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
 
                 <div class="login-field">
-                    <label asp-for="Input.Username"></label>
+                    <label asp-for="Input.Username" for="username"></label>
                     <div class="login-input-group">
                         <i class="bi bi-person" aria-hidden="true"></i>
-                        <input asp-for="Input.Username" class="form-control" id="username" placeholder="Username" />
+                        <input asp-for="Input.Username" class="form-control" id="username" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" />
                     </div>
                     <span asp-validation-for="Input.Username" class="text-danger small"></span>
                 </div>
 
                 <div class="login-field">
-                    <label asp-for="Input.Password"></label>
+                    <label asp-for="Input.Password" for="password"></label>
                     <div class="login-input-group">
                         <i class="bi bi-lock" aria-hidden="true"></i>
-                        <input asp-for="Input.Password" class="form-control" id="password" placeholder="Password" type="password" />
+                        <input asp-for="Input.Password" class="form-control" id="password" placeholder="Password" type="password" autocomplete="current-password" />
                         <button type="button"
                                 class="login-password-toggle"
                                 id="password-toggle"
