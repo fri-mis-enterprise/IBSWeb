@@ -21,8 +21,9 @@
     <div class="card-body p-4">
         <form method="post" enctype="multipart/form-data">
             @Html.AntiForgeryToken()
-            <div class="row">
-                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Voucher Details</legend>
                 <div class="form-group mb-3">
                     <label asp-for="TransactionDate" class="control-label"></label><span class="required">*</span>
                     <input asp-for="TransactionDate"
@@ -32,6 +33,14 @@
                            min="@Model.MinDate.ToString("yyyy-MM-dd")"/>
                     <span asp-validation-for="TransactionDate" class="text-danger"></span>
                 </div>
+                <div class="form-floating mb-3">
+                    <input asp-for="OldCVNo" type="text" class="form-control" placeholder="Old CV No." required/>
+                    <label asp-for="OldCVNo" class="control-label ms-2">Old CV #<span class="required">*</span></label>
+                    <span asp-validation-for="OldCVNo" class="text-danger"></span>
+                </div>
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">CV Selection</legend>
                 <div class="form-group mb-3">
                     <label asp-for="MultipleSupplierId" class="control-label">Supplier<span class="required">*</span></label>
                     <select asp-for="MultipleSupplierId" asp-items="@Model.Suppliers" class="form-select js-select2 GetCVList" style="width: 100%" required>
@@ -46,11 +55,6 @@
                     </select>
                     <span asp-validation-for="MultipleCvId" class="text-danger"></span>
                 </div>
-                <div class="form-floating mb-3">
-                    <input asp-for="OldCVNo" type="text" class="form-control" placeholder="Old CV No." required/>
-                    <label asp-for="OldCVNo" class="control-label ms-2">Old CV #<span class="required">*</span></label>
-                    <span asp-validation-for="OldCVNo" class="text-danger"></span>
-                </div>
                 <table class="table">
                     <thead>
                     <tr>
@@ -61,6 +65,9 @@
                     <tbody class="cvAmountList">
                     </tbody>
                 </table>
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Payee</legend>
                 <div class="form-floating mb-3">
                     <input asp-for="Payee" type="text" class="form-control" placeholder="Optional" readonly/>
                     <label asp-for="Payee" class="control-label ms-2"></label>
@@ -76,6 +83,9 @@
                     <label asp-for="PayeeTin" class="control-label ms-2"></label>
                     <span asp-validation-for="PayeeTin" class="text-danger"></span>
                 </div>
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Payment Details</legend>
                 <div class="form-group mb-3">
                     <label asp-for="Total" class="control-label"></label><span class="required">*</span>
                     <input asp-for="Total" class="form-control money totalAmount total" value="" placeholder="0.0000" readonly/>
@@ -98,15 +108,21 @@
                     <input asp-for="CheckDate" type="Date" value="@DateTimeHelper.GetCurrentPhilippineTime().ToString("yyyy-MM-dd")" class="form-control"/>
                     <span asp-validation-for="CheckDate" class="text-danger"></span>
                 </div>
-                <div class="form-group mb-3">
-                    <label for="uploadFile" class="control-label">Upload File (Optional)</label>
-                    <input id="uploadFile" name="file" type="file" class="form-control"/>
-                </div>
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Particulars &amp; Attachment</legend>
                 <div class="form-floating mb-3">
                     <textarea asp-for="Particulars" class="form-control" placeholder="Leave a remarks here" style="height: 100px"></textarea>
                     <label asp-for="Particulars" class="control-label ms-2">Particulars<span class="required">*</span></label>
                     <span asp-validation-for="Particulars" class="text-danger"></span>
                 </div>
+                <div class="form-group mb-3">
+                    <label for="uploadFile" class="control-label">Upload File (Optional)</label>
+                    <input id="uploadFile" name="file" type="file" class="form-control"/>
+                </div>
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Accounting Entries</legend>
                 <div class="form-group table-responsive">
                     <table class="table" style="min-width: 800px">
                         <thead>
@@ -129,14 +145,13 @@
                         </tfoot>
                     </table>
                 </div>
-                <br/>
-                <div class="row pt-2">
-                    <div class="col-6 col-md-3">
-                        <button type="submit" class="btn btn-primary form-control">Create</button>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <a asp-area="Filpride" asp-controller="CheckVoucherNonTradePayment" asp-action="Index" class="btn btn-outline-primary border  form-control ">Back to List</a>
-                    </div>
+            </fieldset>
+            <div class="row pt-2">
+                <div class="col-6 col-md-3">
+                    <button type="submit" class="btn btn-primary form-control">Create</button>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a asp-area="Filpride" asp-controller="CheckVoucherNonTradePayment" asp-action="Index" class="btn btn-outline-primary border  form-control ">Back to List</a>
                 </div>
             </div>
         </form>

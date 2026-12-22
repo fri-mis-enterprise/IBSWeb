@@ -21,78 +21,87 @@
     <div class="card-body p-4">
         <form method="post" enctype="multipart/form-data" id="paymentForm">
             @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="CvId"/>
             <div class="row">
                 <div class="col-12 col-md-4">
-                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                    <input type="hidden" asp-for="CvId"/>
-                    <partial name="_CheckVoucherDocumentation" for="Documentation" />
-                    <div class="form-group mb-3">
-                        <label asp-for="SupplierId" class="control-label"></label><span class="required">*</span>
-                        <select asp-for="SupplierId" asp-items="@Model.Suppliers" class="form-select js-select2 GetDRList supplier" style="width:100%">
-                            <option></option>
-                        </select>
-                        <span asp-validation-for="SupplierId" class="text-danger"></span>
-                    </div>
-                    <div class="form-floating mb-3">
-                        <input asp-for="Payee" type="text" class="form-control supplierName" placeholder=""/>
-                        <label asp-for="Payee" class="control-label"></label>
-                    </div>
-                    <div class="form-floating mb-3">
-                        <input asp-for="SupplierAddress" type="text" class="form-control" placeholder="" readonly/>
-                        <label asp-for="SupplierAddress" class="control-label"></label>
-                    </div>
-                    <div class="form-floating mb-3">
-                        <input asp-for="SupplierTinNo" type="text" class="form-control" placeholder="" readonly/>
-                        <label asp-for="SupplierTinNo" class="control-label"></label>
-                    </div>
+                    <fieldset class="border p-2 py-2 mb-3">
+                        <legend class="w-auto px-2">Voucher Details</legend>
+                        <partial name="_CheckVoucherDocumentation" for="Documentation" />
+                        <div class="form-floating mb-3">
+                            <input asp-for="OldCVNo" type="text" class="form-control" placeholder="" required/>
+                            <span asp-validation-for="OldCVNo" class="text-danger"></span>
+                            <label asp-for="OldCVNo" class="control-label mx-2">Old CV #<span class="required">*</span></label>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label asp-for="TransactionDate" class="control-label"></label><span class="required">*</span>
+                            <input asp-for="TransactionDate"
+                                   type="Date"
+                                   class="form-control"
+                                   min="@Model.MinDate.ToString("yyyy-MM-dd")"/>
+                            <span asp-validation-for="TransactionDate" class="text-danger"></span>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <textarea asp-for="SiNo" class="form-control" placeholder="Input si no" style="height: 100px"></textarea>
+                            <label asp-for="SiNo" class="control-label ms-2">Supplier Invoice No</label>
+                            <span asp-validation-for="SiNo" class="text-danger"></span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="border p-2 py-2 mb-3">
+                        <legend class="w-auto px-2">Payee</legend>
+                        <div class="form-group mb-3">
+                            <label asp-for="SupplierId" class="control-label"></label><span class="required">*</span>
+                            <select asp-for="SupplierId" asp-items="@Model.Suppliers" class="form-select js-select2 GetDRList supplier" style="width:100%">
+                                <option></option>
+                            </select>
+                            <span asp-validation-for="SupplierId" class="text-danger"></span>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input asp-for="Payee" type="text" class="form-control supplierName" placeholder=""/>
+                            <label asp-for="Payee" class="control-label"></label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input asp-for="SupplierAddress" type="text" class="form-control" placeholder="" readonly/>
+                            <label asp-for="SupplierAddress" class="control-label"></label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input asp-for="SupplierTinNo" type="text" class="form-control" placeholder="" readonly/>
+                            <label asp-for="SupplierTinNo" class="control-label"></label>
+                        </div>
+                    </fieldset>
                 </div>
                 <div class="col-12 col-md-8">
-                    <div class="row mb-3 overflow-auto" style="max-height: 300px;">
-                        <table>
-                            <thead class="sticky-top bg-white">
-                            <tr>
-                                <th colspan="6" class="text-center py-3">
-                                    <span>DR LIST</span>
-                                    <span class="selected-dr-count ms-2 px-2 py-1 rounded-pill" style="display: none; background: linear-gradient(135deg, #5a9a9a, #4a8a8a); color: white; font-size: 0.75rem; vertical-align: middle;">
-                                        <span id="selectedCount">0</span> selected
-                                    </span>
-                                </th>
-                            </tr>
-                            <tr>
-                                <th><input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)"></th>
-                                <th>DR No's</th>
-                                <th>OTC DR No's</th>
-                                <th class="text-end">Amount</th>
-                                <th class="text-end">Amount Paid</th>
-                                <th class="text-end">Balance</th>
-                            </tr>
-                            </thead>
-                            <tbody class="drList">
-                            </tbody>
-                        </table>
-                    </div>
+                    <fieldset class="border p-2 py-2 mb-3">
+                        <legend class="w-auto px-2">DR Selection</legend>
+                        <div class="row mx-0 mb-3 overflow-auto" style="max-height: 300px;">
+                            <table>
+                                <thead class="sticky-top bg-white">
+                                <tr>
+                                    <th colspan="6" class="text-center py-3">
+                                        <span>DR LIST</span>
+                                        <span class="selected-dr-count ms-2 px-2 py-1 rounded-pill" style="display: none; background: linear-gradient(135deg, #5a9a9a, #4a8a8a); color: white; font-size: 0.75rem; vertical-align: middle;">
+                                            <span id="selectedCount">0</span> selected
+                                        </span>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th><input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)"></th>
+                                    <th>DR No's</th>
+                                    <th>OTC DR No's</th>
+                                    <th class="text-end">Amount</th>
+                                    <th class="text-end">Amount Paid</th>
+                                    <th class="text-end">Balance</th>
+                                </tr>
+                                </thead>
+                                <tbody class="drList">
+                                </tbody>
+                            </table>
+                        </div>
+                    </fieldset>
                 </div>
-                <div class="form-floating mb-3">
-                    <input asp-for="OldCVNo" type="text" class="form-control" placeholder="" required/>
-                    <span asp-validation-for="OldCVNo" class="text-danger"></span>
-                    <label asp-for="OldCVNo" class="control-label mx-2">Old CV #<span class="required">*</span></label>
-                </div>
-
-                <div class="form-group mb-3">
-                    <label asp-for="TransactionDate" class="control-label"></label><span class="required">*</span>
-                    <input asp-for="TransactionDate"
-                           type="Date"
-                           class="form-control"
-                           min="@Model.MinDate.ToString("yyyy-MM-dd")"/>
-                    <span asp-validation-for="TransactionDate" class="text-danger"></span>
-                </div>
-
-                <div class="form-floating mb-3">
-                    <textarea asp-for="SiNo" class="form-control" placeholder="Input si no" style="height: 100px"></textarea>
-                    <label asp-for="SiNo" class="control-label ms-2">Supplier Invoice No</label>
-                    <span asp-validation-for="SiNo" class="text-danger"></span>
-                </div>
-
+            </div>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Payment Details</legend>
                 <div class="form-group mb-3">
                     <label for="bankAccounts" asp-for="BankId" class="control-label"></label><span class="required">*</span>
                     <select asp-for="BankId" asp-items="@Model.BankAccounts" class="form-select js-select2" id="bankAccounts" style="width:100%">
@@ -107,9 +116,12 @@
                 </div>
                 <div class="form-group mb-3">
                     <label asp-for="CheckDate" class="control-label"></label><span class="required">*</span>
-                    <input asp-for="CheckDate" type="date" value="@DateTimeHelper.GetCurrentPhilippineTime().ToString("yyyy-MM-dd")" class="form-control"/>
+                    <input asp-for="CheckDate" type="date" class="form-control"/>
                     <span asp-validation-for="CheckDate" class="text-danger"></span>
                 </div>
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Particulars &amp; Attachment</legend>
                 <div class="form-floating mb-3">
                     <input asp-for="Particulars" type="text" class="form-control" placeholder=""/>
                     <span asp-validation-for="Particulars" class="text-danger"></span>
@@ -119,7 +131,9 @@
                     <label for="uploadFile" class="control-label">Upload File (Optional)</label>
                     <input id="uploadFile" name="file" type="file" class="form-control"/>
                 </div>
-                <br/>
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Accounting Entries</legend>
                 <div class="form-group table-responsive">
                     <button type="button" class="btn btn-info mb-3" data-bs-toggle="modal" data-bs-target="#AddAccEntry">
                         Add Entry
@@ -170,14 +184,13 @@
                         </tbody>
                     </table>
                 </div>
-                <br/>
-                <div class="row pt-2">
-                    <div class="col-6 col-md-3">
-                        <button type="submit" class="btn btn-primary form-control">Save</button>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <a asp-area="Filpride" asp-controller="CheckVoucherTrade" asp-action="Index" class="btn btn-outline-primary border form-control">Back to List</a>
-                    </div>
+            </fieldset>
+            <div class="row pt-2">
+                <div class="col-6 col-md-3">
+                    <button type="submit" class="btn btn-primary form-control">Save</button>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a asp-area="Filpride" asp-controller="CheckVoucherTrade" asp-action="Index" class="btn btn-outline-primary border form-control">Back to List</a>
                 </div>
             </div>
         </form>
