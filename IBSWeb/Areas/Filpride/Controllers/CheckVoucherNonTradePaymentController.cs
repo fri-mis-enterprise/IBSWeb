@@ -108,7 +108,20 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 .Where(cvd => cvd.SubAccountId == supplierId &&
                               cvd.CheckVoucherHeader!.PostedBy != null &&
                               cvd.CheckVoucherHeader.CvType == nameof(CVType.Invoicing) &&
-                              cvd.Amount > cvd.AmountPaid)
+                              cvd.Amount > cvd.AmountPaid &&
+                              // Line balances can be stale, so also check the invoice total, ignoring payments for amounts owed to other payees.
+                              (cvd.CheckVoucherHeader.IsPayroll ||
+                               cvd.CheckVoucherHeader.SupplierId != supplierId ||
+                               cvd.CheckVoucherHeader.AmountPaid - _dbContext.FilprideMultipleCheckVoucherPayments
+                                   .Where(p => p.CheckVoucherHeaderInvoiceId == cvd.CheckVoucherHeaderId &&
+                                               p.CheckVoucherHeaderPayment!.SupplierId != supplierId &&
+                                               p.CheckVoucherHeaderPayment.Status != nameof(CheckVoucherPaymentStatus.Canceled) &&
+                                               p.CheckVoucherHeaderPayment.Status != nameof(CheckVoucherPaymentStatus.Voided) &&
+                                               _dbContext.FilprideCheckVoucherDetails.Any(other =>
+                                                   other.CheckVoucherHeaderId == cvd.CheckVoucherHeaderId &&
+                                                   other.SubAccountId == p.CheckVoucherHeaderPayment.SupplierId &&
+                                                   other.Amount > 0))
+                                   .Sum(p => p.AmountPaid) < cvd.CheckVoucherHeader.InvoiceAmount))
                 .Select(cvd => new
                 {
                     Id = cvd.CheckVoucherHeaderId,
@@ -459,7 +472,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                     foreach (var existingDetail in existingDetails)
                     {
-                        existingDetail.AmountPaid = 0;
+                        existingDetail.AmountPaid = Math.Max(0, existingDetail.AmountPaid - cv.AmountPaid);
                     }
 
                     cv.CheckVoucherHeaderInvoice!.AmountPaid -= cv.AmountPaid;
@@ -850,7 +863,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                     foreach (var existingDetail in existingDetails)
                     {
-                        existingDetail.AmountPaid = 0;
+                        existingDetail.AmountPaid = Math.Max(0, existingDetail.AmountPaid - cv.AmountPaid);
                     }
                 }
 
@@ -893,7 +906,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     var getCvDetails = await _dbContext.FilprideCheckVoucherDetails
                         .Where(i => cv.CVId == i.CheckVoucherHeaderId &&
                                     i.SubAccountId == viewModel.MultipleSupplierId &&
-                                    i.CheckVoucherHeader!.CvType == nameof(CVType.Invoicing))
+                                    i.CheckVoucherHeader!.CvType == nameof(CVType.Invoicing) &&
+                                    i.Amount > 0m)
                         .OrderBy(i => i.CheckVoucherHeaderId)
                         .FirstOrDefaultAsync(cancellationToken);
 
@@ -1292,10 +1306,13 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 .Where(cvd => cvIds.Contains(cvd.CheckVoucherHeaderId) &&
                             cvd.SubAccountId == viewModel.MultipleSupplierId &&
                             cvd.Amount > 0)
-                .Select(cvd => new { cvd.CheckVoucherHeaderId, cvd.Amount, cvd.AmountPaid })
+                .Select(cvd => new { cvd.CheckVoucherHeaderId, cvd.TransactionNo, cvd.Amount, cvd.AmountPaid })
                 .ToListAsync(cancellationToken))
                 .GroupBy(x => x.CheckVoucherHeaderId)
                 .ToDictionary(g => g.Key, g => g.First());
+            var availableCvIds = (await GetAvailablePaymentCheckVouchersAsync(viewModel.MultipleSupplierId.GetValueOrDefault(), null, cancellationToken))
+                .Select(cv => int.Parse(cv.Value))
+                .ToHashSet();
 
             foreach (var payment in viewModel.PaymentDetails)
             {
@@ -1316,6 +1333,13 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     viewModel.Banks = await _unitOfWork.GetFilprideBankAccountListById(cancellationToken);
                     viewModel.Suppliers = await _unitOfWork.GetFilprideNonTradeSupplierListAsyncById(cancellationToken);
                     viewModel.MinDate = await _unitOfWork.GetMinimumPeriodBasedOnThePostedPeriods(Module.CheckVoucher, cancellationToken);
+                    return View(viewModel);
+                }
+
+                if (!availableCvIds.Contains(payment.CVId))
+                {
+                    TempData["error"] = $"CV {detail.TransactionNo} is already fully paid or not available for payment.";
+                    await PopulatePaymentViewModelAsync(viewModel, cancellationToken);
                     return View(viewModel);
                 }
 
