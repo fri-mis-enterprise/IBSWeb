@@ -238,6 +238,16 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
             var firstDetail = model.Details.First();
             var firstCos = cosRecords[firstDetail.CustomerOrderSlipId];
+
+            if (firstCos.DeliveryOption != SD.DeliveryOption_ForPickUpByHauler)
+            {
+                model.HaulerDocumentType = null;
+            }
+            else if (model.HaulerDocumentType is not (nameof(DocumentType.Documented) or nameof(DocumentType.Undocumented)))
+            {
+                throw new ArgumentException("Hauler document type is required when the delivery option is for pick up by hauler.");
+            }
+
             var distinctAtlNos = model.Details
                 .Select(d => d.AuthorityToLoadNo)
                 .Where(a => !string.IsNullOrWhiteSpace(a))
@@ -608,6 +618,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     HaulerName = hauler?.SupplierName,
                     HaulerVatType = hauler?.VatType,
                     HaulerTaxType = hauler?.TaxType,
+                    HaulerDocumentType = viewModel.HaulerDocumentType,
                     CwtPercent = customer.CwtPercent,
                     CwvPercent = customer.CwVatPercent,
                     Status = await ResolveDeliveryReceiptStatusAsync(normalizedDetails, viewModel.Freight, cancellationToken)
@@ -705,6 +716,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     DeliveryOption = existingRecord.CustomerOrderSlip.DeliveryOption,
                     HaulerId = existingRecord.HaulerId,
                     Haulers = await _unitOfWork.GetFilprideHaulerListAsyncById(cancellationToken),
+                    HaulerDocumentType = existingRecord.HaulerDocumentType,
                     Driver = existingRecord.Driver!,
                     PlateNo = existingRecord.PlateNo!,
                     ATLId = existingRecord.AuthorityToLoadId,
@@ -817,6 +829,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 existingRecord.HaulerName = hauler?.SupplierName;
                 existingRecord.HaulerVatType = hauler?.VatType;
                 existingRecord.HaulerTaxType = hauler?.TaxType;
+                existingRecord.HaulerDocumentType = viewModel.HaulerDocumentType;
                 existingRecord.CwtPercent = customer.CwtPercent;
                 existingRecord.CwvPercent = customer.CwVatPercent;
                 existingRecord.Status = await ResolveDeliveryReceiptStatusAsync(normalizedDetails, viewModel.Freight, cancellationToken);
@@ -1737,6 +1750,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     Volume = existingRecord.Quantity,
                     ATLNo = existingRecord.AuthorityToLoadNo,
                     HaulerName = existingRecord.HaulerName ?? string.Empty,
+                    HaulerDocumentType = existingRecord.HaulerDocumentType,
                     Driver = existingRecord.Driver!,
                     PlateNo = existingRecord.PlateNo!,
                     Freight = existingRecord.Freight,

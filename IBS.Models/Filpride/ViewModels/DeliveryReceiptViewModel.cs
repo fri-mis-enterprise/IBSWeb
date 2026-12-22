@@ -71,6 +71,8 @@ namespace IBS.Models.Filpride.ViewModels
 
         public List<SelectListItem>? Haulers { get; set; }
 
+        public string? HaulerDocumentType { get; set; }
+
         [StringLength(200)]
         public string Driver { get; set; } = null!;
 

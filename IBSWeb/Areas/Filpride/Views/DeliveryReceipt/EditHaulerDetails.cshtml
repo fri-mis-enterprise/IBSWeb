@@ -91,6 +91,13 @@
                         <input asp-for="HaulerName" class="form-control border-0 shadow" placeholder="" disabled readonly/>
                         <label asp-for="HaulerName">Hauler Name</label>
                     </div>
+                    @if (Model.HaulerDocumentType != null)
+                    {
+                        <div class="form-floating py-2 col-12">
+                            <input asp-for="HaulerDocumentType" class="form-control border-0 shadow" placeholder="" disabled readonly/>
+                            <label asp-for="HaulerDocumentType">Hauler Document Type</label>
+                        </div>
+                    }
                     <div class="form-floating py-2 col-12">
                         <input asp-for="Driver" class="form-control border-0 shadow" placeholder="" disabled readonly/>
                         <label asp-for="Driver" class="ms-2">Driver</label>

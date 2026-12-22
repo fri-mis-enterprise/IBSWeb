@@ -156,6 +156,10 @@ namespace IBS.Models.Filpride.Integrated
 
         [StringLength(20)]
         public string? HaulerTaxType { get; set; }
+
+        [Column(TypeName = "varchar(15)")]
+        public string? HaulerDocumentType { get; set; }
+
         public int AuthorityToLoadId { get; set; }
 
         [ForeignKey(nameof(AuthorityToLoadId))]

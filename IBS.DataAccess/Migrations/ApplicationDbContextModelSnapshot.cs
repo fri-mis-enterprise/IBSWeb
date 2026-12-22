@@ -17,7 +17,7 @@ namespace IBS.DataAccess.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -3765,6 +3765,10 @@ namespace IBS.DataAccess.Migrations
                     b.Property<bool>("HasReceivingReport")
                         .HasColumnType("boolean")
                         .HasColumnName("has_receiving_report");
+
+                    b.Property<string>("HaulerDocumentType")
+                        .HasColumnType("varchar(15)")
+                        .HasColumnName("hauler_document_type");
 
                     b.Property<int?>("HaulerId")
                         .HasColumnType("integer")

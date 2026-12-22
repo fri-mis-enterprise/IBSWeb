@@ -68,5 +68,7 @@ namespace IBS.Models.Filpride.ViewModels
         public decimal HaulerInvoiceAmount { get; set; }
 
         public string? HaulerName { get; set; }
+
+        public string? HaulerDocumentType { get; set; }
     }
 }
