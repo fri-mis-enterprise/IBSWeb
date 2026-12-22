@@ -159,6 +159,53 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 .ToList();
         }
 
+        // An invoice can be owed to several payees, so the limit is based on the payee's own lines, not the invoice total.
+        private async Task<Dictionary<int, decimal>> GetEditPaymentLimitsAsync(
+            int paymentId,
+            int supplierId,
+            int[] invoiceIds,
+            CancellationToken cancellationToken)
+        {
+            var payeeBalances = await _dbContext.FilprideCheckVoucherDetails
+                .Where(cvd => invoiceIds.Contains(cvd.CheckVoucherHeaderId) &&
+                              cvd.SubAccountId == supplierId &&
+                              cvd.Amount > 0)
+                .GroupBy(cvd => cvd.CheckVoucherHeaderId)
+                .Select(g => new
+                {
+                    InvoiceId = g.Key,
+                    Amount = g.Sum(cvd => cvd.Amount),
+                    AmountPaid = g.Sum(cvd => cvd.AmountPaid)
+                })
+                .ToListAsync(cancellationToken);
+
+            var activePayments = await _dbContext.FilprideMultipleCheckVoucherPayments
+                .Where(p => invoiceIds.Contains(p.CheckVoucherHeaderInvoiceId) &&
+                            p.CheckVoucherHeaderPayment!.SupplierId == supplierId &&
+                            p.CheckVoucherHeaderPayment.Status != nameof(CheckVoucherPaymentStatus.Canceled) &&
+                            p.CheckVoucherHeaderPayment.Status != nameof(CheckVoucherPaymentStatus.Voided))
+                .Select(p => new { p.CheckVoucherHeaderInvoiceId, p.CheckVoucherHeaderPaymentId, p.AmountPaid })
+                .ToListAsync(cancellationToken);
+
+            return payeeBalances.ToDictionary(
+                balance => balance.InvoiceId,
+                balance =>
+                {
+                    var invoicePayments = activePayments
+                        .Where(p => p.CheckVoucherHeaderInvoiceId == balance.InvoiceId)
+                        .ToList();
+                    var currentPayment = invoicePayments
+                        .Where(p => p.CheckVoucherHeaderPaymentId == paymentId)
+                        .Sum(p => p.AmountPaid);
+                    var otherPayments = invoicePayments.Sum(p => p.AmountPaid) - currentPayment;
+
+                    // Line balances can be stale, so use whichever shows more already paid.
+                    var paidByOthers = Math.Max(otherPayments, balance.AmountPaid - currentPayment);
+
+                    return Math.Max(0m, balance.Amount - paidByOthers);
+                });
+        }
+
         private string GenerateFileNameToSave(string incomingFileName)
         {
             var fileName = Path.GetFileNameWithoutExtension(incomingFileName);
@@ -476,7 +523,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     }
 
                     cv.CheckVoucherHeaderInvoice!.AmountPaid -= cv.AmountPaid;
-                    cv.CheckVoucherHeaderInvoice.IsPaid = false;
+                    cv.CheckVoucherHeaderInvoice.IsPaid = cv.CheckVoucherHeaderInvoice.AmountPaid > 0 &&
+                                                          cv.CheckVoucherHeaderInvoice.AmountPaid >= cv.CheckVoucherHeaderInvoice.InvoiceAmount;
                 }
 
                 #region --Audit Trail Recording
@@ -775,13 +823,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 return View(viewModel);
             }
 
-            // Get the current payment being edited
-            var existingPaymentAmounts = await _dbContext.FilprideMultipleCheckVoucherPayments
-                .Where(p => p.CheckVoucherHeaderPaymentId == viewModel.CvId)
-                .GroupBy(p => p.CheckVoucherHeaderInvoiceId)
-                .Select(g => g.First())
-                .ToDictionaryAsync(p => p.CheckVoucherHeaderInvoiceId, p => p.AmountPaid, cancellationToken);
-
             // Validate payment amounts
             var cvIds = viewModel.MultipleCvId ?? new int[0];
             var cvHeaders = await _dbContext.FilprideCheckVoucherHeaders
@@ -789,11 +830,15 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 .Select(cv => new
                 {
                     cv.CheckVoucherHeaderId,
-                    cv.InvoiceAmount,
-                    cv.AmountPaid,
+                    cv.CheckVoucherHeaderNo,
                     cv.Type
                 })
                 .ToDictionaryAsync(x => x.CheckVoucherHeaderId, cancellationToken);
+            var supplierId = viewModel.MultipleSupplierId.GetValueOrDefault();
+            var paymentLimits = await GetEditPaymentLimitsAsync(viewModel.CvId, supplierId, cvIds, cancellationToken);
+            var availableCvIds = (await GetAvailablePaymentCheckVouchersAsync(supplierId, viewModel.CvId, cancellationToken))
+                .Select(cv => int.Parse(cv.Value))
+                .ToHashSet();
 
             foreach (var payment in viewModel.PaymentDetails)
             {
@@ -807,14 +852,17 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     return View(viewModel);
                 }
 
-                // Calculate remaining balance excluding this payment's current amount
-                var currentPaymentAmount = existingPaymentAmounts.GetValueOrDefault(payment.CVId, 0m);
-                var otherPayments = header.AmountPaid - currentPaymentAmount;
-                var maxAllowedPayment = header.InvoiceAmount - otherPayments;
+                if (!availableCvIds.Contains(payment.CVId) ||
+                    !paymentLimits.TryGetValue(payment.CVId, out var maxAllowedPayment))
+                {
+                    TempData["error"] = $"CV {header.CheckVoucherHeaderNo} is already fully paid or not available for payment.";
+                    await PopulatePaymentViewModelAsync(viewModel, cancellationToken);
+                    return View(viewModel);
+                }
 
                 if (payment.AmountPaid <= 0 || payment.AmountPaid > maxAllowedPayment)
                 {
-                    TempData["error"] = $"Invalid amount for CV {payment.CVId}. Must be between 0 and {maxAllowedPayment:N4}.";
+                    TempData["error"] = $"Invalid amount for CV {header.CheckVoucherHeaderNo}. Must be between 0 and {maxAllowedPayment:N4}.";
                     viewModel.ChartOfAccounts = await _unitOfWork.GetChartOfAccountListAsyncByNo(cancellationToken);
                     viewModel.Banks = await _unitOfWork.GetFilprideBankAccountListById(cancellationToken);
                     viewModel.Suppliers = await _unitOfWork.GetFilprideNonTradeSupplierListAsyncById(cancellationToken);
@@ -981,7 +1029,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 foreach (var cv in getCVs)
                 {
                     cv.CheckVoucherHeaderInvoice!.AmountPaid -= cv.AmountPaid;
-                    cv.CheckVoucherHeaderInvoice.IsPaid = false;
+                    cv.CheckVoucherHeaderInvoice.IsPaid = cv.CheckVoucherHeaderInvoice.AmountPaid > 0 &&
+                                                          cv.CheckVoucherHeaderInvoice.AmountPaid >= cv.CheckVoucherHeaderInvoice.InvoiceAmount;
                 }
 
                 _dbContext.RemoveRange(getCVs);
@@ -1713,22 +1762,22 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 .Select(g => g.First())
                 .ToList();
 
-            // Get CV headers with invoice amounts
+            // Get CV headers
             var cvHeaders = await _dbContext.FilprideCheckVoucherHeaders
                 .Where(cv => cvId.Contains(cv.CheckVoucherHeaderId))
                 .Select(cv => new
                 {
                     cv.CheckVoucherHeaderId,
-                    cv.CheckVoucherHeaderNo,
-                    cv.InvoiceAmount,
-                    cv.AmountPaid
+                    cv.CheckVoucherHeaderNo
                 })
                 .ToDictionaryAsync(cv => cv.CheckVoucherHeaderId, cancellationToken);
 
             // If this is an edit operation, get saved payment amounts
             Dictionary<int, decimal> savedPaymentAmounts = new Dictionary<int, decimal>();
+            var paymentLimits = new Dictionary<int, decimal>();
             if (paymentId.HasValue)
             {
+                paymentLimits = await GetEditPaymentLimitsAsync(paymentId.Value, supplierId, cvId, cancellationToken);
                 savedPaymentAmounts = await _dbContext.FilprideMultipleCheckVoucherPayments
                     .Where(p => p.CheckVoucherHeaderPaymentId == paymentId.Value)
                     .GroupBy(p => p.CheckVoucherHeaderInvoiceId)
@@ -1745,7 +1794,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
             // Build CV balances list
             foreach (var invoice in dedupInvoices)
             {
-                if (!cvHeaders.TryGetValue(invoice.CheckVoucherHeaderId, out var header))
+                if (!cvHeaders.TryGetValue(invoice.CheckVoucherHeaderId, out _))
                 {
                     throw new InvalidOperationException(
                         $"Invoice header not found for CV ID {invoice.CheckVoucherHeaderId}. Please verify the data integrity.");
@@ -1757,10 +1806,9 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 if (paymentId.HasValue && savedPaymentAmounts.ContainsKey(invoice.CheckVoucherHeaderId))
                 {
-                    // Edit mode: show saved amount, max = remaining + saved
+                    // Edit mode: show saved amount, max = what this payee is still owed excluding this payment
                     amountToDisplay = savedPaymentAmounts[invoice.CheckVoucherHeaderId];
-                    var otherPayments = header.AmountPaid - amountToDisplay;
-                    maxBalance = header.InvoiceAmount - otherPayments;
+                    maxBalance = paymentLimits[invoice.CheckVoucherHeaderId];
                 }
                 else
                 {
