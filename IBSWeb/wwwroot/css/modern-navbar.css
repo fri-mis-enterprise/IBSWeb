@@ -46,7 +46,7 @@
     top: 0;
     left: 0;
     width: 100%;
-    z-index: 1060;
+    z-index: 1040; /* below Bootstrap modals (1055) and their backdrop (1050) */
     height: var(--mnav-height);
     background-color: var(--mnav-primary);
     box-shadow: var(--mnav-shadow);
@@ -507,7 +507,7 @@ body.mnav-enabled {
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 1055;
+    z-index: 1035;
     top: var(--mnav-height);
 }
 #mnav-overlay.active { display: block; }

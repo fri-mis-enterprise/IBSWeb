@@ -306,7 +306,7 @@
                     $.ajax({
                         url: "@Url.Action("GetPOs", "CheckVoucherTrade")",
                         method: "GET",
-                        data: { supplierId: suppId },
+                        data: { supplierId: suppId, cvId: cvId },
                         success: function (data) {
                             if (data) {
                                 $("#POSeries").empty();
