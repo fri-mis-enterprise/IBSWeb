@@ -352,15 +352,15 @@ namespace IBS.DataAccess.Repository.Filpride
                     var commissionTitle = accountTitlesDto.Find(c => c.AccountNumber == commissionAcctNo) ?? throw new ArgumentException($"Account title '{commissionAcctNo}' not found.");
                     var inventoryTitle = accountTitlesDto.Find(c => c.AccountNumber == inventoryAcctNo) ?? throw new ArgumentException($"Account title '{inventoryAcctNo}' not found.");
 
-                    var netOfVatAmount = customerOrderSlip.VatType == SD.VatType_Vatable
+                    var netOfVatAmount = deliveryReceipt.CustomerVatType == SD.VatType_Vatable
                         ? ComputeNetOfVat(detail.TotalAmount)
                         : detail.TotalAmount;
                     // VAT is the remainder of the gross so sales + VAT always equals the receivable.
-                    var vatAmount = customerOrderSlip.VatType == SD.VatType_Vatable
+                    var vatAmount = deliveryReceipt.CustomerVatType == SD.VatType_Vatable
                         ? detail.TotalAmount - netOfVatAmount
                         : 0m;
-                    var arTradeCwtAmount = customerOrderSlip.HasEWT ? ComputeEwtAmount(netOfVatAmount, deliveryReceipt.CwtPercent) : 0m;
-                    var arTradeCwvAmount = customerOrderSlip.HasWVAT ? ComputeEwtAmount(netOfVatAmount, deliveryReceipt.CwvPercent) : 0m;
+                    var arTradeCwtAmount = deliveryReceipt.HasEwt ? ComputeEwtAmount(netOfVatAmount, deliveryReceipt.CwtPercent) : 0m;
+                    var arTradeCwvAmount = deliveryReceipt.HasWvat ? ComputeEwtAmount(netOfVatAmount, deliveryReceipt.CwvPercent) : 0m;
                     var netOfEwtAmount = arTradeCwtAmount > 0 || arTradeCwvAmount > 0
                         ? ComputeNetOfEwt(detail.TotalAmount, arTradeCwtAmount + arTradeCwvAmount)
                         : detail.TotalAmount;
@@ -1075,14 +1075,14 @@ namespace IBS.DataAccess.Repository.Filpride
                 var supplierName = detail.PurchaseOrder?.SupplierName;
                 difference = Math.Abs(difference);
 
-                var netOfVatAmount = customerOrderSlip.VatType == SD.VatType_Vatable
+                var netOfVatAmount = deliveryReceipt.CustomerVatType == SD.VatType_Vatable
                     ? ComputeNetOfVat(difference)
                     : difference;
-                var vatAmount = customerOrderSlip.VatType == SD.VatType_Vatable
+                var vatAmount = deliveryReceipt.CustomerVatType == SD.VatType_Vatable
                     ? difference - netOfVatAmount
                     : 0m;
-                var arTradeCwtAmount = customerOrderSlip.HasEWT ? ComputeEwtAmount(netOfVatAmount, deliveryReceipt.CwtPercent) : 0m;
-                var arTradeCwvAmount = customerOrderSlip.HasWVAT ? ComputeEwtAmount(netOfVatAmount, deliveryReceipt.CwvPercent) : 0m;
+                var arTradeCwtAmount = deliveryReceipt.HasEwt ? ComputeEwtAmount(netOfVatAmount, deliveryReceipt.CwtPercent) : 0m;
+                var arTradeCwvAmount = deliveryReceipt.HasWvat ? ComputeEwtAmount(netOfVatAmount, deliveryReceipt.CwvPercent) : 0m;
                 var netOfEwtAmount = arTradeCwtAmount > 0 || arTradeCwvAmount > 0
                     ? ComputeNetOfEwt(difference, (arTradeCwtAmount + arTradeCwvAmount))
                     : difference;

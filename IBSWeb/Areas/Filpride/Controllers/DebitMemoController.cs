@@ -1552,11 +1552,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 var (salesAcctNo, _) = _unitOfWork.FilprideSalesInvoice.GetSalesAccountTitle(model.SalesInvoice!.Product!.ProductCode);
                 var salesTitle = accountTitlesDto.Find(c => c.AccountNumber == salesAcctNo) ?? throw new ArgumentException($"Account title '{salesAcctNo}' not found.");
 
-                var netOfVatAmount = model.SalesInvoice.CustomerOrderSlip?.VatType == SD.VatType_Vatable
+                var netOfVatAmount = model.SalesInvoice.VatType == SD.VatType_Vatable
                     ? _unitOfWork.FilprideCreditMemo.ComputeNetOfVat(model.DebitAmount)
                     : model.DebitAmount;
 
-                var vatAmount = model.SalesInvoice.CustomerOrderSlip?.VatType == SD.VatType_Vatable
+                var vatAmount = model.SalesInvoice.VatType == SD.VatType_Vatable
                     ? _unitOfWork.FilprideCreditMemo.ComputeVatAmount(netOfVatAmount)
                     : 0m;
 

@@ -13,7 +13,7 @@
     var customerAddress = Model.CustomerAddress;
     var customerTin = Model.CustomerTin;
     var customerBusinessStyle = Model.CustomerOrderSlip?.BusinessStyle ?? Model.Customer!.BusinessStyle;
-    var vatType = Model.CustomerOrderSlip?.VatType ?? Model.Customer!.VatType;
+    var vatType = Model.VatType;
     var productName = Model.CustomerOrderSlip?.ProductName ?? Model.Product!.ProductName;
     var decimalFormat = customerType != nameof(CustomerType.Government) ? SD.Two_Decimal_Format : SD.Four_Decimal_Format;
 

@@ -241,6 +241,17 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
             model.HaulerDocumentType = ResolveHaulerDocumentType(firstCos.DeliveryOption, model.HaulerDocumentType);
 
+            if (model.HaulerDocumentType == nameof(DocumentType.Undocumented))
+            {
+                model.HaulerVatType = SD.VatType_Exempt;
+                model.HaulerTaxType = SD.TaxType_Exempt;
+            }
+
+            var isUndocumented = model.Type == nameof(DocumentType.Undocumented);
+            model.CustomerVatType = isUndocumented ? SD.VatType_Exempt : firstCos.VatType;
+            model.HasEwt = !isUndocumented && firstCos.HasEWT;
+            model.HasWvat = !isUndocumented && firstCos.HasWVAT;
+
             var distinctAtlNos = model.Details
                 .Select(d => d.AuthorityToLoadNo)
                 .Where(a => !string.IsNullOrWhiteSpace(a))
@@ -1631,9 +1642,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 existingRecord.FreightAmount = DecimalRoundingHelper.ComputeAmountFromUnitPrice(existingRecord.Quantity, existingRecord.Freight + existingRecord.ECC);
                 existingRecord.HaulerId = hauler.SupplierId;
                 existingRecord.HaulerName = hauler.SupplierName;
-                existingRecord.HaulerVatType = hauler.VatType;
-                existingRecord.HaulerTaxType = hauler.TaxType;
                 existingRecord.HaulerDocumentType = ResolveHaulerDocumentType(existingRecord.CustomerOrderSlip?.DeliveryOption, haulerDocumentType);
+
+                var isHaulerUndocumented = existingRecord.HaulerDocumentType == nameof(DocumentType.Undocumented);
+                existingRecord.HaulerVatType = isHaulerUndocumented ? SD.VatType_Exempt : hauler.VatType;
+                existingRecord.HaulerTaxType = isHaulerUndocumented ? SD.TaxType_Exempt : hauler.TaxType;
 
                 if (existingRecord.DeliveredDate != null && difference != 0)
                 {

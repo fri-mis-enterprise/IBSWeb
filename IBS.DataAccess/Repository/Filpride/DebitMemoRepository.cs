@@ -89,21 +89,16 @@ namespace IBS.DataAccess.Repository.Filpride
             if (model.SalesInvoiceId.HasValue)
             {
                 var salesInvoice = await _db.FilprideSalesInvoices
-                    .Include(invoice => invoice.CustomerOrderSlip)
-                    .Include(invoice => invoice.Customer)
                     .FirstOrDefaultAsync(invoice => invoice.SalesInvoiceId == model.SalesInvoiceId, cancellationToken)
                     ?? throw new ArgumentException("Sales invoice not found.");
-                var vatType = salesInvoice.CustomerOrderSlip?.VatType ?? salesInvoice.Customer?.VatType;
-                var hasEwt = salesInvoice.CustomerOrderSlip?.HasEWT ?? salesInvoice.Customer?.WithHoldingTax ?? false;
-                var hasWvat = salesInvoice.CustomerOrderSlip?.HasWVAT ?? salesInvoice.Customer?.WithHoldingVat ?? false;
-                var netOfVatAmount = vatType == SD.VatType_Vatable
+                var netOfVatAmount = salesInvoice.VatType == SD.VatType_Vatable
                     ? DecimalRoundingHelper.ComputeNetOfVat(model.DebitAmount)
                     : DecimalRoundingHelper.RoundToFour(model.DebitAmount);
 
-                model.CwtAmount = hasEwt
+                model.CwtAmount = salesInvoice.HasEwt
                     ? DecimalRoundingHelper.ComputeEwtAmount(netOfVatAmount, salesInvoice.CwtPercent)
                     : 0m;
-                model.CwVatAmount = hasWvat
+                model.CwVatAmount = salesInvoice.HasWvat
                     ? DecimalRoundingHelper.ComputeEwtAmount(netOfVatAmount, salesInvoice.CwVatPercent)
                     : 0m;
                 return;
@@ -149,11 +144,11 @@ namespace IBS.DataAccess.Repository.Filpride
                 var salesTitle = accountTitlesDto.Find(c => c.AccountNumber == salesAcctNo)
                     ?? throw new ArgumentException($"Account title '{salesAcctNo}' not found.");
 
-                var netOfVatAmount = customerOrderSlip.VatType == SD.VatType_Vatable
+                var netOfVatAmount = salesInvoice.VatType == SD.VatType_Vatable
                     ? ComputeNetOfVat(model.DebitAmount)
                     : model.DebitAmount;
 
-                var vatAmount = customerOrderSlip.VatType == SD.VatType_Vatable
+                var vatAmount = salesInvoice.VatType == SD.VatType_Vatable
                     ? model.DebitAmount - netOfVatAmount
                     : 0m;
 

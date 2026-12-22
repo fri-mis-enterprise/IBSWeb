@@ -1191,7 +1191,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     var isSupplierVatable = pr.PurchaseOrder!.VatType == SD.VatType_Vatable;
                     var isSupplierTaxable = pr.PurchaseOrder!.TaxType == SD.TaxType_WithTax;
                     var isHaulerVatable = pr.DeliveryReceipt!.HaulerVatType == SD.VatType_Vatable;
-                    var isHaulerTaxable = pr.DeliveryReceipt!.Hauler?.TaxType == SD.TaxType_WithTax;
+                    var isHaulerTaxable = pr.DeliveryReceipt!.HaulerTaxType == SD.TaxType_WithTax;
 
                     // calculate values, put in variables to be displayed per cell
                     var volume = pr.QuantityReceived; // volume
@@ -1756,7 +1756,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                     // calculate values, put in variables to be displayed per cell
                     var isHaulerVatable = dr.HaulerVatType == SD.VatType_Vatable;
-                    var isCustomerVatable = dr.CustomerOrderSlip!.VatType == SD.VatType_Vatable;
+                    var isCustomerVatable = dr.CustomerVatType == SD.VatType_Vatable;
                     var relatedReceivingReports = dr.HasReceivingReport
                         ? rrLookup[dr.DeliveryReceiptId].OrderBy(rr => rr.Date).ToList()
                         : [];
@@ -1796,7 +1796,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         _ => $"{relatedReceivingReports.First().Date:MMM/dd/yyyy} - {relatedReceivingReports.Last().Date:MMM/dd/yyyy}"
                     };
                     var volume = dr.Quantity;
-                    var cosPricePerLiter = dr.CustomerOrderSlip.DeliveredPrice; // sales per liter
+                    var cosPricePerLiter = dr.CustomerOrderSlip!.DeliveredPrice; // sales per liter
                     var salesAmount = dr.TotalAmount; // sales total
                     var netSales = isCustomerVatable
                         ? NetOfVatOrZero(salesAmount)
@@ -5090,7 +5090,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     var quantityServed = groupByProduct.Sum(rr => rr.QuantityReceived);
                     var salesAmount = groupByProduct.Sum(rr => rr.DeliveryReceipt!.TotalAmount);
                     var salesAmountVatEx = groupByProduct.Sum(rr =>
-                        NetOfVatByVatType(rr.DeliveryReceipt!.TotalAmount, rr.DeliveryReceipt.CustomerOrderSlip?.VatType));
+                        NetOfVatByVatType(rr.DeliveryReceipt!.TotalAmount, rr.DeliveryReceipt.CustomerVatType));
                     var salesPerLiterVatEx = DivideOrZero(salesAmountVatEx, quantityServed);
                     var costAmount = groupByProduct.Sum(rr => rr.Amount);
                     var costAmountVatEx = groupByProduct.Sum(rr =>
@@ -5249,7 +5249,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         var quantityServed = groupByProduct.Sum(rr => rr.QuantityReceived);
                         var salesAmount = groupByProduct.Sum(rr => rr.DeliveryReceipt!.TotalAmount);
                         var salesAmountVatEx = groupByProduct.Sum(rr =>
-                            NetOfVatByVatType(rr.DeliveryReceipt!.TotalAmount, rr.DeliveryReceipt.CustomerOrderSlip?.VatType));
+                            NetOfVatByVatType(rr.DeliveryReceipt!.TotalAmount, rr.DeliveryReceipt.CustomerVatType));
                         var salesPerLiterVatEx = DivideOrZero(salesAmountVatEx, quantityServed);
                         var costAmount = groupByProduct.Sum(rr => rr.Amount);
                         var costAmountVatEx = groupByProduct.Sum(rr =>
@@ -5399,7 +5399,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         var quantityServed = receivingReport.QuantityReceived;
                         var salesAmount = receivingReport.DeliveryReceipt!.TotalAmount;
                         var salesAmountVatEx = NetOfVatByVatType(salesAmount,
-                            receivingReport.DeliveryReceipt.CustomerOrderSlip?.VatType);
+                            receivingReport.DeliveryReceipt.CustomerVatType);
                         var salesPerLiterVatEx = DivideOrZero(salesAmountVatEx, quantityServed);
                         var costAmount = receivingReport.Amount;
                         var costAmountVatEx = NetOfVatByVatType(costAmount, receivingReport.PurchaseOrder!.VatType);
@@ -5576,7 +5576,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                                 var quantityServed = receivingReport.QuantityReceived;
                                 var salesAmount = receivingReport.DeliveryReceipt!.TotalAmount;
                                 var salesAmountVatEx = NetOfVatByVatType(salesAmount,
-                                    receivingReport.DeliveryReceipt.CustomerOrderSlip?.VatType);
+                                    receivingReport.DeliveryReceipt.CustomerVatType);
                                 var salesPerLiterVatEx = quantityServed > 0
                                     ? DivideOrZero(salesAmountVatEx, quantityServed)
                                     : 0m;
@@ -5701,7 +5701,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         var quantityServed = rrSetBySegment.Sum(rr => rr.QuantityReceived);
                         var salesAmount = rrSetBySegment.Sum(rr => rr.DeliveryReceipt!.TotalAmount);
                         var salesAmountVatEx = rrSetBySegment.Sum(rr =>
-                            NetOfVatByVatType(rr.DeliveryReceipt!.TotalAmount, rr.DeliveryReceipt.CustomerOrderSlip?.VatType));
+                            NetOfVatByVatType(rr.DeliveryReceipt!.TotalAmount, rr.DeliveryReceipt.CustomerVatType));
                         var salesPerLiterVatEx = DivideOrZero(salesAmountVatEx, quantityServed);
                         var costAmount = rrSetBySegment.Sum(rr => rr.Amount);
                         var costAmountVatEx = rrSetBySegment.Sum(rr =>
