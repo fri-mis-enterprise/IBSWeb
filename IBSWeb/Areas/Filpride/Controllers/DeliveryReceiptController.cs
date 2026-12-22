@@ -239,14 +239,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
             var firstDetail = model.Details.First();
             var firstCos = cosRecords[firstDetail.CustomerOrderSlipId];
 
-            if (firstCos.DeliveryOption != SD.DeliveryOption_ForPickUpByHauler)
-            {
-                model.HaulerDocumentType = null;
-            }
-            else if (model.HaulerDocumentType is not (nameof(DocumentType.Documented) or nameof(DocumentType.Undocumented)))
-            {
-                throw new ArgumentException("Hauler document type is required when the delivery option is for pick up by hauler.");
-            }
+            model.HaulerDocumentType = ResolveHaulerDocumentType(firstCos.DeliveryOption, model.HaulerDocumentType);
 
             var distinctAtlNos = model.Details
                 .Select(d => d.AuthorityToLoadNo)
@@ -273,6 +266,21 @@ namespace IBSWeb.Areas.Filpride.Controllers
             model.CommissionRate = distinctCommissionees.Count == 1 ? firstCos.CommissionRate : 0m;
 
             return atlIds;
+        }
+
+        private static string? ResolveHaulerDocumentType(string? deliveryOption, string? haulerDocumentType)
+        {
+            if (deliveryOption != SD.DeliveryOption_ForPickUpByHauler)
+            {
+                return null;
+            }
+
+            if (haulerDocumentType is not (nameof(DocumentType.Documented) or nameof(DocumentType.Undocumented)))
+            {
+                throw new ArgumentException("Hauler document type is required when the delivery option is for pick up by hauler.");
+            }
+
+            return haulerDocumentType;
         }
 
         private async Task<string> ResolveDeliveryReceiptStatusAsync(
@@ -528,7 +536,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                             .FirstOrDefault(),
                         dr.AuthorityToLoadNo,
                         dr.Freight,
-                        dr.HaulerName
+                        dr.HaulerName,
+                        dr.CustomerOrderSlip!.DeliveryOption
                     })
                     .ToListAsync(cancellationToken);
 
@@ -1583,7 +1592,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
         }
 
         [Authorize(Policy = nameof(DeliveryReceipts.DeliveryReceiptsChangeHaulerFreight))]
-        public async Task<IActionResult> ChangeHaulerFreight(int? id, decimal? freight, string? haulerId, CancellationToken cancellationToken)
+        public async Task<IActionResult> ChangeHaulerFreight(int? id, decimal? freight, string? haulerId, string? haulerDocumentType, CancellationToken cancellationToken)
         {
             if (id == null)
             {
@@ -1604,6 +1613,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 var oldHaulerName = existingRecord.HaulerName;
                 var oldFreight = existingRecord.Freight;
+                var oldHaulerDocumentType = existingRecord.HaulerDocumentType;
                 var userName = GetUserFullName();
 
                 var hauler = await _unitOfWork.FilprideSupplier
@@ -1623,15 +1633,16 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 existingRecord.HaulerName = hauler.SupplierName;
                 existingRecord.HaulerVatType = hauler.VatType;
                 existingRecord.HaulerTaxType = hauler.TaxType;
+                existingRecord.HaulerDocumentType = ResolveHaulerDocumentType(existingRecord.CustomerOrderSlip?.DeliveryOption, haulerDocumentType);
 
-                if (existingRecord.DeliveredDate != null)
+                if (existingRecord.DeliveredDate != null && difference != 0)
                 {
                     await _unitOfWork.FilprideDeliveryReceipt.CreateEntriesForUpdatingFreight(existingRecord,
                         difference, userName, cancellationToken);
                 }
 
                 FilprideAuditTrail auditTrailBook = new(userName,
-                    $"Update hauler/freight for delivery receipt# {existingRecord.DeliveryReceiptNo}, hauler from ({oldHaulerName}) => ({existingRecord.HaulerName}), freight from ({oldFreight}) => ({existingRecord.Freight:N4})",
+                    $"Update hauler/freight for delivery receipt# {existingRecord.DeliveryReceiptNo}, hauler from ({oldHaulerName}) => ({existingRecord.HaulerName}), freight from ({oldFreight}) => ({existingRecord.Freight:N4}), hauler document type from ({oldHaulerDocumentType}) => ({existingRecord.HaulerDocumentType})",
                     "Delivery Receipt");
 
                 TempData["success"] =

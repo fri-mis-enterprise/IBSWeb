@@ -437,20 +437,23 @@ namespace IBS.DataAccess.Repository.Filpride
                         ModuleType = nameof(ModuleType.Sales)
                     });
 
-                    ledgers.Add(new FilprideGeneralLedgerBook
+                    if (vatAmount > 0)
                     {
-                        Date = (DateOnly)deliveryReceipt.DeliveredDate!,
-                        Reference = deliveryReceipt.DeliveryReceiptNo,
-                        Description = description,
-                        AccountId = vatOutputTitle.AccountId,
-                        AccountNo = vatOutputTitle.AccountNumber,
-                        AccountTitle = vatOutputTitle.AccountName,
-                        Debit = 0,
-                        Credit = vatAmount,
-                        CreatedBy = deliveryReceipt.PostedBy!,
-                        CreatedDate = DateTimeHelper.GetCurrentPhilippineTime(),
-                        ModuleType = nameof(ModuleType.Sales)
-                    });
+                        ledgers.Add(new FilprideGeneralLedgerBook
+                        {
+                            Date = (DateOnly)deliveryReceipt.DeliveredDate!,
+                            Reference = deliveryReceipt.DeliveryReceiptNo,
+                            Description = description,
+                            AccountId = vatOutputTitle.AccountId,
+                            AccountNo = vatOutputTitle.AccountNumber,
+                            AccountTitle = vatOutputTitle.AccountName,
+                            Debit = 0,
+                            Credit = vatAmount,
+                            CreatedBy = deliveryReceipt.PostedBy!,
+                            CreatedDate = DateTimeHelper.GetCurrentPhilippineTime(),
+                            ModuleType = nameof(ModuleType.Sales)
+                        });
+                    }
 
                     var inventoryTransactions = await _db.FilprideInventories
                         .Where(i => i.Reference == deliveryReceipt.DeliveryReceiptNo
@@ -1157,20 +1160,23 @@ namespace IBS.DataAccess.Repository.Filpride
                     ModuleType = nameof(ModuleType.Sales)
                 });
 
-                ledgers.Add(new FilprideGeneralLedgerBook
+                if (vatAmount > 0)
                 {
-                    Date = postingDate,
-                    Reference = deliveryReceipt.DeliveryReceiptNo,
-                    Description = particulars,
-                    AccountId = vatOutputTitle.AccountId,
-                    AccountNo = vatOutputTitle.AccountNumber,
-                    AccountTitle = vatOutputTitle.AccountName,
-                    Debit = !isIncremental ? vatAmount : 0,
-                    Credit = isIncremental ? vatAmount : 0,
-                    CreatedBy = userName,
-                    CreatedDate = DateTimeHelper.GetCurrentPhilippineTime(),
-                    ModuleType = nameof(ModuleType.Sales)
-                });
+                    ledgers.Add(new FilprideGeneralLedgerBook
+                    {
+                        Date = postingDate,
+                        Reference = deliveryReceipt.DeliveryReceiptNo,
+                        Description = particulars,
+                        AccountId = vatOutputTitle.AccountId,
+                        AccountNo = vatOutputTitle.AccountNumber,
+                        AccountTitle = vatOutputTitle.AccountName,
+                        Debit = !isIncremental ? vatAmount : 0,
+                        Credit = isIncremental ? vatAmount : 0,
+                        CreatedBy = userName,
+                        CreatedDate = DateTimeHelper.GetCurrentPhilippineTime(),
+                        ModuleType = nameof(ModuleType.Sales)
+                    });
+                }
 
                 if (!IsJournalEntriesBalanced(ledgers))
                 {
@@ -1409,20 +1415,23 @@ namespace IBS.DataAccess.Repository.Filpride
                     ? freightGross - freightNetOfVat
                     : 0m;
 
-                ledgers.Add(new FilprideGeneralLedgerBook
+                if (freightVatAmount > 0)
                 {
-                    Date = postingDate,
-                    Reference = deliveryReceipt.DeliveryReceiptNo,
-                    Description = particulars,
-                    AccountId = vatInputTitle.AccountId,
-                    AccountNo = vatInputTitle.AccountNumber,
-                    AccountTitle = vatInputTitle.AccountName,
-                    Debit = isIncremental ? freightVatAmount : 0m,
-                    Credit = !isIncremental ? freightVatAmount : 0m,
-                    CreatedBy = userName,
-                    CreatedDate = DateTimeHelper.GetCurrentPhilippineTime(),
-                    ModuleType = nameof(ModuleType.Sales)
-                });
+                    ledgers.Add(new FilprideGeneralLedgerBook
+                    {
+                        Date = postingDate,
+                        Reference = deliveryReceipt.DeliveryReceiptNo,
+                        Description = particulars,
+                        AccountId = vatInputTitle.AccountId,
+                        AccountNo = vatInputTitle.AccountNumber,
+                        AccountTitle = vatInputTitle.AccountName,
+                        Debit = isIncremental ? freightVatAmount : 0m,
+                        Credit = !isIncremental ? freightVatAmount : 0m,
+                        CreatedBy = userName,
+                        CreatedDate = DateTimeHelper.GetCurrentPhilippineTime(),
+                        ModuleType = nameof(ModuleType.Sales)
+                    });
+                }
 
                 ledgers.Add(new FilprideGeneralLedgerBook
                 {

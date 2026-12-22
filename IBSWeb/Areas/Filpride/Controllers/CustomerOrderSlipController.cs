@@ -1915,7 +1915,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     dr.CommissionAmount = DecimalRoundingHelper.ComputeAmountFromUnitPrice(dr.Quantity, existingRecord.CommissionRate);
                     dr.CommissioneeId = existingRecord.CommissioneeId;
 
-                    if (dr.DeliveredDate != null)
+                    if (dr.DeliveredDate != null && difference != 0)
                     {
                         await _unitOfWork.FilprideDeliveryReceipt.CreateEntriesForUpdatingCommission(dr,
                             difference, userName, cancellationToken);

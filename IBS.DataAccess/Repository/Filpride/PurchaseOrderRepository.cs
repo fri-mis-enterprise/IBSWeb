@@ -266,8 +266,11 @@ namespace IBS.DataAccess.Repository.Filpride
                 }
 
                 // Create GL entries for cost update
-                await unitOfWork.FilprideReceivingReport.CreateEntriesForUpdatingCost(
-                    receivingReport, difference, model.ApprovedBy!, cancellationToken);
+                if (difference != 0)
+                {
+                    await unitOfWork.FilprideReceivingReport.CreateEntriesForUpdatingCost(
+                        receivingReport, difference, model.ApprovedBy!, cancellationToken);
+                }
 
                 await unitOfWork.LockedPeriodAdjustment.AddIfPeriodPostedAsync(new LockedPeriodAdjustmentRequestDto
                 {

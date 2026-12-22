@@ -1,4 +1,5 @@
 @using IBS.Models.Enums
+@using IBS.Utility.Constants
 @model IEnumerable<FilprideDeliveryReceipt>
 
 @{
@@ -50,6 +51,7 @@
     <input type="hidden" name="id" />
     <input type="hidden" name="freight" />
     <input type="hidden" name="haulerId" />
+    <input type="hidden" name="haulerDocumentType" />
 </form>
 
 @section Scripts {
@@ -242,7 +244,7 @@
                                 }
 
                                 if (isAdmin && row.deliveredDate) {
-                                    actions += `<li><a class="dropdown-item" href="#" onclick="changeHaulerFreight('${deliveryReceiptId}')">Change Hauler/Freight</a></li>`;
+                                    actions += `<li><a class="dropdown-item" href="#" onclick="changeHaulerFreight('${deliveryReceiptId}', '${row.deliveryOption}')">Change Hauler/Freight</a></li>`;
                                 }
                             }
 
@@ -508,7 +510,8 @@
     </script>
 
     <script>
-        async function changeHaulerFreight(deliveryReceiptId) {
+        async function changeHaulerFreight(deliveryReceiptId, deliveryOption) {
+            const requiresDocumentType = deliveryOption === "@SD.DeliveryOption_ForPickUpByHauler";
             const response = await fetch('@Url.Action("GetHaulers", "DeliveryReceipt", new { area = "Filpride" })');
             const drResponse = await fetch('@Url.Action("GetDeliveryReceiptDetails", "DeliveryReceipt", new { area = "Filpride" })'
                 + '?id=' + encodeURIComponent(deliveryReceiptId));
@@ -529,6 +532,19 @@
                 </div>
             `;
 
+            const documentTypeSelect = requiresDocumentType ? `
+                <div class="form-group py-2">
+                    <label for="haulerDocumentType"><b>Hauler Document Type</b></label>
+                    <select id="haulerDocumentType" class="swal2-select w-75">
+                        <option value="">Select hauler document type</option>
+                        @foreach (var documentType in Enum.GetValues<DocumentType>())
+                        {
+                            <option value="@documentType">@documentType</option>
+                        }
+                    </select>
+                </div>
+            ` : '';
+
             Swal.fire({
                 title: 'Change Hauler/Freight',
                 html: `
@@ -543,6 +559,7 @@
                     </div>
 
                     ${haulerSelect}
+                    ${documentTypeSelect}
                 `,
                 icon: 'warning',
                 showCancelButton: true,
@@ -555,23 +572,40 @@
                     if (select) {
                         select.value = dr.haulerId ?? "";
                     }
+
+                    if (requiresDocumentType) {
+                        const documentType = document.getElementById('haulerDocumentType');
+                        documentType.value = dr.haulerDocumentType ?? "";
+                        // The saved type belongs to the saved hauler, so a new hauler needs a new choice.
+                        select.addEventListener('change', () => {
+                            documentType.value = select.value === String(dr.haulerId) ? dr.haulerDocumentType ?? "" : "";
+                        });
+                    }
                 },
                 preConfirm: () => {
                     const freight = document.getElementById('freight').value;
                     const haulerId = document.getElementById('swal-input2').value;
                     const haulerName = document.getElementById('swal-input2').options[document.getElementById('swal-input2').selectedIndex].text;
-                    return { haulerId: haulerId, freight: freight, haulerName: haulerName };
+                    const haulerDocumentType = document.getElementById('haulerDocumentType')?.value ?? "";
+
+                    if (requiresDocumentType && !haulerDocumentType) {
+                        Swal.showValidationMessage('Please select the hauler document type.');
+                        return false;
+                    }
+
+                    return { haulerId: haulerId, freight: freight, haulerName: haulerName, haulerDocumentType: haulerDocumentType };
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
                     const freight = result.value.freight;
                     const haulerId = result.value.haulerId;
                     const haulerName = result.value.haulerName;
+                    const haulerDocumentType = result.value.haulerDocumentType;
 
                     if (haulerId !== "") {
                         Swal.fire({
                             title: 'Apply Hauler/Freight changes?',
-                            html: `<b>Hauler:</b> ${haulerName}<br><b>Freight:</b> ${freight}`,
+                            html: `<b>Hauler:</b> ${haulerName}<br><b>Freight:</b> ${freight}${requiresDocumentType ? `<br><b>Hauler Document Type:</b> ${haulerDocumentType}` : ''}`,
                             icon: 'question',
                             showCancelButton: true,
                             confirmButtonColor: '#3085d6',
@@ -601,6 +635,7 @@
                                             form.querySelector("input[name='id']").value = deliveryReceiptId;
                                             form.querySelector("input[name='haulerId']").value = haulerId ?? "";
                                             form.querySelector("input[name='freight']").value = freight ?? "";
+                                            form.querySelector("input[name='haulerDocumentType']").value = haulerDocumentType;
                                             form.submit();
                                         }
                                     });
@@ -610,6 +645,7 @@
                                     form.querySelector("input[name='id']").value = deliveryReceiptId;
                                     form.querySelector("input[name='haulerId']").value = haulerId ?? "";
                                     form.querySelector("input[name='freight']").value = freight ?? "";
+                                    form.querySelector("input[name='haulerDocumentType']").value = haulerDocumentType;
                                     form.submit();
                                 }
                             }
