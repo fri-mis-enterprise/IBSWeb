@@ -35,88 +35,97 @@
         <form method="post" enctype="multipart/form-data">
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="CollectionReceiptId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <div class="row">
                 <div class="col-12 col-md-4">
-                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                    <div class="form-group mb-3">
-                        <label class="control-label">Customers<span class="required">*</span></label>
-                        <select asp-for="CustomerId" asp-items="@Model.Customers" class="form-select js-select2" style="width:100%" required>
-                            <option></option>
-                        </select>
-                        <span asp-validation-for="CustomerId" class="text-danger"></span>
-                    </div>
-                    <div class="form-group mb-3">
-                        <label asp-for="TransactionDate" class="control-label">Transaction Date<span class="required">*</span></label>
-                        <input asp-for="TransactionDate"
-                               type="Date"
-                               class="form-control"
-                               min="@Model.MinDate.ToString("yyyy-MM-dd")"/>
-                        <span asp-validation-for="TransactionDate" class="text-danger"></span>
-                    </div>
-                    <div class="form-floating mb-3">
-                        <input asp-for="ReferenceNo" type="text" class="form-control" placeholder="Reference #" required/>
-                        <label asp-for="ReferenceNo" class="control-label">Reference# (Manual CR#)<span class="required">*</span></label>
-                        <span asp-validation-for="ReferenceNo" class="text-danger"></span>
-                    </div>
-                    <div class="form-floating mb-3">
-                        <input asp-for="Remarks" type="text" class="form-control" placeholder="Optional" />
-                        <label asp-for="Remarks" class="control-label">Remarks</label>
-                        <span asp-validation-for="Remarks" class="text-danger"></span>
-                    </div>
-                    <div class="form-floating mb-3">
-                        <input asp-for="BatchNumber" type="text" class="form-control" placeholder="Optional" />
-                        <label asp-for="BatchNumber" class="control-label">Batch#</label>
-                        <span asp-validation-for="BatchNumber" class="text-danger"></span>
-                    </div>
-                    <div class="form-group mb-3">
-                        <label class="control-label">SI NO.<span class="required">*</span></label>
-                        <select asp-for="MultipleSIId" id="invoices" asp-items="@Model.SalesInvoices" class="form-select js-multiple siNo" multiple="multiple" style="width:100%">
-                            <option></option>
-                        </select>
-                        <span asp-validation-for="MultipleSIId" class="text-danger"></span>
-                    </div>
+                    <fieldset class="border p-2 py-2 mb-3">
+                        <legend class="w-auto px-2">Customer &amp; Invoices</legend>
+                        <div class="form-group mb-3">
+                            <label asp-for="CustomerId" class="control-label">Customers<span class="required">*</span></label>
+                            <select asp-for="CustomerId" asp-items="@Model.Customers" class="form-select js-select2" style="width:100%" required>
+                                <option></option>
+                            </select>
+                            <span asp-validation-for="CustomerId" class="text-danger"></span>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="invoices" class="control-label">SI NO.<span class="required">*</span></label>
+                            <select asp-for="MultipleSIId" id="invoices" asp-items="@Model.SalesInvoices" class="form-select js-multiple siNo" multiple="multiple" style="width:100%">
+                                <option></option>
+                            </select>
+                            <span asp-validation-for="MultipleSIId" class="text-danger"></span>
+                        </div>
+                    </fieldset>
+                    <fieldset class="border p-2 py-2 mb-3">
+                        <legend class="w-auto px-2">Receipt Details</legend>
+                        <div class="form-group mb-3">
+                            <label asp-for="TransactionDate" class="control-label">Transaction Date<span class="required">*</span></label>
+                            <input asp-for="TransactionDate"
+                                   type="Date"
+                                   class="form-control"
+                                   min="@Model.MinDate.ToString("yyyy-MM-dd")"/>
+                            <span asp-validation-for="TransactionDate" class="text-danger"></span>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input asp-for="ReferenceNo" type="text" class="form-control" placeholder="Reference #" required/>
+                            <label asp-for="ReferenceNo" class="control-label">Reference# (Manual CR#)<span class="required">*</span></label>
+                            <span asp-validation-for="ReferenceNo" class="text-danger"></span>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input asp-for="Remarks" type="text" class="form-control" placeholder="Optional" />
+                            <label asp-for="Remarks" class="control-label">Remarks</label>
+                            <span asp-validation-for="Remarks" class="text-danger"></span>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input asp-for="BatchNumber" type="text" class="form-control" placeholder="Optional" />
+                            <label asp-for="BatchNumber" class="control-label">Batch#</label>
+                            <span asp-validation-for="BatchNumber" class="text-danger"></span>
+                        </div>
+                    </fieldset>
                 </div>
-
                 <div class="col-12 col-md-8">
-                    <div class="row mb-3 table-responsive" style="max-height: 400px;">
-                        <table style="border:dotted 1px; min-width: 750px;">
-                            <thead class="m-2 sticky-top bg-white">
-                                <tr>
-                                    <th colspan="9" class="text-center py-4">Invoice Details</th>
-                                </tr><tr>
-                                    <th style="width:11.11%; padding-left:20px;" class="text-center">SI No's</th>
-                                    <th class="text-end" style="width:11.11%;">Invoice Amount</th>
-                                    <th class="text-end" style="width:11.11%;">CWVAT Remaining</th>
-                                    <th class="text-end" style="width:11.11%;">CWT Remaining</th>
-                                    <th class="text-end" style="width:11.11%; padding-left:20px;">Less EWT/WVat</th>
-                                    <th class="text-end" style="width:11.11%;">Amount Paid</th>
-                                    <th class="text-end" style="width:11.11%;">Debit</th>
-                                    <th class="text-end" style="width:11.11%;">Credit</th>
-                                    <th class="text-end" style="width:11.11%; padding-right:20px;">Balance</th>
+                    <fieldset class="border p-2 py-2 mb-3">
+                        <legend class="w-auto px-2">Invoice Details</legend>
+                        <div class="row mx-0 table-responsive" style="max-height: 400px;">
+                            <table style="border:dotted 1px; min-width: 750px;">
+                                <thead class="m-2 sticky-top bg-white">
+                                    <tr>
+                                        <th style="width:11.11%; padding-left:20px;" class="text-center">SI No's</th>
+                                        <th class="text-end" style="width:11.11%;">Invoice Amount</th>
+                                        <th class="text-end" style="width:11.11%;">CWVAT Remaining</th>
+                                        <th class="text-end" style="width:11.11%;">CWT Remaining</th>
+                                        <th class="text-end" style="width:11.11%; padding-left:20px;">Less EWT/WVat</th>
+                                        <th class="text-end" style="width:11.11%;">Amount Paid</th>
+                                        <th class="text-end" style="width:11.11%;">Debit</th>
+                                        <th class="text-end" style="width:11.11%;">Credit</th>
+                                        <th class="text-end" style="width:11.11%; padding-right:20px;">Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="siAmount">
+                                </tbody>
+                                <tbody>
+                                <tr style="border-bottom:double;">
+                                    <td class="pt-1"></td>
                                 </tr>
-                            </thead>
-                            <tbody class="siAmount">
-                            </tbody>
-                            <tbody>
-                            <tr style="border-bottom:double;">
-                                <td class="pt-1"></td>
-                            </tr>
-                            <tr class="sticky-bottom bg-white">
-                                <td class="text-end fw-bold p-3">Grand Total:</td>
-                                <td class="text-end" id="grandTotalRRAmount">0.0000</td>
-                                <td class="text-end" id="grandTotalVatAmount">0.0000</td>
-                                <td class="text-end" id="grandTotalEWTAmount">0.0000</td>
-                                <td class="text-end" id="grandTotalNetOfEWT" style="padding-left:20px;">0.0000</td>
-                                <td class="text-end" id="grandTotalAmountPaid">0.0000</td>
-                                <td class="text-end" id="grandTotalDebit">0.0000</td>
-                                <td class="text-end" id="grandTotalCredit">0.0000</td>
-                                <td class="text-end" id="grandTotalBalance" style="padding-right:20px;">0.0000</td>
-                            </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                                <tr class="sticky-bottom bg-white">
+                                    <td class="text-end fw-bold p-3">Grand Total:</td>
+                                    <td class="text-end" id="grandTotalRRAmount">0.0000</td>
+                                    <td class="text-end" id="grandTotalVatAmount">0.0000</td>
+                                    <td class="text-end" id="grandTotalEWTAmount">0.0000</td>
+                                    <td class="text-end" id="grandTotalNetOfEWT" style="padding-left:20px;">0.0000</td>
+                                    <td class="text-end" id="grandTotalAmountPaid">0.0000</td>
+                                    <td class="text-end" id="grandTotalDebit">0.0000</td>
+                                    <td class="text-end" id="grandTotalCredit">0.0000</td>
+                                    <td class="text-end" id="grandTotalBalance" style="padding-right:20px;">0.0000</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </fieldset>
                 </div>
-                <div class="row mb-4 overflow-auto" style="max-height: 300px;">
+            </div>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Amount per Invoice</legend>
+                <div class="row mx-0 overflow-auto" style="max-height: 300px;">
                     <table class="table" style="table-layout: fixed;">
                         <thead>
                         <tr>
@@ -136,13 +145,12 @@
                         </tfoot>
                     </table>
                 </div>
-
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Form of Payment<span class="required">*</span></legend>
                 <div class="table-responsive">
                     <table class="table-bordered w-100" style="min-width: 750px;">
                         <tbody>
-                        <tr>
-                            <td colspan="6" style="padding-left:20px;">FORM OF PAYMENT<span class="required">*</span></td>
-                        </tr>
                         <tr>
                             <td class="text-center" style="width:25%"></td>
                             <td class="text-center" style="width:15%">DATE</td>
@@ -206,8 +214,10 @@
                         </tbody>
                     </table>
                 </div>
-
-                <div class="form-group my-3">
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">BIR Certificates</legend>
+                <div class="form-group">
                     <label class="form-label fst-italic">If applicable, upload the certificate.</label>
                     <div class="mb-3">
                         <label asp-for="Bir2306" class="form-label">BIR 2306 Form @(!Model.HasAlready2306 ? "" : "(Replace existing file)")</label>
@@ -218,15 +228,13 @@
                         <input class="form-control form-control-sm w-25" asp-for="Bir2307" type="file">
                     </div>
                 </div>
-
-                <br />
-                <div class="row pt-2">
-                    <div class="col-6 col-md-3">
-                        <button id="submitButton" type="submit" class="btn btn-primary form-control">Update</button>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <a asp-area="Filpride" asp-controller="CollectionReceipt" asp-action="Index" class="btn btn-outline-primary border form-control">Back to List</a>
-                    </div>
+            </fieldset>
+            <div class="row pt-2">
+                <div class="col-6 col-md-3">
+                    <button id="submitButton" type="submit" class="btn btn-primary form-control">Update</button>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a asp-area="Filpride" asp-controller="CollectionReceipt" asp-action="Index" class="btn btn-outline-primary border form-control">Back to List</a>
                 </div>
             </div>
         </form>

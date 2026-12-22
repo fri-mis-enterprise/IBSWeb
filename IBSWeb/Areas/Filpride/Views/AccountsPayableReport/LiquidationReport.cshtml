@@ -16,7 +16,7 @@
         <form id="dynamicForm" method="post">
             <div class="row">
                 <div class="mb-3">
-                    <label class="control-label">
+                    <label for="supplier-list" class="control-label">
                         Supplier List
                     </label>
                     <select id="supplier-list" asp-items="@Model.SupplierList" class="form-control js-select2" style="width:100%">
@@ -24,7 +24,7 @@
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label class="control-label">
+                    <label for="purchase-order-list" class="control-label">
                         Purchase Order List
                     </label>
                     <select id="purchase-order-list" asp-for="PurchaseOrderId" class="form-control js-select2" style="width:100%">

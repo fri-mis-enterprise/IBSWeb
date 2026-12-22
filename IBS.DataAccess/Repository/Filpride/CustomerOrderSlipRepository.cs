@@ -113,8 +113,8 @@ namespace IBS.DataAccess.Repository.Filpride
 
             existingRecord.Date = viewModel.Date;
             existingRecord.CustomerId = viewModel.CustomerId;
-            existingRecord.CustomerAddress = viewModel.CustomerAddress!;
-            existingRecord.CustomerTin = viewModel.TinNo!;
+            existingRecord.CustomerAddress = customer.CustomerAddress;
+            existingRecord.CustomerTin = customer.CustomerTin;
             existingRecord.CustomerPoNo = viewModel.CustomerPoNo;
             existingRecord.Quantity = viewModel.Quantity;
             existingRecord.BalanceQuantity = existingRecord.Quantity;

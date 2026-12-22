@@ -35,104 +35,99 @@
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="Id" />
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            <div class="row">
-                <div class="col">
-                    <partial name="_CollectionTagging" model="Model" />
-
-                    <div class="form-group mb-3">
-                        <label asp-for="TransactionDate" class="control-label"></label><span class="required">*</span>
-                        <input asp-for="TransactionDate" type="date" class="form-control"
-                               min="@Model.MinDate.ToString("yyyy-MM-dd")" />
-                        <span asp-validation-for="TransactionDate" class="text-danger"></span>
-                    </div>
-
-                    <div class="form-floating mb-3">
-                        <input asp-for="ReferenceNo" class="form-control" placeholder="Reference #" />
-                        <label asp-for="ReferenceNo">ReferenceNo<span class="required">*</span></label>
-                        <span asp-validation-for="ReferenceNo" class="text-danger"></span>
-                    </div>
-
-                    <div class="form-floating mb-3">
-                        <input asp-for="Remarks" class="form-control" placeholder="Remarks" />
-                        <label asp-for="Remarks"></label>
-                        <span asp-validation-for="Remarks" class="text-danger"></span>
-                    </div>
-
-                    <div class="form-floating mb-3">
-                        <input asp-for="BatchNumber" class="form-control" placeholder="Batch#" />
-                        <label asp-for="BatchNumber"></label>
-                        <span asp-validation-for="BatchNumber" class="text-danger"></span>
-                    </div>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Receipt Details</legend>
+                <div class="form-group mb-3">
+                    <label asp-for="TransactionDate" class="control-label"></label><span class="required">*</span>
+                    <input asp-for="TransactionDate" type="date" class="form-control"
+                           min="@Model.MinDate.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="TransactionDate" class="text-danger"></span>
                 </div>
-            </div>
-
-            <div class="table-responsive">
-            <table class="table-bordered w-100">
-                <tbody>
-                <tr>
-                    <td colspan="6" style="padding-left:20px;">FORM OF PAYMENT<span class="required">*</span></td>
-                </tr>
-                <tr>
-                    <td class="text-center" style="width:25%"></td>
-                    <td class="text-center" style="width:15%">DATE</td>
-                    <td class="text-center" style="width:15%">CHK #</td>
-                    <td class="text-center" style="width:15%">BANK</td>
-                    <td class="text-center" style="width:15%">BRANCH</td>
-                    <td class="text-center" style="width:15%">AMOUNT</td>
-                </tr>
-                <tr>
-                    <td style="padding-left:20px;">Cash</td>
-                    <td><input style="border: none" class="form-control" disabled /></td>
-                    <td><input style="border: none" class="form-control" disabled /></td>
-                    <td><input style="border: none" class="form-control" disabled /></td>
-                    <td><input style="border: none" class="form-control" disabled /></td>
-                    <td><input style="border: none" asp-for="CashAmount" class="form-control moneyInput" /></td>
-                </tr>
-                <tr>
-                    <td style="padding-left:20px;">Check</td>
-                    <td><input style="border: none" asp-for="CheckDate" type="date" class="form-control" /></td>
-                    <td><input style="border: none" asp-for="CheckNo" class="form-control" /></td>
-                    <td><input style="border: none" asp-for="CheckBank" class="form-control" /></td>
-                    <td><input style="border: none" asp-for="CheckBranch" class="form-control" /></td>
-                    <td><input style="border: none" asp-for="CheckAmount" class="form-control moneyInput" /></td>
-                </tr>
-                <tr>
-                    <td style="padding-left:20px;">Manager's Check</td>
-                    <td><input style="border: none" asp-for="ManagersCheckDate" type="date" class="form-control" /></td>
-                    <td><input style="border: none" asp-for="ManagersCheckNo" class="form-control" /></td>
-                    <td><input style="border: none" asp-for="ManagersCheckBank" class="form-control" /></td>
-                    <td><input style="border: none" asp-for="ManagersCheckBranch" class="form-control" /></td>
-                    <td><input style="border: none" asp-for="ManagersCheckAmount" class="form-control moneyInput" /></td>
-                </tr>
-                <tr>
-                    <td style="padding-left:20px;">EWT</td>
-                    <td><input style="border: none" class="form-control" disabled /></td>
-                    <td><input style="border: none" class="form-control" disabled /></td>
-                    <td><input style="border: none" class="form-control" disabled /></td>
-                    <td><input style="border: none" class="form-control" disabled /></td>
-                    <td><input style="border: none" asp-for="EWT" class="form-control moneyInput" /></td>
-                </tr>
-                <tr>
-                    <td style="padding-left:20px;">WVAT</td>
-                    <td><input style="border: none" class="form-control" disabled /></td>
-                    <td><input style="border: none" class="form-control" disabled /></td>
-                    <td><input style="border: none" class="form-control" disabled /></td>
-                    <td><input style="border: none" class="form-control" disabled /></td>
-                    <td><input style="border: none" asp-for="WVAT" class="form-control moneyInput" /></td>
-                </tr>
-                <tr>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td style="padding-left:20px; padding-top: 5px; padding-bottom: 5px;">TOTAL: </td>
-                    <td id="checkTotal" style="padding-left:15px; padding-top: 5px; padding-bottom: 5px;"></td>
-                </tr>
-                </tbody>
-            </table>
-            </div>
-
+                <div class="form-floating mb-3">
+                    <input asp-for="ReferenceNo" class="form-control" placeholder="Reference #" />
+                    <label asp-for="ReferenceNo">ReferenceNo<span class="required">*</span></label>
+                    <span asp-validation-for="ReferenceNo" class="text-danger"></span>
+                </div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Remarks" class="form-control" placeholder="Remarks" />
+                    <label asp-for="Remarks"></label>
+                    <span asp-validation-for="Remarks" class="text-danger"></span>
+                </div>
+                <div class="form-floating mb-3">
+                    <input asp-for="BatchNumber" class="form-control" placeholder="Batch#" />
+                    <label asp-for="BatchNumber"></label>
+                    <span asp-validation-for="BatchNumber" class="text-danger"></span>
+                </div>
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Category &amp; Payer</legend>
+                <partial name="_CollectionTagging" model="Model" />
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Form of Payment<span class="required">*</span></legend>
+                <div class="table-responsive">
+                <table class="table-bordered w-100">
+                    <tbody>
+                    <tr>
+                        <td class="text-center" style="width:25%"></td>
+                        <td class="text-center" style="width:15%">DATE</td>
+                        <td class="text-center" style="width:15%">CHK #</td>
+                        <td class="text-center" style="width:15%">BANK</td>
+                        <td class="text-center" style="width:15%">BRANCH</td>
+                        <td class="text-center" style="width:15%">AMOUNT</td>
+                    </tr>
+                    <tr>
+                        <td style="padding-left:20px;">Cash</td>
+                        <td><input style="border: none" class="form-control" disabled /></td>
+                        <td><input style="border: none" class="form-control" disabled /></td>
+                        <td><input style="border: none" class="form-control" disabled /></td>
+                        <td><input style="border: none" class="form-control" disabled /></td>
+                        <td><input style="border: none" asp-for="CashAmount" class="form-control moneyInput" /></td>
+                    </tr>
+                    <tr>
+                        <td style="padding-left:20px;">Check</td>
+                        <td><input style="border: none" asp-for="CheckDate" type="date" class="form-control" /></td>
+                        <td><input style="border: none" asp-for="CheckNo" class="form-control" /></td>
+                        <td><input style="border: none" asp-for="CheckBank" class="form-control" /></td>
+                        <td><input style="border: none" asp-for="CheckBranch" class="form-control" /></td>
+                        <td><input style="border: none" asp-for="CheckAmount" class="form-control moneyInput" /></td>
+                    </tr>
+                    <tr>
+                        <td style="padding-left:20px;">Manager's Check</td>
+                        <td><input style="border: none" asp-for="ManagersCheckDate" type="date" class="form-control" /></td>
+                        <td><input style="border: none" asp-for="ManagersCheckNo" class="form-control" /></td>
+                        <td><input style="border: none" asp-for="ManagersCheckBank" class="form-control" /></td>
+                        <td><input style="border: none" asp-for="ManagersCheckBranch" class="form-control" /></td>
+                        <td><input style="border: none" asp-for="ManagersCheckAmount" class="form-control moneyInput" /></td>
+                    </tr>
+                    <tr>
+                        <td style="padding-left:20px;">EWT</td>
+                        <td><input style="border: none" class="form-control" disabled /></td>
+                        <td><input style="border: none" class="form-control" disabled /></td>
+                        <td><input style="border: none" class="form-control" disabled /></td>
+                        <td><input style="border: none" class="form-control" disabled /></td>
+                        <td><input style="border: none" asp-for="EWT" class="form-control moneyInput" /></td>
+                    </tr>
+                    <tr>
+                        <td style="padding-left:20px;">WVAT</td>
+                        <td><input style="border: none" class="form-control" disabled /></td>
+                        <td><input style="border: none" class="form-control" disabled /></td>
+                        <td><input style="border: none" class="form-control" disabled /></td>
+                        <td><input style="border: none" class="form-control" disabled /></td>
+                        <td><input style="border: none" asp-for="WVAT" class="form-control moneyInput" /></td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td style="padding-left:20px; padding-top: 5px; padding-bottom: 5px;">TOTAL: </td>
+                        <td id="checkTotal" style="padding-left:15px; padding-top: 5px; padding-bottom: 5px;"></td>
+                    </tr>
+                    </tbody>
+                </table>
+                </div>
+            </fieldset>
             <div class="row pt-3">
                 <div class="col-6 col-md-3">
                     <button type="submit" class="btn btn-primary form-control">Save</button>

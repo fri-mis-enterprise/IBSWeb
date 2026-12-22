@@ -317,7 +317,7 @@
             init();
         });
         
-        document.getElementById('approveButton').addEventListener('click', function () {
+        document.getElementById('approveButton')?.addEventListener('click', function () {
             let grossMarginValue = document.getElementById('grossMarginInput').value;
 
             // Replace parentheses with a negative sign for backend processing

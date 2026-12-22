@@ -22,10 +22,13 @@
     <div class="card-body p-4">
         <form method="post" enctype="multipart/form-data">
             @Html.AntiForgeryToken()
-            <div class="row">
-                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" id="StartDate" name="StartDate"/>
+            <input type="hidden" id="NumberOfYears" name="NumberOfYears" value="0"/>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Voucher Details</legend>
                 <div class="form-group mb-3">
-                    <label class="control-label">Type<span class="required">*</span></label>
+                    <label asp-for="Type" class="control-label">Type<span class="required">*</span></label>
                     <select asp-for="Type" class="form-select js-select2 border-0 shadow check-voucher-document-type" style="width:100%; max-height: 200px;" required>
                         <option value="" selected disabled>Select type</option>
                         @foreach (DocumentType documentType in Enum.GetValues<DocumentType>())
@@ -45,8 +48,11 @@
                            min="@Model.MinDate.ToString("yyyy-MM-dd")"/>
                     <span asp-validation-for="TransactionDate" class="text-danger"></span>
                 </div>
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Supplier &amp; Reference</legend>
                 <div class="form-group mb-3">
-                    <label class="control-label">Supplier<span class="required">*</span></label>
+                    <label asp-for="SupplierId" class="control-label">Supplier<span class="required">*</span></label>
                     <select asp-for="SupplierId" asp-items="@Model.Suppliers" class="form-select js-select2 supplier" style="width:100%" required>
                         <option></option>
                     </select>
@@ -63,21 +69,25 @@
                     <span asp-validation-for="SiNo" class="text-danger"></span>
                 </div>
                 <div class="form-group mb-3">
-                    <label asp-for="Total" class="control-label"></label><span class="required">*</span>
+                    <label for="totalAmount" asp-for="Total" class="control-label"></label><span class="required">*</span>
                     <input asp-for="Total" id="totalAmount" class="form-control money inputAmount" value="" placeholder="0.0000"/>
                     <span asp-validation-for="Total" class="text-danger"></span>
                 </div>
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Particulars &amp; Attachment</legend>
                 <div class="form-group mb-3">
-                    <label class="control-label">Upload File (Optional)</label>
-                    <input name="file" type="file" class="form-control"/>
+                    <label for="uploadFile" class="control-label">Upload File (Optional)</label>
+                    <input id="uploadFile" name="file" type="file" class="form-control"/>
                 </div>
                 <div class="form-floating mb-3">
                     <textarea asp-for="Particulars" class="form-control" placeholder="Leave a remarks here" style="height: 100px"></textarea>
                     <label asp-for="Particulars" class="control-label ms-2">Particulars<span class="required">*</span></label>
                     <span asp-validation-for="Particulars" class="text-danger"></span>
                 </div>
-                <input type="hidden" id="StartDate" name="StartDate"/>
-                <input type="hidden" id="NumberOfYears" name="NumberOfYears" value="0"/>
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Accounting Entries</legend>
                 <div class="form-group">
                     <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#AddAccEntry">
                         Add Entry
@@ -136,14 +146,13 @@
                         </table>
                     </div>
                 </div>
-                <br/>
-                <div class="row pt-2">
-                    <div class="col-6 col-md-3">
-                        <button type="submit" class="btn btn-primary form-control">Create</button>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <a asp-area="Filpride" asp-controller="CheckVoucherNonTradeInvoice" asp-action="Index" class="btn btn-outline-primary border  form-control ">Back to List</a>
-                    </div>
+            </fieldset>
+            <div class="row pt-2">
+                <div class="col-6 col-md-3">
+                    <button type="submit" class="btn btn-primary form-control">Create</button>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a asp-area="Filpride" asp-controller="CheckVoucherNonTradeInvoice" asp-action="Index" class="btn btn-outline-primary border  form-control ">Back to List</a>
                 </div>
             </div>
         </form>
@@ -162,19 +171,19 @@
                 <form>
                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                     <div class="form-group">
-                        <label class="control-label">Account No.</label>
+                        <label for="AccountNo" class="control-label">Account No.</label>
                         <select id="AccountNo" asp-items="@Model.ChartOfAccounts" class="form-select" style="width: 100%">
                             <option></option>
                         </select>
                         <span class="text-danger"></span>
                     </div>
                     <div class="form-group pt-4">
-                        <label class="control-label">Debit</label>
+                        <label for="debit" class="control-label">Debit</label>
                         <input id="debit" value="0.0000" class="form-control moneyInput" placeholder="0.0000" />
                         <span class="text-danger"></span>
                     </div>
                     <div class="form-group pt-4">
-                        <label class="control-label">Credit</label>
+                        <label for="credit" class="control-label">Credit</label>
                         <input id="credit" value="0.0000" class="form-control moneyInput" placeholder="0.0000" />
                         <span class="text-danger"></span>
                     </div>
@@ -222,7 +231,7 @@
 
             let newRow = `
                             <div class="form-group pt-4" id="categoryGroup">
-                                <label class="control-label">Select Category</label>
+                                <label for="Category" class="control-label">Select Category</label>
                                 <select id="Category" name="Category" class="form-select" style="width: 100%"></select>
                                 <span class="text-danger"></span>
                             </div>`;
@@ -255,7 +264,7 @@
                     if (Array.isArray(data) && data.length > 0) {
                         let newRow = `
                         <div class="form-group pt-4" id="selectionGroup">
-                            <label class="control-label">Select Supplier</label>
+                            <label for="MultipleSupplierId" class="control-label">Select Supplier</label>
                             <select name='MultipleSupplierId' id="MultipleSupplierId" class='form-select js-select2 w-100'></select>
                             <span class="text-danger"></span>
                         </div>`;
@@ -296,18 +305,18 @@
 
             if (debit === 0 && credit === 0) {
                 event.preventDefault();
-                alert('Please input amount');
+                showAlert('Please input amount');
                 return;
             } else if (accountNumberText === "") {
                 event.preventDefault();
-                alert('Please select Account No.!');
+                showAlert('Please select Account No.!');
                 return;
             }
 
             if ($("#MultipleSupplierId").length !== undefined){
                 if ($("#MultipleSupplierId option:selected").val() === "") {
                     event.preventDefault();
-                    alert('Please select a sub-account');
+                    showAlert('Please select a sub-account');
                     return;
                 }
             }

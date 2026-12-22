@@ -1,13 +1,21 @@
 /* Please see documentation at https://docs.microsoft.com/aspnet/core/client-side/bundling-and-minification
 for details on configuring this project to bundle and minify static web assets. */
 
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap');
-
 /* Debugging purpose */
 
 /** {*/
 /*    border: 1px solid red;*/
 /*}*/
+
+@view-transition {
+    navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}
 
 main {
     margin-bottom: 4rem !important;
@@ -108,12 +116,12 @@ html {
 }
 
 .badge {
-    background-color: rgba(189, 116, 24, 0.6);
+    background-color: #9E6114;
     color: white;
 }
 
 .text-warning {
-    color: var(--brand-accent, #BD7418) !important;
+    color: var(--brand-accent, #9E6114) !important;
 }
 
 .text-secondary {
@@ -179,14 +187,14 @@ bg-success {
     }
 
 .btn-outline-warning {
-    color: #C07b24;
-    border-color: #C07b24;
+    color: #9E6114;
+    border-color: #9E6114;
 }
 
     .btn-outline-warning:hover {
         color: #fff;
-        background-color: #C07b24;
-        border-color: #C07b24;
+        background-color: #9E6114;
+        border-color: #9E6114;
     }
 
     .btn-check:focus + .btn-outline-warning, .btn-outline-warning:focus {
@@ -196,8 +204,8 @@ bg-success {
     .btn-check:checked + .btn-outline-warning,
     .btn-check:active + .btn-outline-warning, .btn-outline-warning:active, .btn-outline-warning.active, .btn-outline-warning.dropdown-toggle.show {
         color: #fff;
-        background-color: #C07b24;
-        border-color: #C07b24;
+        background-color: #9E6114;
+        border-color: #9E6114;
     }
 
         .btn-check:checked + .btn-outline-warning:focus,
@@ -206,7 +214,7 @@ bg-success {
         }
 
     .btn-outline-warning:disabled, .btn-outline-warning.disabled {
-        color: #C07b24;
+        color: #9E6114;
         background-color: transparent;
     }
 
@@ -297,9 +305,9 @@ bg-success {
 
     .btn-check:focus + .btn-danger, .btn-danger:focus {
         color: #fff;
-        background-color: #d9534f;
+        background-color: #c9302c;
         ;
-        border-color: #d9534f;
+        border-color: #c9302c;
         ;
         box-shadow: 0 0 0 0.25rem rgba(223, 109, 105, 0.5);
     }
@@ -365,20 +373,20 @@ bg-success {
 
 .btn-warning {
     color: #fff;
-    background-color: #BD7418;
-    border-color: #BD7418;
+    background-color: #9E6114;
+    border-color: #9E6114;
 }
 
     .btn-warning:hover {
         color: #fff;
-        background-color: #c6883a;
-        border-color: #c6883a;
+        background-color: #87520F;
+        border-color: #87520F;
     }
 
     .btn-check:focus + .btn-warning, .btn-warning:focus {
         color: #fff;
-        background-color: #c6883a;
-        border-color: #c6883a;
+        background-color: #87520F;
+        border-color: #87520F;
         box-shadow: 0 0 0 0.25rem rgba(60, 60, 60, 0.5);
     }
 
@@ -386,8 +394,8 @@ bg-success {
     .btn-check:active + .btn-warning, .btn-warning:active, .btn-warning.active,
     .show > .btn-warning.dropdown-toggle {
         color: #fff;
-        background-color: #c6883a;
-        border-color: #c6883a;
+        background-color: #87520F;
+        border-color: #87520F;
     }
 
         .btn-check:checked + .btn-warning:focus,
@@ -398,8 +406,8 @@ bg-success {
 
     .btn-warning:disabled, .btn-warning.disabled {
         color: #fff;
-        background-color: #c6883a;
-        border-color: #c6883a;
+        background-color: #87520F;
+        border-color: #87520F;
     }
 
 .btn-outline-success {
@@ -444,14 +452,14 @@ bg-success {
 
     .btn-success:hover {
         color: #fff;
-        background-color: #578553;
-        border-color: #578553;
+        background-color: #4f7a4b;
+        border-color: #4f7a4b;
     }
 
     .btn-check:focus + .btn-success, .btn-success:focus {
         color: #fff;
-        background-color: #578553;
-        border-color: #578553;
+        background-color: #4f7a4b;
+        border-color: #4f7a4b;
         box-shadow: 0 0 0 0.25rem rgba(60, 60, 60, 0.5);
     }
 
@@ -459,8 +467,8 @@ bg-success {
     .btn-check:active + .btn-success, .btn-success:active, .btn-success.active,
     .show > .btn-success.dropdown-toggle {
         color: #fff;
-        background-color: #578553;
-        border-color: #578553;
+        background-color: #4f7a4b;
+        border-color: #4f7a4b;
     }
 
         .btn-check:checked + .btn-success:focus,
@@ -471,8 +479,8 @@ bg-success {
 
     .btn-success:disabled, .btn-success.disabled {
         color: #fff;
-        background-color: #578553;
-        border-color: #578553;
+        background-color: #4f7a4b;
+        border-color: #4f7a4b;
     }
 
 .document-grid {
@@ -518,7 +526,7 @@ bg-success {
 }
 
 .required {
-    color: red;
+    color: #dc3545;
     margin-left: 2px;
 }
 
@@ -559,7 +567,7 @@ input[readonly] {
 }
 
 .negative {
-    color: red;
+    color: #dc3545;
 }
 
 .fixed-width {
@@ -1066,7 +1074,7 @@ body.loading {
     z-index: 99999 !important;
 }
 
-/* Hide the duplicate footer inside the scrollable table body */
-#paginatedTable_wrapper .dt-scroll-body > table > tfoot {
-    display: none;
+/* Keep line breaks in showAlert/showConfirm messages */
+.swal-preline {
+    white-space: pre-line;
 }

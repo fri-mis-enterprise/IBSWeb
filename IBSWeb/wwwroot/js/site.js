@@ -28,11 +28,53 @@ $(document).on('select2:open', (e) => {
     }
 });
 
+// Non-blocking replacements for window.alert/window.confirm, styled like the rest of the app.
+function showAlert(message) {
+    return Swal.fire({ text: message, icon: 'warning', customClass: { htmlContainer: 'swal-preline' } });
+}
+
+function showConfirm(message) {
+    return Swal.fire({
+        text: message,
+        icon: 'question',
+        customClass: { htmlContainer: 'swal-preline' },
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'Cancel'
+    }).then(function (result) {
+        return result.isConfirmed;
+    });
+}
+
+// Tell the user why a list failed to load and what to do about it.
+function showLoadError(xhr) {
+    if (xhr && xhr.statusText === 'abort') {
+        return;
+    }
+    const status = xhr ? xhr.status : 0;
+    const redirectedToLogin = !!(xhr && xhr.responseURL && xhr.responseURL.indexOf('/Identity/Account/Login') !== -1);
+    if (status === 401 || redirectedToLogin) {
+        Swal.fire({ text: 'Your session has expired. Please sign in again.', icon: 'info' }).then(function () {
+            window.location.reload();
+        });
+        return;
+    }
+    if (status === 0) {
+        showAlert("Can't reach the server. Check your connection and refresh the page.");
+        return;
+    }
+    if (status === 403) {
+        showAlert("You don't have access to this data.");
+        return;
+    }
+    showAlert("The list couldn't be loaded. Refresh the page; if it keeps happening, contact IT.");
+}
+
 function validateDate() {
     let dateFrom = document.getElementById("dateFrom").value;
     let dateTo = document.getElementById("dateTo").value;
     if (dateFrom > dateTo) {
-        alert("Date From must be less than or equal to Date To");
+        showAlert("Date From must be less than or equal to Date To");
         return false;
     }
     return true;
@@ -82,6 +124,35 @@ document.addEventListener('DOMContentLoaded', function () {
         dateToInput.value = dateFromInput.value;
     });
 });
+
+// Numeric keypad on touch devices and no browser autofill history for amount, quantity and TIN fields.
+// Set on first pointer/focus so rows added later by page scripts are covered too.
+(function () {
+    const decimalSelector = 'input[data-val-number]:not([type]), input[data-val-number][type="text"], input.moneyInput, input.money, input.editable-amount';
+    const numericSelector = 'input.formattedTinNumberInput';
+
+    function applyNumericHints(event) {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement) || input.inputMode) {
+            return;
+        }
+
+        if (input.matches(numericSelector)) {
+            input.inputMode = 'numeric';
+        } else if (input.matches(decimalSelector)) {
+            input.inputMode = 'decimal';
+        } else {
+            return;
+        }
+
+        if (!input.hasAttribute('autocomplete')) {
+            input.autocomplete = 'off';
+        }
+    }
+
+    document.addEventListener('pointerdown', applyNumericHints, true);
+    document.addEventListener('focusin', applyNumericHints, true);
+})();
 
 // Format the tin number
 document.addEventListener('DOMContentLoaded', () => {

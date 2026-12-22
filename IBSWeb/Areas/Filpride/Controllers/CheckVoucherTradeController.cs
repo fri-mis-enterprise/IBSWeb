@@ -431,16 +431,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
             viewModel.Suppliers = await _unitOfWork.GetFilprideTradeSupplierListAsyncById(cancellationToken);
             viewModel.BankAccounts = await _unitOfWork.GetFilprideBankAccountListById(cancellationToken);
-            viewModel.PONo = (await _unitOfWork.FilpridePurchaseOrder
-                    .GetAllAsync(
-                        po => po.SupplierId == viewModel.SupplierId &&
-                              po.PostedBy != null, cancellationToken))
-                .Select(po => new SelectListItem
-                {
-                    Value = po.PurchaseOrderNo!.ToString(),
-                    Text = po.PurchaseOrderNo
-                })
-                .ToList();
+            viewModel.PONo = await GetPayablePoOptionsAsync(viewModel.SupplierId, null, cancellationToken);
             viewModel.MinDate = await _unitOfWork.GetMinimumPeriodBasedOnThePostedPeriods(Module.CheckVoucher, cancellationToken);
             string? documentationError = await _documentationService.ValidateAndNormalizeAsync(
                 viewModel.Type,
@@ -488,14 +479,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                             })
                             .ToList();
 
-                        viewModel.PONo = (await _unitOfWork.FilpridePurchaseOrder
-                                .GetAllAsync(po => po.SupplierId == viewModel.SupplierId && po.PostedBy != null, cancellationToken))
-                            .Select(po => new SelectListItem
-                            {
-                                Value = po.PurchaseOrderNo!.ToString(),
-                                Text = po.PurchaseOrderNo
-                            })
-                            .ToList();
+                        viewModel.PONo = await GetPayablePoOptionsAsync(viewModel.SupplierId, null, cancellationToken);
 
                         viewModel.BankAccounts = (await _unitOfWork.FilprideBankAccount
                                 .GetAllAsync(b => b.IsActive, cancellationToken))
@@ -627,6 +611,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 #region --CV Details Entry
 
                 var cvDetails = new List<FilprideCheckVoucherDetail>();
+                var accountNames = await _unitOfWork.FilprideCheckVoucher.GetAccountNamesAsync(viewModel.AccountNumber, cancellationToken);
                 for (var i = 0; i < viewModel.AccountNumber.Length; i++)
                 {
                     var debitAmount = viewModel.Debit[i];
@@ -675,7 +660,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         new FilprideCheckVoucherDetail
                         {
                             AccountNo = viewModel.AccountNumber[i],
-                            AccountName = viewModel.AccountTitle[i],
+                            AccountName = accountNames[viewModel.AccountNumber[i]],
                             Debit = debitAmount,
                             Credit = creditAmount,
                             TransactionNo = cvh.CheckVoucherHeaderNo,
@@ -890,28 +875,67 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
-        public async Task<IActionResult> GetPOs(int supplierId)
+        public async Task<IActionResult> GetPOs(int supplierId, int? cvId, CancellationToken cancellationToken)
         {
-
-            var purchaseOrders = await _dbContext.FilpridePurchaseOrders
-                .Include(x => x.ReceivingReports)
-                .Where(po => po.SupplierId == supplierId
-                             && po.PostedBy != null
-                             && po.QuantityReceived > 0
-                             && po.ReceivingReports != null
-                             && po.ReceivingReports.Any(x => !x.IsPaid))
-                .ToListAsync();
+            var purchaseOrders = await GetPayablePurchaseOrdersAsync(supplierId, cvId, cancellationToken);
 
             if (!purchaseOrders.Any())
             {
                 return Json(null);
             }
 
-            var poList = purchaseOrders.Where(p => !p.IsSubPo)
-                .OrderBy(po => po.PurchaseOrderNo)
+            var poList = purchaseOrders
                 .Select(po => new { Id = po.PurchaseOrderId, PONumber = po.PurchaseOrderNo })
                 .ToList();
             return Json(poList);
+        }
+
+        private async Task<List<FilpridePurchaseOrder>> GetPayablePurchaseOrdersAsync(int supplierId, int? cvId, CancellationToken cancellationToken)
+        {
+            var receivingReports = await _dbContext.FilprideReceivingReports
+                .AsNoTracking()
+                .Include(rr => rr.PurchaseOrder)
+                .Where(rr => !rr.IsPaid
+                             && rr.PostedBy != null
+                             && rr.PurchaseOrder!.SupplierId == supplierId
+                             && rr.PurchaseOrder.PostedBy != null
+                             && !rr.PurchaseOrder.IsSubPo)
+                .ToListAsync(cancellationToken);
+
+            var purchaseOrders = receivingReports
+                .Where(rr => rr.AmountPaid < GetNetOfEwtAmount(rr))
+                .Select(rr => rr.PurchaseOrder!)
+                .ToList();
+
+            if (cvId != null)
+            {
+                // The CV's own allocations can use up an RR's balance, so its POs must stay selectable.
+                var currentPoNumbers = await _dbContext.FilprideCheckVoucherHeaders
+                    .Where(cv => cv.CheckVoucherHeaderId == cvId)
+                    .Select(cv => cv.PONo)
+                    .FirstOrDefaultAsync(cancellationToken) ?? [];
+
+                purchaseOrders.AddRange(await _dbContext.FilpridePurchaseOrders
+                    .AsNoTracking()
+                    .Where(po => po.SupplierId == supplierId && currentPoNumbers.Contains(po.PurchaseOrderNo))
+                    .ToListAsync(cancellationToken));
+            }
+
+            return purchaseOrders
+                .DistinctBy(po => po.PurchaseOrderId)
+                .OrderBy(po => po.PurchaseOrderNo)
+                .ToList();
+        }
+
+        private async Task<List<SelectListItem>> GetPayablePoOptionsAsync(int supplierId, int? cvId, CancellationToken cancellationToken)
+        {
+            return (await GetPayablePurchaseOrdersAsync(supplierId, cvId, cancellationToken))
+                .Select(po => new SelectListItem
+                {
+                    Value = po.PurchaseOrderNo,
+                    Text = po.PurchaseOrderNo
+                })
+                .ToList();
         }
 
         public async Task<IActionResult> GetRRs(string[] poNumber, int? cvId, CancellationToken cancellationToken)
@@ -1110,19 +1134,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     });
                 }
 
-                model.PONo = _dbContext.FilpridePurchaseOrders
-                    .Include(x => x.ReceivingReports)
-                    .Where(po => po.PostedBy != null
-                                 && po.QuantityReceived > 0
-                                 && po.ReceivingReports != null
-                                 && po.ReceivingReports.Any(x => !x.IsPaid))
-                    .OrderBy(s => s.PurchaseOrderNo)
-                    .Select(s => new SelectListItem
-                    {
-                        Value = s.PurchaseOrderNo,
-                        Text = s.PurchaseOrderNo
-                    })
-                    .ToList();
+                model.PONo = await GetPayablePoOptionsAsync(model.SupplierId, model.CVId, cancellationToken);
 
                 model.BankAccounts = await _unitOfWork.GetFilprideBankAccountListById(cancellationToken);
 
@@ -1143,15 +1155,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
         public async Task<IActionResult> Edit(CheckVoucherTradeViewModel viewModel, IFormFile? file, CancellationToken cancellationToken)
         {
 
-            viewModel.PONo = (await _unitOfWork.FilpridePurchaseOrder
-                    .GetAllAsync(p => !p.IsSubPo, cancellationToken))
-                .OrderBy(s => s.PurchaseOrderNo)
-                .Select(s => new SelectListItem
-                {
-                    Value = s.PurchaseOrderNo,
-                    Text = s.PurchaseOrderNo
-                })
-                .ToList();
+            viewModel.PONo = await GetPayablePoOptionsAsync(viewModel.SupplierId, viewModel.CVId, cancellationToken);
             viewModel.BankAccounts = await _unitOfWork.GetFilprideBankAccountListById(cancellationToken);
             viewModel.Suppliers = await _unitOfWork.GetFilprideTradeSupplierListAsyncById(cancellationToken);
             viewModel.COA = await GetTradeAccountingEntryOptionsAsync(cancellationToken);
@@ -1289,6 +1293,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 await _unitOfWork.SaveAsync(cancellationToken);
 
                 var details = new List<FilprideCheckVoucherDetail>();
+                var accountNames = await _unitOfWork.FilprideCheckVoucher.GetAccountNamesAsync(viewModel.AccountNumber, cancellationToken);
                 for (var i = 0; i < viewModel.AccountTitle.Length; i++)
                 {
                     var debitAmount = viewModel.Debit[i];
@@ -1337,7 +1342,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     details.Add(new FilprideCheckVoucherDetail
                     {
                         AccountNo = viewModel.AccountNumber[i],
-                        AccountName = viewModel.AccountTitle[i],
+                        AccountName = accountNames[viewModel.AccountNumber[i]],
                         Debit = debitAmount,
                         Credit = creditAmount,
                         TransactionNo = existingHeaderModel.CheckVoucherHeaderNo!,
@@ -2891,6 +2896,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 #region --CV Details Entry
 
                 var cvDetails = new List<FilprideCheckVoucherDetail>();
+                var accountNames = await _unitOfWork.FilprideCheckVoucher.GetAccountNamesAsync(viewModel.AccountNumber, cancellationToken);
                 for (var i = 0; i < viewModel.AccountNumber.Length; i++)
                 {
                     if (viewModel.Debit[i] == 0 && viewModel.Credit[i] == 0)
@@ -2902,7 +2908,9 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     int? subAccountId;
                     string? subAccountName;
 
-                    if (viewModel.AccountTitle[i].Contains("Cash in Bank"))
+                    var accountName = accountNames[viewModel.AccountNumber[i]];
+
+                    if (accountName.Contains("Cash in Bank"))
                     {
                         subAccountType = SubAccountType.BankAccount;
                         subAccountId = viewModel.BankId!;
@@ -2919,7 +2927,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         new FilprideCheckVoucherDetail
                         {
                             AccountNo = viewModel.AccountNumber[i],
-                            AccountName = viewModel.AccountTitle[i],
+                            AccountName = accountName,
                             Debit = viewModel.Debit[i],
                             Credit = viewModel.Credit[i],
                             TransactionNo = cvh.CheckVoucherHeaderNo,
@@ -3263,6 +3271,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 #region --CV Details Entry
 
                 var cvDetails = new List<FilprideCheckVoucherDetail>();
+                var accountNames = await _unitOfWork.FilprideCheckVoucher.GetAccountNamesAsync(viewModel.AccountNumber, cancellationToken);
                 for (var i = 0; i < viewModel.AccountNumber.Length; i++)
                 {
                     if (viewModel.Debit[i] == 0 && viewModel.Credit[i] == 0)
@@ -3274,7 +3283,9 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     int? subAccountId;
                     string? subAccountName;
 
-                    if (viewModel.AccountTitle[i].Contains("Cash in Bank"))
+                    var accountName = accountNames[viewModel.AccountNumber[i]];
+
+                    if (accountName.Contains("Cash in Bank"))
                     {
                         subAccountType = SubAccountType.BankAccount;
                         subAccountId = viewModel.BankId!;
@@ -3291,7 +3302,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         new FilprideCheckVoucherDetail
                         {
                             AccountNo = viewModel.AccountNumber[i],
-                            AccountName = viewModel.AccountTitle[i],
+                            AccountName = accountName,
                             Debit = viewModel.Debit[i],
                             Credit = viewModel.Credit[i],
                             TransactionNo = cvh.CheckVoucherHeaderNo,
@@ -3854,6 +3865,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 var details = new List<FilprideCheckVoucherDetail>();
 
+                var accountNames = await _unitOfWork.FilprideCheckVoucher.GetAccountNamesAsync(viewModel.AccountNumber, cancellationToken);
                 for (var i = 0; i < viewModel.AccountNumber.Length; i++)
                 {
                     if (viewModel.Debit[i] == 0 && viewModel.Credit[i] == 0)
@@ -3865,7 +3877,9 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     int? subAccountId;
                     string? subAccountName;
 
-                    if (viewModel.AccountTitle[i].Contains("Cash in Bank"))
+                    var accountName = accountNames[viewModel.AccountNumber[i]];
+
+                    if (accountName.Contains("Cash in Bank"))
                     {
                         subAccountType = SubAccountType.BankAccount;
                         subAccountId = viewModel.BankId!;
@@ -3882,7 +3896,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         new FilprideCheckVoucherDetail
                         {
                             AccountNo = viewModel.AccountNumber[i],
-                            AccountName = viewModel.AccountTitle[i],
+                            AccountName = accountName,
                             Debit = viewModel.Debit[i],
                             Credit = viewModel.Credit[i],
                             TransactionNo = existingHeaderModel.CheckVoucherHeaderNo!,
@@ -4323,6 +4337,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 var details = new List<FilprideCheckVoucherDetail>();
 
+                var accountNames = await _unitOfWork.FilprideCheckVoucher.GetAccountNamesAsync(viewModel.AccountNumber, cancellationToken);
                 for (var i = 0; i < viewModel.AccountNumber.Length; i++)
                 {
                     if (viewModel.Debit[i] == 0 && viewModel.Credit[i] == 0)
@@ -4334,7 +4349,9 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     int? subAccountId;
                     string? subAccountName = null;
 
-                    if (viewModel.AccountTitle[i].Contains("Cash in Bank"))
+                    var accountName = accountNames[viewModel.AccountNumber[i]];
+
+                    if (accountName.Contains("Cash in Bank"))
                     {
                         subAccountType = SubAccountType.BankAccount;
                         subAccountId = viewModel.BankId!;
@@ -4351,7 +4368,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         new FilprideCheckVoucherDetail
                         {
                             AccountNo = viewModel.AccountNumber[i],
-                            AccountName = viewModel.AccountTitle[i],
+                            AccountName = accountName,
                             Debit = viewModel.Debit[i],
                             Credit = viewModel.Credit[i],
                             TransactionNo = existingHeaderModel.CheckVoucherHeaderNo!,

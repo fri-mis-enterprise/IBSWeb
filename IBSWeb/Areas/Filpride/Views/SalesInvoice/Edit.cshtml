@@ -26,106 +26,107 @@
                 <div class="row">
                     <div class="col-12 col-md-4">
                         <input asp-for="SalesInvoiceId" type="hidden"/>
-                        <div class="form-group mb-3">
-                            <label asp-for="SalesInvoiceNo" class="control-label"></label>
-                            <input asp-for="SalesInvoiceNo" class="form-control" disabled readonly/>
-                            <span asp-validation-for="SalesInvoiceNo" class="text-danger"></span>
-                        </div>
-                        <div class="form-group mb-3">
-                            <label class="control-label">Customer Name</label>
-                            <select asp-for="CustomerId" asp-items="@Model.Customers" class="form-control js-select2" style="width:100%">
-                                <option></option>
-                            </select>
-                            <span asp-validation-for="CustomerId" class="text-danger"></span>
-                        </div>
-
                         <input type="hidden" id="soldTo" class="form-control" readonly tabindex="-1"/>
-
-                        <div class="form-group mb-3">
-                            <label class="control-label">Tin No</label>
-                            <input asp-for="CustomerTin" id="tinNo" class="form-control" value="@Model.CustomerTin" readonly tabindex="-1"/>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <label class="control-label">Customer Type</label>
-                            <input id="customerType" class="form-control" value="@Model.CustomerType" readonly tabindex="-1"/>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <label class="control-label">Address</label>
-                            <input asp-for="CustomerAddress" id="address" class="form-control" value="@Model.CustomerAddress" readonly tabindex="-1"/>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <label class="control-label">Business Style</label>
-                            <input id="businessStyle" class="form-control" value="@Model.BusinessStyle" readonly tabindex="-1"/>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <label class="control-label">Terms</label>
-                            <input asp-for="Terms" class="form-control" readonly tabindex="-1"/>
-                        </div>
+                        <fieldset class="border p-2 py-2 mb-3">
+                            <legend class="w-auto px-2">Customer Details</legend>
+                            <div class="form-group mb-3">
+                                <label asp-for="CustomerId" class="control-label">Customer Name</label>
+                                <select asp-for="CustomerId" asp-items="@Model.Customers" class="form-control js-select2" style="width:100%">
+                                    <option></option>
+                                </select>
+                                <span asp-validation-for="CustomerId" class="text-danger"></span>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="tinNo" class="control-label">Tin No</label>
+                                <input asp-for="CustomerTin" id="tinNo" class="form-control" value="@Model.CustomerTin" readonly tabindex="-1"/>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="customerType" class="control-label">Customer Type</label>
+                                <input id="customerType" class="form-control" value="@Model.CustomerType" readonly tabindex="-1"/>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="address" class="control-label">Address</label>
+                                <input asp-for="CustomerAddress" id="address" class="form-control" value="@Model.CustomerAddress" readonly tabindex="-1"/>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="businessStyle" class="control-label">Business Style</label>
+                                <input id="businessStyle" class="form-control" value="@Model.BusinessStyle" readonly tabindex="-1"/>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label asp-for="Terms" class="control-label">Terms</label>
+                                <input asp-for="Terms" class="form-control" readonly tabindex="-1"/>
+                            </div>
+                        </fieldset>
                     </div>
                     <div class="col-12 col-md-4">
                         <input type="hidden" asp-for="ProductId"/>
-                        <div class="form-group mb-3">
-                            <label class="control-label">Product Name</label>
-                            <input id="productName" class="form-control" readonly/>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <label class="control-label">Unit</label>
-                            <input id="productUnit" class="form-control" readonly/>
-                        </div>
-                        <div class="form-group mb-3">
-                            <label asp-for="Quantity" class="control-label"></label>
-                            <input asp-for="Quantity" class="form-control money" readonly tabindex="-1"/>
-                            <span asp-validation-for="Quantity" class="text-danger"></span>
-                        </div>
-                        <div class="form-group mb-3">
-                            <label asp-for="UnitPrice" class="control-label"></label>
-                            <input asp-for="UnitPrice" class="form-control money" readonly tabindex="-1"/>
-                            <span asp-validation-for="UnitPrice" class="text-danger"></span>
-                        </div>
-                        <div class="form-group mb-3">
-                            <label asp-for="Discount" class="control-label"></label>
-                            <input asp-for="Discount" class="form-control moneyInput"/>
-                            <span asp-validation-for="Discount" class="text-danger"></span>
-                        </div>
+                        <fieldset class="border p-2 py-2 mb-3">
+                            <legend class="w-auto px-2">Product &amp; Price</legend>
+                            <div class="form-group mb-3">
+                                <label for="productName" class="control-label">Product Name</label>
+                                <input id="productName" class="form-control" readonly/>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="productUnit" class="control-label">Unit</label>
+                                <input id="productUnit" class="form-control" readonly/>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label asp-for="Quantity" class="control-label"></label>
+                                <input asp-for="Quantity" class="form-control money" readonly tabindex="-1"/>
+                                <span asp-validation-for="Quantity" class="text-danger"></span>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label asp-for="UnitPrice" class="control-label"></label>
+                                <input asp-for="UnitPrice" class="form-control money" readonly tabindex="-1"/>
+                                <span asp-validation-for="UnitPrice" class="text-danger"></span>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label asp-for="Discount" class="control-label"></label>
+                                <input asp-for="Discount" class="form-control moneyInput"/>
+                                <span asp-validation-for="Discount" class="text-danger"></span>
+                            </div>
+                        </fieldset>
                     </div>
-
                     @*   column 3 *@
                     <div class="col-12 col-md-4">
-                        <div class="form-group mb-3">
-                            <label asp-for="TransactionDate" class="control-label"></label>
-                            <input type="date"
-                                   asp-for="TransactionDate"
-                                   class="form-control" 
-                                   data-existing-id="@Model.SalesInvoiceId"
-                                   min="@Model.MinDate.ToString("yyyy-MM-dd")"/>
-                            <span asp-validation-for="TransactionDate" class="text-danger"></span>
-                        </div>
-                        <div class="form-group mb-3">
-                            <label asp-for="CustomerOrderSlipId" class="control-label">COS No.<span class="required">*</span></label>
-                            <select asp-for="CustomerOrderSlipId" class="form-control js-select2 GetRRList" asp-items="@Model.COS" style="width:100%" required>
-                                <option></option>
-                            </select>
-                            <span asp-validation-for="CustomerOrderSlipId" class="text-danger"></span>
-                        </div>
                         <input type="hidden" asp-for="PurchaseOrderId"/>
                         <input type="hidden" asp-for="ReceivingReportId"/>
-                        <div class="form-group mb-3">
-                            <label asp-for="DeliveryReceiptId" class="control-label">DR No<span class="required">*</span></label>
-                            <select asp-for="DeliveryReceiptId" class="form-control js-select2" asp-items="@Model.DR" style="width:100%" required>
-                                <option></option>
-                            </select>
-                            <span asp-validation-for="DeliveryReceiptId" class="text-danger"></span>
-                        </div>
-                        <div class="form-floating mb-3">
-                            <input asp-for="OtherRefNo" class="form-control" placeholder="Optional" readonly tabindex="-1"/>
-                            <label asp-for="OtherRefNo" class="control-label">Other Ref No.</label>
-                            <span asp-validation-for="OtherRefNo" class="text-danger"></span>
-                        </div>
+                        <fieldset class="border p-2 py-2 mb-3">
+                            <legend class="w-auto px-2">Invoice Details</legend>
+                            <div class="form-group mb-3">
+                                <label asp-for="SalesInvoiceNo" class="control-label"></label>
+                                <input asp-for="SalesInvoiceNo" class="form-control" disabled readonly/>
+                                <span asp-validation-for="SalesInvoiceNo" class="text-danger"></span>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label asp-for="TransactionDate" class="control-label"></label>
+                                <input type="date"
+                                       asp-for="TransactionDate"
+                                       class="form-control"
+                                       data-existing-id="@Model.SalesInvoiceId"
+                                       min="@Model.MinDate.ToString("yyyy-MM-dd")"/>
+                                <span asp-validation-for="TransactionDate" class="text-danger"></span>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label asp-for="CustomerOrderSlipId" class="control-label">COS No.<span class="required">*</span></label>
+                                <select asp-for="CustomerOrderSlipId" class="form-control js-select2 GetRRList" asp-items="@Model.COS" style="width:100%" required>
+                                    <option></option>
+                                </select>
+                                <span asp-validation-for="CustomerOrderSlipId" class="text-danger"></span>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label asp-for="DeliveryReceiptId" class="control-label">DR No<span class="required">*</span></label>
+                                <select asp-for="DeliveryReceiptId" class="form-control js-select2" asp-items="@Model.DR" style="width:100%" required>
+                                    <option></option>
+                                </select>
+                                <span asp-validation-for="DeliveryReceiptId" class="text-danger"></span>
+                            </div>
+                            <div class="form-floating mb-3">
+                                <input asp-for="OtherRefNo" class="form-control" placeholder="Optional" readonly tabindex="-1"/>
+                                <label asp-for="OtherRefNo" class="control-label">Other Ref No.</label>
+                                <span asp-validation-for="OtherRefNo" class="text-danger"></span>
+                            </div>
+                        </fieldset>
                     </div>
                 </div>
             </div>
@@ -135,9 +136,7 @@
                 <span asp-validation-for="Remarks" class="text-danger"></span>
             </div>
             <br/>
-
             <input type="hidden" asp-for="PurchaseOrderId"/>
-
             <div class="row pt-2">
                 <div class="col-6 col-md-3">
                     <button type="submit" class="btn btn-primary form-control">Save</button>
@@ -275,7 +274,7 @@
                             transactionDate.off('blur').on('blur', function() {
                                 var selectedDate = new Date($(this).val());
                                 if (selectedDate < minDate) {
-                                    alert("Transaction date cannot be earlier than delivery date of " + minDate.toLocaleDateString());
+                                    showAlert("Transaction date cannot be earlier than delivery date of " + minDate.toLocaleDateString());
                                     $(this).val(data.transactionDate); // Reset to DR transaction date
                                 }
                             });

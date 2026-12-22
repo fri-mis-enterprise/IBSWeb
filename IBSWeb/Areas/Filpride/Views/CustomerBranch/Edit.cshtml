@@ -27,7 +27,7 @@
                 <input asp-for="Id" type="hidden" >
                 
                 <div class="form-group py-2 col-12">
-                    <label class="control-label">Customer Name<span class="required">*</span></label>
+                    <label for="CustomerId" class="control-label">Customer Name<span class="required">*</span></label>
                     <select asp-for="CustomerId" id="CustomerId" asp-items="@Model.CustomerSelectList" class="form-select js-select2 border-0 shadow" style="width:100%; max-height: 200px;">
                         <option value="" disabled>Select...</option>
                     </select>

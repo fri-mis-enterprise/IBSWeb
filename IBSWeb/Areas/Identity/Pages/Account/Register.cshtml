@@ -27,7 +27,7 @@
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="Input.Department" class="form-label">Department<span class="text-danger">*</span></label>
+                            <label for="departmentSelect" asp-for="Input.Department" class="form-label">Department<span class="text-danger">*</span></label>
                             <select id="departmentSelect" asp-for="Input.Department" class="form-select js-select2">
                                 <option value="" selected>Select department</option>
                                 <option value="@SD.Department_Accounting">@SD.Department_Accounting</option>

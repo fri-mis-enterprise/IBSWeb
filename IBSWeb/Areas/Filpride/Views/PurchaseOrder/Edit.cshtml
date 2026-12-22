@@ -36,7 +36,7 @@
                 <span asp-validation-for="TriggerDate" class="text-danger"></span>
             </div>
             <div class="form-group mb-3">
-                <label class="control-label">Type of Purchase<span class="required">*</span></label>
+                <label asp-for="TypeOfPurchase" class="control-label">Type of Purchase<span class="required">*</span></label>
                 <select asp-for="TypeOfPurchase" class="form-select js-select2 border-0 shadow" style="width:100%; max-height: 200px;">
                     <option value="" selected disabled>Select type of purchase</option>
                     @foreach (var purchaseType in Enum.GetValues<PurchaseTypeEnum>())
@@ -47,21 +47,21 @@
                 <span asp-validation-for="TypeOfPurchase" class="text-danger"></span>
             </div>
             <div class="form-group mb-3">
-                <label class="control-label">Supplier List</label>
+                <label asp-for="SupplierId" class="control-label">Supplier List</label>
                 <select asp-for="SupplierId" asp-items="@Model.Suppliers" class="form-select js-select2 border-0 shadow" style="width:100%">
                     <option value="" selected>Select supplier</option>
                 </select>
                 <span asp-validation-for="SupplierId" class="text-danger"></span>
             </div>
             <div class="form-group py-2 col-12">
-                <label class="control-label">Port List<span class="required">*</span></label>
+                <label asp-for="PickUpPointId" class="control-label">Port List<span class="required">*</span></label>
                 <select asp-for="PickUpPointId" asp-items="@Model.PickUpPoints" class="form-select js-select2 border-0 shadow" style="width:100%">
                     <option value="" selected>Select port</option>
                 </select>
                 <span asp-validation-for="PickUpPointId" class="text-danger"></span>
             </div>
             <div class="form-group py-2 col-12">
-                <label class="control-label">Product List</label>
+                <label asp-for="ProductId" class="control-label">Product List</label>
                 <select asp-for="ProductId" asp-items="@Model.Products" class="form-select js-select2 border-0 shadow" style="width:100%">
                     <option value="" selected>Select product</option>
                 </select>
@@ -143,7 +143,7 @@
                             });
                         },
                         error: function () {
-                            alert("Error fetching pickup points.");
+                            showAlert("Error fetching pickup points.");
                         }
                     });
                 }
