@@ -98,7 +98,7 @@
                 @*     <span asp-validation-for="OtcCosNo" class="text-danger"></span> *@
                 @* </div> *@
 
-                <fieldset class="border px-2 mt-2">
+                <fieldset class="border p-2 py-2 mb-3">
                     <legend class="w-auto px-2">Delivered To</legend>
                     <div class="form-group py-2 col-12">
                         <label asp-for="CustomerId" class="control-label">Customer List<span class="required">*</span></label>
@@ -152,91 +152,100 @@
                         <span asp-validation-for="CustomerPoNo" class="text-danger"></span>
                     </div>
                 </fieldset>
-                <div class="row py-2">
-                    <div class="form-floating col-12 col-md-3 mb-2">
-                        <input asp-for="Quantity" class="form-control border-0 shadow" placeholder="" required min="0.01"/>
-                        <label asp-for="Quantity" class="ms-2">Quantity<span class="required">*</span></label>
-                        <span asp-validation-for="Quantity" class="text-danger"></span>
-                    </div>
-                    <div class="form-floating col-12 col-md-3 mb-2">
-                        <input asp-for="DeliveredPrice" class="form-control border-0 shadow" placeholder="" required min="0.01" />
-                        <label asp-for="DeliveredPrice" class="ms-2">Delivered Price<span class="required">*</span></label>
-                        <span asp-validation-for="DeliveredPrice" class="text-danger"></span>
-                    </div>
-                    <div class="form-floating col-12 col-md-3 mb-2">
-                        <input asp-for="Freight" class="form-control border-0 shadow" placeholder="" value="0.0000" />
-                        <label asp-for="Freight" class="ms-2">Freight</label>
-                        <span asp-validation-for="Freight" class="text-danger"></span>
-                    </div>
-                    <div class="form-floating col-12 col-md-3 mb-2">
-                        <input asp-for="Vat" class="form-control border-0 shadow" placeholder="" readonly tabindex="-1" />
-                        <label asp-for="Vat" class="ms-2">VAT</label>
-                        <span asp-validation-for="Vat" class="text-danger"></span>
-                    </div>
-                </div>
-                <div class="form-floating py-2 col-12">
-                    <input asp-for="TotalAmount" class="form-control border-0 shadow" placeholder="" readonly tabindex="-1" />
-                    <label asp-for="TotalAmount">Total Amount</label>
-                    <span asp-validation-for="TotalAmount" class="text-danger"></span>
-                </div>
-                <!-- Add radio button for HasCommission -->
-                <div class="form-group py-2">
-                    <label>Has Commission<span class="required">*</span></label><br />
-                    <input type="radio" asp-for="HasCommission" value="true" id="HasCommissionYes" />
-                    <label for="HasCommissionYes">Yes</label>
-
-                    <input type="radio" asp-for="HasCommission" value="false" id="HasCommissionNo" checked />
-                    <label for="HasCommissionNo">No</label>
-
-                    <span asp-validation-for="HasCommission" class="text-danger"></span>
-                </div>
-
-                <!-- Commission info fields -->
-                <div id="commissionInfo" style="display: none;">
-                    <div class="form-group py-2 col-12">
-                        <label asp-for="CommissioneeId" class="control-label">Commissionee List<span class="required">*</span></label>
-                        <select asp-for="CommissioneeId" asp-items="@Model.Commissionee" class="form-select js-select2 border-0 shadow" style="width:100%" required>
-                            <option value="" selected>Select commissionee</option>
-                        </select>
-                        <span asp-validation-for="CommissioneeId" class="text-danger"></span>
-                    </div>
-                    <div class="form-floating col-12 py-2">
-                        <input asp-for="CommissionRate" class="form-control border-0 shadow" placeholder="Enter Commission Rate" min="0.01" />
-                        <label asp-for="CommissionRate" class="ms-2">Commission Rate<span class="required">*</span></label>
-                        <span asp-validation-for="CommissionRate" class="text-danger"></span>
-                    </div>
-                </div>
-
-                <div class="form-group py-2 col-12">
-                    <label asp-for="AccountSpecialist" class="control-label">Account Specialist<span class="required">*</span></label>
-                    <select asp-for="AccountSpecialist" class="form-select js-select2 border-0 shadow" style="width:100%">
-                        <option value="" selected>Select Account Specialist</option>
-                        @foreach (var accountSpecialist in Enum.GetValues<AccountSpecialistEnum>())
-                        {
-                            <option value="@accountSpecialist">@accountSpecialist.ToString()</option>
-                        }
-                    </select>
-                    <span asp-validation-for="AccountSpecialist" class="text-danger"></span>
-                </div>
-
-                <div class="form-floating py-2 col-12">
-                    <textarea asp-for="Remarks" class="form-control border-0 shadow" placeholder="Indicate the reason of this changes." style="height: 100px"></textarea>
-                    <label asp-for="Remarks" class="control-label">Remarks<span class="required">*</span></label>
-                    <span asp-validation-for="Remarks" class="text-danger"></span>
-                </div>
-                <div class="row py-2 justify-content-start text-start">
-                    <div class="form-group col-12">
-                        <label for="fileUploadArea" class="form-label">Attachments</label>
-                        <div id="fileUploadArea" class="row justify-content-center text-center shadow" style="min-height: 100px;">
-                            <a id="fileChoosingArea" class="col-6 d-flex flex-column justify-content-center align-items-center" style="height: 100px; cursor: pointer;">
-                                <h5><i class="bi bi-card-image"></i></h5>
-                                <h5>Browse or drop image</h5>
-                            </a>
+                <fieldset class="border p-2 py-2 mb-3">
+                    <legend class="w-auto px-2">Quantity &amp; Pricing</legend>
+                    <div class="row mx-0 py-2">
+                        <div class="form-floating col-12 col-md-3 mb-2">
+                            <input asp-for="Quantity" class="form-control border-0 shadow" placeholder="" required min="0.01"/>
+                            <label asp-for="Quantity" class="ms-2">Quantity<span class="required">*</span></label>
+                            <span asp-validation-for="Quantity" class="text-danger"></span>
                         </div>
-                        <input asp-for="UploadedFiles" type="file" multiple style="display: none;" />
+                        <div class="form-floating col-12 col-md-3 mb-2">
+                            <input asp-for="DeliveredPrice" class="form-control border-0 shadow" placeholder="" required min="0.01" />
+                            <label asp-for="DeliveredPrice" class="ms-2">Delivered Price<span class="required">*</span></label>
+                            <span asp-validation-for="DeliveredPrice" class="text-danger"></span>
+                        </div>
+                        <div class="form-floating col-12 col-md-3 mb-2">
+                            <input asp-for="Freight" class="form-control border-0 shadow" placeholder="" value="0.0000" />
+                            <label asp-for="Freight" class="ms-2">Freight</label>
+                            <span asp-validation-for="Freight" class="text-danger"></span>
+                        </div>
+                        <div class="form-floating col-12 col-md-3 mb-2">
+                            <input asp-for="Vat" class="form-control border-0 shadow" placeholder="" readonly tabindex="-1" />
+                            <label asp-for="Vat" class="ms-2">VAT</label>
+                            <span asp-validation-for="Vat" class="text-danger"></span>
+                        </div>
                     </div>
-                </div>
-                <div id="previewContainer" class="pt-2"></div>
+                    <div class="form-floating py-2 col-12">
+                        <input asp-for="TotalAmount" class="form-control border-0 shadow" placeholder="" readonly tabindex="-1" />
+                        <label asp-for="TotalAmount">Total Amount</label>
+                        <span asp-validation-for="TotalAmount" class="text-danger"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="border p-2 py-2 mb-3">
+                    <legend class="w-auto px-2">Commission</legend>
+                    <!-- Add radio button for HasCommission -->
+                    <div class="form-group py-2">
+                        <label>Has Commission<span class="required">*</span></label><br />
+                        <input type="radio" asp-for="HasCommission" value="true" id="HasCommissionYes" />
+                        <label for="HasCommissionYes">Yes</label>
+
+                        <input type="radio" asp-for="HasCommission" value="false" id="HasCommissionNo" checked />
+                        <label for="HasCommissionNo">No</label>
+
+                        <span asp-validation-for="HasCommission" class="text-danger"></span>
+                    </div>
+                    <!-- Commission info fields -->
+                    <div id="commissionInfo" style="display: none;">
+                        <div class="form-group py-2 col-12">
+                            <label asp-for="CommissioneeId" class="control-label">Commissionee List<span class="required">*</span></label>
+                            <select asp-for="CommissioneeId" asp-items="@Model.Commissionee" class="form-select js-select2 border-0 shadow" style="width:100%" required>
+                                <option value="" selected>Select commissionee</option>
+                            </select>
+                            <span asp-validation-for="CommissioneeId" class="text-danger"></span>
+                        </div>
+                        <div class="form-floating col-12 py-2">
+                            <input asp-for="CommissionRate" class="form-control border-0 shadow" placeholder="Enter Commission Rate" min="0.01" />
+                            <label asp-for="CommissionRate" class="ms-2">Commission Rate<span class="required">*</span></label>
+                            <span asp-validation-for="CommissionRate" class="text-danger"></span>
+                        </div>
+                    </div>
+                </fieldset>
+                <fieldset class="border p-2 py-2 mb-3">
+                    <legend class="w-auto px-2">Account Specialist &amp; Remarks</legend>
+                    <div class="form-group py-2 col-12">
+                        <label asp-for="AccountSpecialist" class="control-label">Account Specialist<span class="required">*</span></label>
+                        <select asp-for="AccountSpecialist" class="form-select js-select2 border-0 shadow" style="width:100%">
+                            <option value="" selected>Select Account Specialist</option>
+                            @foreach (var accountSpecialist in Enum.GetValues<AccountSpecialistEnum>())
+                            {
+                                <option value="@accountSpecialist">@accountSpecialist.ToString()</option>
+                            }
+                        </select>
+                        <span asp-validation-for="AccountSpecialist" class="text-danger"></span>
+                    </div>
+                    <div class="form-floating py-2 col-12">
+                        <textarea asp-for="Remarks" class="form-control border-0 shadow" placeholder="Indicate the reason of this changes." style="height: 100px"></textarea>
+                        <label asp-for="Remarks" class="control-label">Remarks<span class="required">*</span></label>
+                        <span asp-validation-for="Remarks" class="text-danger"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="border p-2 py-2 mb-3">
+                    <legend class="w-auto px-2">Attachments</legend>
+                    <div class="row mx-0 py-2 justify-content-start text-start">
+                        <div class="form-group col-12">
+                            <label for="fileUploadArea" class="form-label">Attachments</label>
+                            <div id="fileUploadArea" class="row justify-content-center text-center shadow" style="min-height: 100px;">
+                                <a id="fileChoosingArea" class="col-6 d-flex flex-column justify-content-center align-items-center" style="height: 100px; cursor: pointer;">
+                                    <h5><i class="bi bi-card-image"></i></h5>
+                                    <h5>Browse or drop image</h5>
+                                </a>
+                            </div>
+                            <input asp-for="UploadedFiles" type="file" multiple style="display: none;" />
+                        </div>
+                    </div>
+                    <div id="previewContainer" class="pt-2"></div>
+                </fieldset>
                 <div class="row pt-2">
                     <div class="col-6 col-md-3">
                         <button type="submit" class="btn btn-primary form-control">Create</button>

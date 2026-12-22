@@ -27,31 +27,34 @@
             @Html.AntiForgeryToken()
             <div class="border-2">
                 <div asp-validation-summary="ModelOnly"></div>
-                <div class="form-group mb-3">
-                    <label asp-for="Type" class="control-label">Type<span class="required">*</span></label>
-                    <select asp-for="Type" class="form-select js-select2 border-0 shadow" style="width:100%;" required>
-                        <option value="" selected disabled>Select DR type</option>
-                        @foreach (var documentType in Enum.GetValues<DocumentType>())
-                        {
-                            <option value="@documentType">@documentType.ToString()</option>
-                        }
-                    </select>
-                    <span asp-validation-for="Type" class="text-danger"></span>
-                </div>
-                <div class="form-floating col-12">
-                    <input asp-for="Date" type="date" class="form-control border-0 shadow"
-                           placeholder=""
-                           value="@today.ToString("yyyy-MM-dd")"
-                           min="@Model.MinDate.ToString("yyyy-MM-dd")"/>
-                    <label asp-for="Date" class="ms-2">Date<span class="required">*</span></label>
-                    <span asp-validation-for="Date" class="text-danger"></span>
-                </div>
-                <div class="form-floating py-2 col-12">
-                    <input asp-for="ManualDrNo" class="form-control border-0 shadow" placeholder=""/>
-                    <label asp-for="ManualDrNo">Manual DR#<span class="required">*</span></label>
-                    <span asp-validation-for="ManualDrNo" class="text-danger"></span>
-                </div>
-                <fieldset class="border p-2 py-2">
+                <fieldset class="border p-2 py-2 mb-3">
+                    <legend class="w-auto px-2">Delivery Details</legend>
+                    <div class="form-group mb-3">
+                        <label asp-for="Type" class="control-label">Type<span class="required">*</span></label>
+                        <select asp-for="Type" class="form-select js-select2 border-0 shadow" style="width:100%;" required>
+                            <option value="" selected disabled>Select DR type</option>
+                            @foreach (var documentType in Enum.GetValues<DocumentType>())
+                            {
+                                <option value="@documentType">@documentType.ToString()</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Type" class="text-danger"></span>
+                    </div>
+                    <div class="form-floating col-12">
+                        <input asp-for="Date" type="date" class="form-control border-0 shadow"
+                               placeholder=""
+                               value="@today.ToString("yyyy-MM-dd")"
+                               min="@Model.MinDate.ToString("yyyy-MM-dd")"/>
+                        <label asp-for="Date" class="ms-2">Date<span class="required">*</span></label>
+                        <span asp-validation-for="Date" class="text-danger"></span>
+                    </div>
+                    <div class="form-floating py-2 col-12">
+                        <input asp-for="ManualDrNo" class="form-control border-0 shadow" placeholder=""/>
+                        <label asp-for="ManualDrNo">Manual DR#<span class="required">*</span></label>
+                        <span asp-validation-for="ManualDrNo" class="text-danger"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="border p-2 py-2 mb-3">
                     <legend class="w-auto px-2">Customer Details</legend>
                     <div class="form-group py-2 col-12">
                         <label asp-for="CustomerId" class="control-label">Customer List<span class="required">*</span></label>
@@ -71,8 +74,7 @@
                         <span asp-validation-for="CustomerTin" class="text-danger"></span>
                     </div>
                 </fieldset>
-                <hr/>
-                <fieldset class="border p-2 py-2">
+                <fieldset class="border p-2 py-2 mb-3">
                     <legend class="w-auto px-2">Order Details</legend>
                     <div class="form-group py-2 col-12">
                         <label asp-for="CustomerOrderSlipId" class="control-label">COS List<span class="required">*</span></label>
@@ -114,60 +116,66 @@
                         <label asp-for="Price"></label>
                         <span asp-validation-for="Price" class="text-danger"></span>
                     </div>
+                    <div class="form-floating py-2 col-12">
+                        <input asp-for="Volume" class="form-control border-0 shadow" placeholder="" required min="0.01"/>
+                        <label asp-for="Volume">Volume<span class="required">*</span></label>
+                        <span asp-validation-for="Volume" class="text-danger"></span>
+                    </div>
+                    <div class="col-12 py-2">
+                        <div class="small text-muted" id="selectedPoSummary">No ATL selected.</div>
+                        <div id="detailInputs"></div>
+                        <div class="text-danger d-none" id="detailError">Please select an ATL and enter a valid volume within the selected ATL balance.</div>
+                    </div>
+                    <div class="form-floating py-2 col-12">
+                        <input asp-for="ATLNo" class="form-control border-0 shadow" placeholder="" readonly tabindex="-1"/>
+                        <label asp-for="ATLNo" class="ms-2">ATL#</label>
+                        <span asp-validation-for="ATLNo" class="text-danger"></span>
+                        <input asp-for="ATLId" type="hidden" />
+                    </div>
                 </fieldset>
-                <div class="form-floating py-2 col-12">
-                    <input asp-for="Volume" class="form-control border-0 shadow" placeholder="" required min="0.01"/>
-                    <label asp-for="Volume">Volume<span class="required">*</span></label>
-                    <span asp-validation-for="Volume" class="text-danger"></span>
-                </div>
-                <div class="col-12 py-2">
-                    <div class="small text-muted" id="selectedPoSummary">No ATL selected.</div>
-                    <div id="detailInputs"></div>
-                    <div class="text-danger d-none" id="detailError">Please select an ATL and enter a valid volume within the selected ATL balance.</div>
-                </div>
-                <div class="form-floating py-2 col-12">
-                    <input asp-for="ATLNo" class="form-control border-0 shadow" placeholder="" readonly tabindex="-1"/>
-                    <label asp-for="ATLNo" class="ms-2">ATL#</label>
-                    <span asp-validation-for="ATLNo" class="text-danger"></span>
-                    <input asp-for="ATLId" type="hidden" />
-                </div>
-                <div class="form-group py-2 col-12" id="haulerList">
-                    <label asp-for="HaulerId" class="control-label">Hauler List<span class="required">*</span></label>
-                    <select asp-for="HaulerId" asp-items="@Model.Haulers" class="form-select js-select2 border-0 shadow" style="width:100%" required>
-                        <option value="" selected>Select hauler</option>
-                    </select>
-                    <span asp-validation-for="HaulerId" class="text-danger"></span>
-                </div>
-                <div class="form-floating py-2 col-12">
-                    <input asp-for="Driver" class="form-control border-0 shadow" placeholder=""/>
-                    <label asp-for="Driver" class="ms-2">Driver<span class="required">*</span></label>
-                    <span asp-validation-for="Driver" class="text-danger"></span>
-                </div>
-                <div class="form-floating py-2 col-12">
-                    <input asp-for="PlateNo" class="form-control border-0 shadow" placeholder=""/>
-                    <label asp-for="PlateNo" class="ms-2">Plate #<span class="required">*</span></label>
-                    <span asp-validation-for="PlateNo" class="text-danger"></span>
-                </div>
-                <div class="form-floating py-2 col-12">
-                    <input asp-for="Freight" class="form-control border-0 shadow" min="0.01" placeholder=""/>
-                    <label asp-for="Freight">Freight</label>
-                    <span asp-validation-for="Freight" class="text-danger"></span>
-                </div>
-                <div class="form-floating py-2 col-12">
-                    <input asp-for="ECC" class="form-control border-0 shadow" placeholder=""/>
-                    <label asp-for="ECC">ECC</label>
-                    <span asp-validation-for="ECC" class="text-danger"></span>
-                </div>
-                <div class="form-floating py-2 col-12">
-                    <input asp-for="TotalAmount" class="form-control border-0 shadow" placeholder="" readonly tabindex="-1"/>
-                    <label asp-for="TotalAmount">Total Amount</label>
-                    <span asp-validation-for="TotalAmount" class="text-danger"></span>
-                </div>
-                <div class="form-floating py-2 col-12">
-                    <textarea asp-for="Remarks" class="form-control border-0 shadow" placeholder="Indicate the reason of this changes." style="height: 100px"></textarea>
-                    <label asp-for="Remarks" class="control-label">Remarks<span class="required">*</span></label>
-                    <span asp-validation-for="Remarks" class="text-danger"></span>
-                </div>
+                <fieldset class="border p-2 py-2 mb-3">
+                    <legend class="w-auto px-2">Hauler &amp; Freight</legend>
+                    <div class="form-group py-2 col-12" id="haulerList">
+                        <label asp-for="HaulerId" class="control-label">Hauler List<span class="required">*</span></label>
+                        <select asp-for="HaulerId" asp-items="@Model.Haulers" class="form-select js-select2 border-0 shadow" style="width:100%" required>
+                            <option value="" selected>Select hauler</option>
+                        </select>
+                        <span asp-validation-for="HaulerId" class="text-danger"></span>
+                    </div>
+                    <div class="form-floating py-2 col-12">
+                        <input asp-for="Driver" class="form-control border-0 shadow" placeholder=""/>
+                        <label asp-for="Driver" class="ms-2">Driver<span class="required">*</span></label>
+                        <span asp-validation-for="Driver" class="text-danger"></span>
+                    </div>
+                    <div class="form-floating py-2 col-12">
+                        <input asp-for="PlateNo" class="form-control border-0 shadow" placeholder=""/>
+                        <label asp-for="PlateNo" class="ms-2">Plate #<span class="required">*</span></label>
+                        <span asp-validation-for="PlateNo" class="text-danger"></span>
+                    </div>
+                    <div class="form-floating py-2 col-12">
+                        <input asp-for="Freight" class="form-control border-0 shadow" min="0.01" placeholder=""/>
+                        <label asp-for="Freight">Freight</label>
+                        <span asp-validation-for="Freight" class="text-danger"></span>
+                    </div>
+                    <div class="form-floating py-2 col-12">
+                        <input asp-for="ECC" class="form-control border-0 shadow" placeholder=""/>
+                        <label asp-for="ECC">ECC</label>
+                        <span asp-validation-for="ECC" class="text-danger"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="border p-2 py-2 mb-3">
+                    <legend class="w-auto px-2">Total &amp; Remarks</legend>
+                    <div class="form-floating py-2 col-12">
+                        <input asp-for="TotalAmount" class="form-control border-0 shadow" placeholder="" readonly tabindex="-1"/>
+                        <label asp-for="TotalAmount">Total Amount</label>
+                        <span asp-validation-for="TotalAmount" class="text-danger"></span>
+                    </div>
+                    <div class="form-floating py-2 col-12">
+                        <textarea asp-for="Remarks" class="form-control border-0 shadow" placeholder="Indicate the reason of this changes." style="height: 100px"></textarea>
+                        <label asp-for="Remarks" class="control-label">Remarks<span class="required">*</span></label>
+                        <span asp-validation-for="Remarks" class="text-danger"></span>
+                    </div>
+                </fieldset>
                 <div class="row pt-3">
                     <div class="col-6 col-md-3">
                         <button type="submit" class="btn btn-primary form-control">Create</button>

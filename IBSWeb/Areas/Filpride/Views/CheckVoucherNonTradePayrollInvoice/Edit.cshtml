@@ -21,9 +21,12 @@
     <div class="card-body p-4">
         <form method="post" enctype="multipart/form-data">
             @Html.AntiForgeryToken()
-            <div class="row">
-                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                <input asp-for="CVId" type="hidden"/>
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input asp-for="CVId" type="hidden"/>
+            <input type="hidden" id="StartDate" name="StartDate"/>
+            <input type="hidden" id="NumberOfYears" name="NumberOfYears" value="0"/>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Voucher Details</legend>
                 <partial name="_CheckVoucherDocumentation" for="Documentation" />
                 <div class="form-group mb-3">
                     <label asp-for="TransactionDate" class="control-label"></label><span class="required">*</span>
@@ -33,6 +36,9 @@
                            min="@Model.MinDate.ToString("yyyy-MM-dd")"/>
                     <span asp-validation-for="TransactionDate" class="text-danger"></span>
                 </div>
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Supplier &amp; Reference</legend>
                 <div class="form-group mb-3">
                     <label asp-for="SupplierId" class="control-label">Supplier<span class="required">*</span></label>
                     <select asp-for="SupplierId" asp-items="@Model.Suppliers" class="form-select js-select2 supplier" style="width:100%" required>
@@ -55,6 +61,9 @@
                     <input asp-for="Total" id="totalAmount" class="form-control money inputAmount" placeholder="0.0000"/>
                     <span asp-validation-for="Total" class="text-danger"></span>
                 </div>
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Particulars &amp; Attachment</legend>
                 <div class="form-group mb-3">
                     <label for="uploadFile" class="control-label">Upload File (Optional)</label>
                     <input id="uploadFile" name="file" type="file" class="form-control"/>
@@ -64,8 +73,9 @@
                     <label asp-for="Particulars" class="control-label ms-2">Particulars<span class="required">*</span></label>
                     <span asp-validation-for="Particulars" class="text-danger"></span>
                 </div>
-                <input type="hidden" id="StartDate" name="StartDate"/>
-                <input type="hidden" id="NumberOfYears" name="NumberOfYears" value="0"/>
+            </fieldset>
+            <fieldset class="border p-2 py-2 mb-3">
+                <legend class="w-auto px-2">Accounting Entries</legend>
                 <div class="form-group">
                     <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#AddAccEntry">
                         Add Entry
@@ -124,14 +134,13 @@
                         </table>
                     </div>
                 </div>
-                <br/>
-                <div class="row pt-2">
-                    <div class="col-6 col-md-3">
-                        <button type="submit" class="btn btn-primary form-control">Save</button>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <a asp-area="Filpride" asp-controller="CheckVoucherNonTradePayrollInvoice" asp-action="Index" class="btn btn-outline-primary border  form-control ">Back to List</a>
-                    </div>
+            </fieldset>
+            <div class="row pt-2">
+                <div class="col-6 col-md-3">
+                    <button type="submit" class="btn btn-primary form-control">Save</button>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a asp-area="Filpride" asp-controller="CheckVoucherNonTradePayrollInvoice" asp-action="Index" class="btn btn-outline-primary border  form-control ">Back to List</a>
                 </div>
             </div>
         </form>
