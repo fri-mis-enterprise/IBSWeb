@@ -110,6 +110,13 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
         private static decimal EwtAmountOrZero(decimal netOfVatAmount, decimal percent) => DecimalRoundingHelper.ComputeEwtAmount(netOfVatAmount, percent);
 
+        private static decimal ComputeEwtByTaxDetails(
+            IEnumerable<(string? VatType, string? TaxType, decimal Amount)> records, decimal ewtPercentage) =>
+            records
+                .Where(record => record.TaxType == SD.TaxType_WithTax)
+                .GroupBy(record => record.VatType)
+                .Sum(group => EwtAmountOrZero(NetOfVatByVatType(group.Sum(record => record.Amount), group.Key), ewtPercentage));
+
         private static decimal NetUnitValueOrZero(decimal grossAmount, decimal quantity) => DecimalRoundingHelper.ComputeNetUnitValue(grossAmount, quantity);
 
         private static List<string> GetOrderedProductNames<T>(IEnumerable<T> records, Func<T, string?> selector)
@@ -2743,8 +2750,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     {
                         // NAME OF SUPPLIER
                         var supplierName = sameMonthYearSameSupplier.FirstOrDefault()?.PurchaseOrder?.Supplier?.SupplierName ?? "";
-                        var isSupplierVatable = sameMonthYearSameSupplier.First().PurchaseOrder?.Supplier!.VatType == SD.VatType_Vatable;
-                        var isSupplierTaxable = sameMonthYearSameSupplier.First().PurchaseOrder?.Supplier!.TaxType == SD.TaxType_WithTax;
                         worksheet.Cells[row, 2].Value = supplierName;
                         var columnName = string.Empty;
                         var isPayment = false;
@@ -2814,7 +2819,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                                     var volume = 0m;
                                     var gross = 0m;
-                                    var netOfVat = 0m;
                                     var ewtPercentage = 0m;
                                     var ewt = 0m;
                                     var net = 0m;
@@ -2860,11 +2864,14 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                                             volume = totalVolume - sumOfVolumePaid;
 
-                                            netOfVat = isSupplierVatable ? NetOfVatOrZero(gross) : gross;
-
                                             ewtPercentage = sameMonthYear.Average(rr => rr.PurchaseOrder!.Supplier!.WithholdingTaxPercent ?? 0m);
 
-                                            ewt = isSupplierTaxable ? EwtAmountOrZero(netOfVat, ewtPercentage) : 0m;
+                                            ewt = ComputeEwtByTaxDetails(
+                                                sameSupplierSameMonthYear
+                                                    .Select(rr => (rr.PurchaseOrder?.VatType, rr.PurchaseOrder?.TaxType, rr.Amount))
+                                                    .Concat((secondLoopSameMonthYearSameSupplier ?? [])
+                                                        .Select(rr => (rr.ReceivingReport.PurchaseOrder?.VatType, rr.ReceivingReport.PurchaseOrder?.TaxType, -rr.AmountPaid))),
+                                                ewtPercentage);
 
                                             net = gross - ewt;
 
@@ -2883,11 +2890,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                                             volume = totalVolume - sumOfVolumePaid;
 
-                                            netOfVat = isSupplierVatable ? NetOfVatOrZero(gross) : gross;
-
                                             ewtPercentage = sameMonthYear.Average(dr => dr.PurchaseOrder!.Supplier!.WithholdingTaxPercent ?? 0m);
 
-                                            ewt = isSupplierTaxable ? EwtAmountOrZero(netOfVat, ewtPercentage) : 0m;
+                                            ewt = ComputeEwtByTaxDetails(
+                                                sameSupplierSameMonthYear.Select(rr => (rr.PurchaseOrder?.VatType, rr.PurchaseOrder?.TaxType, rr.Amount)),
+                                                ewtPercentage);
 
                                             net = gross - ewt;
 
@@ -2923,9 +2930,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                                             volume = sumOfVolumePaid;
 
-                                            netOfVat = isSupplierVatable ? NetOfVatOrZero(gross) : gross;
-
-                                            ewt = isSupplierTaxable ? EwtAmountOrZero(netOfVat, ewtPercentage) : 0m;
+                                            ewt = ComputeEwtByTaxDetails(
+                                                secondLoopSameMonthYearSameSupplier
+                                                    .Select(rr => (rr.ReceivingReport.PurchaseOrder?.VatType, rr.ReceivingReport.PurchaseOrder?.TaxType, rr.AmountPaid)),
+                                                ewtPercentage);
 
                                             net = gross - ewt;
 
@@ -6128,8 +6136,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     {
                         // NAME OF HAULER
                         var supplierName = sameMonthYearSameHauler.FirstOrDefault()?.Hauler!.SupplierName ?? "";
-                        var isSupplierVatable = sameMonthYearSameHauler.First().Hauler!.VatType == SD.VatType_Vatable;
-                        var isSupplierTaxable = sameMonthYearSameHauler.First().Hauler!.TaxType == SD.TaxType_WithTax;
                         worksheet.Cells[row, 2].Value = supplierName;
                         var columnName = string.Empty;
                         var isPayment = false;
@@ -6202,7 +6208,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                                     var volume = 0m;
                                     var gross = 0m;
-                                    var netOfVat = 0m;
                                     var ewtPercentage = 0m;
                                     var ewt = 0m;
                                     var net = 0m;
@@ -6248,11 +6253,14 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                                             volume = totalVolume - sumOfVolumePaid;
 
-                                            netOfVat = isSupplierVatable ? NetOfVatOrZero(gross) : gross;
-
                                             ewtPercentage = sameMonthYear.Average(dr => dr.Hauler!.WithholdingTaxPercent ?? 0m);
 
-                                            ewt = isSupplierTaxable ? EwtAmountOrZero(netOfVat, ewtPercentage) : 0m;
+                                            ewt = ComputeEwtByTaxDetails(
+                                                sameHaulerSameMonthYear
+                                                    .Select(dr => (dr.HaulerVatType, dr.HaulerTaxType, dr.FreightAmount))
+                                                    .Concat((secondLoopSameMonthYearSameHauler ?? [])
+                                                        .Select(dr => (dr.DeliveryReceipt.HaulerVatType, dr.DeliveryReceipt.HaulerTaxType, -dr.AmountPaid))),
+                                                ewtPercentage);
 
                                             net = gross - ewt;
 
@@ -6271,11 +6279,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                                             volume = totalVolume - sumOfVolumePaid;
 
-                                            netOfVat = isSupplierVatable ? NetOfVatOrZero(gross) : gross;
-
                                             ewtPercentage = sameMonthYear.Average(dr => dr.Hauler!.WithholdingTaxPercent ?? 0m);
 
-                                            ewt = isSupplierTaxable ? EwtAmountOrZero(netOfVat, ewtPercentage) : 0m;
+                                            ewt = ComputeEwtByTaxDetails(
+                                                sameHaulerSameMonthYear.Select(dr => (dr.HaulerVatType, dr.HaulerTaxType, dr.FreightAmount)),
+                                                ewtPercentage);
 
                                             net = gross - ewt;
 
@@ -6311,9 +6319,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                                             volume = sumOfVolumePaid;
 
-                                            netOfVat = isSupplierVatable ? NetOfVatOrZero(gross) : gross;
-
-                                            ewt = isSupplierTaxable ? EwtAmountOrZero(netOfVat, ewtPercentage) : 0m;
+                                            ewt = ComputeEwtByTaxDetails(
+                                                secondLoopSameMonthYearSameHauler
+                                                    .Select(dr => (dr.DeliveryReceipt.HaulerVatType, dr.DeliveryReceipt.HaulerTaxType, dr.AmountPaid)),
+                                                ewtPercentage);
 
                                             net = gross - ewt;
 
