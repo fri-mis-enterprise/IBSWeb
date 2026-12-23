@@ -40,6 +40,38 @@ namespace IBS.DataAccess.Repository.Filpride
             return generalLedgerBooks;
         }
 
+        public async Task<Dictionary<string, DateOnly>> GetClearingDatesAsync(IReadOnlyCollection<FilprideGeneralLedgerBook> ledgerEntries, CancellationToken cancellationToken = default)
+        {
+            var collectionReferences = ledgerEntries
+                .Where(gl => gl.ModuleType == nameof(ModuleType.Collection))
+                .Select(gl => gl.Reference)
+                .Distinct()
+                .ToList();
+            var disbursementReferences = ledgerEntries
+                .Where(gl => gl.ModuleType == nameof(ModuleType.Disbursement))
+                .Select(gl => gl.Reference)
+                .Distinct()
+                .ToList();
+
+            var collectionReceipts = await _db.FilprideCollectionReceipts
+                .Where(cr => cr.ClearedDate != null && collectionReferences.Contains(cr.CollectionReceiptNo!))
+                .Select(cr => new { Reference = cr.CollectionReceiptNo!, ClearingDate = cr.ClearedDate!.Value })
+                .ToListAsync(cancellationToken);
+            var provisionalReceipts = await _db.FilprideProvisionalReceipts
+                .Where(pr => pr.ClearedDate != null && collectionReferences.Contains(pr.SeriesNumber))
+                .Select(pr => new { Reference = pr.SeriesNumber, ClearingDate = pr.ClearedDate!.Value })
+                .ToListAsync(cancellationToken);
+            var checkVouchers = await _db.FilprideCheckVoucherHeaders
+                .Where(cv => cv.DcrDate != null && disbursementReferences.Contains(cv.CheckVoucherHeaderNo!))
+                .Select(cv => new { Reference = cv.CheckVoucherHeaderNo!, ClearingDate = cv.DcrDate!.Value })
+                .ToListAsync(cancellationToken);
+
+            return collectionReceipts
+                .Concat(provisionalReceipts)
+                .Concat(checkVouchers)
+                .ToDictionary(document => document.Reference, document => document.ClearingDate);
+        }
+
         public async Task<Dictionary<string, decimal>> GetBalanceSheetAccountBalancesAsync(DateOnly monthEnd, CancellationToken cancellationToken = default)
         {
             var signedEntries =

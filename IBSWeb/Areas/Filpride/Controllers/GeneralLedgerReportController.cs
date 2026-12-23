@@ -125,6 +125,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     return RedirectToAction(nameof(GeneralLedgerBook));
                 }
                 var supplierCategories = await GetSupplierCategoryLookupAsync(generalBooks, cancellationToken);
+                var clearingDates = await _unitOfWork.FilprideReport.GetClearingDatesAsync(generalBooks, cancellationToken);
                 var totalDebit = generalBooks.Sum(gb => gb.Debit);
                 var totalCredit = generalBooks.Sum(gb => gb.Credit);
 
@@ -162,9 +163,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 worksheet.Cells["J7"].Value = "Debit";
                 worksheet.Cells["K7"].Value = "Credit";
                 worksheet.Cells["L7"].Value = "Posted By";
+                worksheet.Cells["M7"].Value = "Clearing Date";
 
                 // Apply styling to the header row
-                using (var range = worksheet.Cells["A7:L7"])
+                using (var range = worksheet.Cells["A7:M7"])
                 {
                     range.Style.Font.Bold = true;
                     range.Style.Fill.PatternType = ExcelFillStyle.Solid;
@@ -193,8 +195,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     worksheet.Cells[row, 10].Value = gl.Debit;
                     worksheet.Cells[row, 11].Value = gl.Credit;
                     worksheet.Cells[row, 12].Value = gl.CreatedBy.ToUpper();
+                    worksheet.Cells[row, 13].Value = clearingDates.TryGetValue(gl.Reference, out var clearingDate) ? clearingDate : null;
 
                     worksheet.Cells[row, 1].Style.Numberformat.Format = "MMM/dd/yyyy";
+                    worksheet.Cells[row, 13].Style.Numberformat.Format = "MMM/dd/yyyy";
                     worksheet.Cells[row, 10].Style.Numberformat.Format = currencyFormat;
                     worksheet.Cells[row, 11].Style.Numberformat.Format = currencyFormat;
 
@@ -209,7 +213,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 worksheet.Cells[row, 11].Style.Numberformat.Format = currencyFormat;
 
                 // Apply style to subtotal row
-                using (var range = worksheet.Cells[row, 1, row, 12])
+                using (var range = worksheet.Cells[row, 1, row, 13])
                 {
                     range.Style.Font.Bold = true;
                     range.Style.Fill.PatternType = ExcelFillStyle.Solid;
@@ -301,6 +305,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 }
 
                 var supplierCategories = await GetSupplierCategoryLookupAsync(generalLedgerByAccountNo, cancellationToken);
+                var clearingDates = await _unitOfWork.FilprideReport.GetClearingDatesAsync(generalLedgerByAccountNo, cancellationToken);
                 var accountNumbers = generalLedgerByAccountNo
                     .Select(g => g.AccountNo)
                     .Where(a => !string.IsNullOrEmpty(a))
@@ -314,22 +319,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     .Where(a => !string.IsNullOrEmpty(a.AccountNumber))
                     .ToDictionary(a => a.AccountNumber!, a => a);
 
-                var previousPeriodEndDate = new DateOnly(
-                    dateFrom.Year,
-                    dateFrom.Month,
-                    1
-                ).AddDays(-1);
-                var glPeriodBalances = await _dbContext.FilprideGlPeriodBalances
-                    .IgnoreQueryFilters()
-                    .Include(g => g.Account)
-                    .Where(pb => accountNumbers.Contains(pb.Account.AccountNumber!) &&
-                                 pb.IsValid &&
-                                 pb.PeriodEndDate == previousPeriodEndDate)
-                    .ToListAsync(cancellationToken);
-
-                var beginningBalanceDictionary = glPeriodBalances
-                    .Where(pb => !string.IsNullOrEmpty(pb.Account.AccountNumber))
-                    .ToDictionary(pb => pb.Account.AccountNumber!, pb => pb.EndingBalance);
+                var beginningBalanceDictionary = await _unitOfWork.FilprideReport
+                    .GetBalanceSheetAccountBalancesAsync(dateFrom.AddDays(-1), cancellationToken);
 
                 using var package = new ExcelPackage();
                 var worksheet = package.Workbook.Worksheets.Add("GeneralLedger");
@@ -363,8 +354,9 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 worksheet.Cells["K7"].Value = "Credit";
                 worksheet.Cells["L7"].Value = "Month to Date";
                 worksheet.Cells["M7"].Value = "Running Balance";
+                worksheet.Cells["N7"].Value = "Clearing Date";
 
-                using (var range = worksheet.Cells["A7:M7"])
+                using (var range = worksheet.Cells["A7:N7"])
                 {
                     range.Style.Font.Bold = true;
                     range.Style.Fill.PatternType = ExcelFillStyle.Solid;
@@ -410,7 +402,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     worksheet.Cells[row, 13].Value = accountBeginningBalance;
                     worksheet.Cells[row, 13].Style.Numberformat.Format = currencyFormat;
 
-                    using (var range = worksheet.Cells[row, 1, row, 13])
+                    using (var range = worksheet.Cells[row, 1, row, 14])
                     {
                         range.Style.Font.Italic = true;
                         range.Style.Fill.PatternType = ExcelFillStyle.Solid;
@@ -453,6 +445,9 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         worksheet.Cells[row, 11].Value = journal.Credit;
                         worksheet.Cells[row, 12].Value = groupMtd;
                         worksheet.Cells[row, 13].Value = accountBalances[accountNo];
+                        worksheet.Cells[row, 14].Value = clearingDates.TryGetValue(journal.Reference, out var clearingDate)
+                            ? clearingDate.ToString("dd-MMM-yyyy")
+                            : null;
 
                         worksheet.Cells[row, 10].Style.Numberformat.Format = currencyFormat;
                         worksheet.Cells[row, 11].Style.Numberformat.Format = currencyFormat;
@@ -477,7 +472,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     worksheet.Cells[row, 12].Style.Numberformat.Format = currencyFormat;
                     worksheet.Cells[row, 13].Style.Numberformat.Format = currencyFormat;
 
-                    using (var range = worksheet.Cells[row, 1, row, 13])
+                    using (var range = worksheet.Cells[row, 1, row, 14])
                     {
                         range.Style.Font.Bold = true;
                         range.Style.Fill.PatternType = ExcelFillStyle.Solid;

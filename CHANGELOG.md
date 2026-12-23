@@ -6,6 +6,20 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 
 ---
 
+## [Unreleased]
+
+### Added
+- Add a Clearing Date column to the Filpride General Ledger by Transaction and by Account Number Excel exports, showing the cleared date of collection and provisional receipts and the DCR date of check vouchers. (MIS-253)
+
+### Changed
+- End each account in the Filpride Subsidiary Ledger Excel export with a reconciliation to the General Ledger: total of sub-accounts, entries without a sub-account as one line, and balance per GL. Accounts that have never used sub-accounts are left out when all accounts are generated. (MIS-254)
+
+### Fixed
+- Compute the Filpride Subsidiary Ledger beginning balances from the ledger and list sub-accounts that carry a balance without movement, so the running balance total agrees with the General Ledger. (MIS-254)
+- Compute the Filpride General Ledger by Account Number beginning balances from the ledger, and include entries posted earlier in the month in the beginning balance of both ledgers when Date From is not the first day of the month. (MIS-254)
+
+---
+
 ## [v5.7.4] - 2026-12-14
 
 ### Fixed
