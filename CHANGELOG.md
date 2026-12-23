@@ -10,13 +10,51 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 
 ### Added
 - Add a Clearing Date column to the Filpride General Ledger by Transaction and by Account Number Excel exports, showing the cleared date of collection and provisional receipts and the DCR date of check vouchers. (MIS-253)
+- Add hauler invoice number, date, and amount to Filpride delivery receipts, with an Edit Hauler Details page for receipts that are for invoicing or invoiced and a dashboard card counting receipts with missing hauler details.
+- Add a hauler document type (Documented or Undocumented) to Filpride delivery receipts, required when the delivery option is for pick up by hauler, including when changing the hauler or freight.
+- Show the service invoice total when creating or editing Filpride debit and credit memos.
+- Block a second submission of a form while the first is still loading, to prevent duplicate transactions.
+- Add automated tests for rounding, trade voucher, payee payment, and subsidiary ledger calculations, and a GitHub workflow that runs them on pushes and pull requests to `dev-branch` and `master`.
 
 ### Changed
 - End each account in the Filpride Subsidiary Ledger Excel export with a reconciliation to the General Ledger: total of sub-accounts, entries without a sub-account as one line, and balance per GL. Accounts that have never used sub-accounts are left out when all accounts are generated. (MIS-254)
+- Require POST requests with antiforgery tokens for actions that change records, such as post, unpost, approve, close, print tracking, deposit, and clearing. Direct links to these actions no longer work.
+- Restrict locking and unlocking of accounting periods to Admin users.
+- Group the fields of the Filpride customer, supplier, customer order slip, delivery receipt, sales invoice, collection receipt, provisional receipt, debit memo, credit memo, and check voucher forms into labeled sections.
+- Replace browser alert and confirmation popups with in-app dialogs, and explain why a list failed to load, such as an expired session, no connection, or no access.
+- Open the numeric keypad for amount, quantity, and TIN fields on touch devices and turn off browser autofill for them.
+- Improve accessibility with linked form labels, stronger color contrast, and keyboard navigation in the main menu.
+- Allow printing of Filpride documents only through the page's Print button, replacing the previous blocking of developer tools, right-click, and keyboard shortcuts.
+- Serve SweetAlert2, Select2, DataTables, and Bootstrap Icons from the application instead of external CDNs.
+- Total ledger entries in the database during month-end close instead of loading them into the application.
 
 ### Fixed
 - Compute the Filpride Subsidiary Ledger beginning balances from the ledger and list sub-accounts that carry a balance without movement, so the running balance total agrees with the General Ledger. (MIS-254)
 - Compute the Filpride General Ledger by Account Number beginning balances from the ledger, and include entries posted earlier in the month in the beginning balance of both ledgers when Date From is not the first day of the month. (MIS-254)
+- Reject conflicting simultaneous payment updates to sales and service invoices, receiving reports, delivery receipts, and check vouchers instead of overwriting the paid amounts.
+- Prevent simultaneous requests from posting, unposting, voiding, or canceling the same Filpride collection receipt more than once.
+- Apply multiple-invoice collection receipt payments to invoices that are already paid, so voiding the receipt no longer subtracts an amount that was never added, and determine invoice payment status with one rule for all collections.
+- Show a message when posting a Filpride collection receipt into a closed period.
+- Prevent non-trade check voucher payments from selecting fully paid invoices or exceeding the balance owed to the payee.
+- Apply and reverse non-trade check voucher payments across all of a payee's lines on an invoice, and keep other payments intact when a payment is edited, canceled, or voided.
+- List only purchase orders of the selected supplier with an unpaid receiving report balance in the Filpride trade check voucher forms, while keeping those already on the voucher being edited.
+- Take read-only values, such as addresses, TINs, quantities, prices, terms, and account names, from the saved records instead of the submitted form in Filpride customer order slips, sales invoices, and check vouchers, and reject sales invoices whose delivery receipt does not match the customer order slip, customer, and product.
+- Skip zero-amount VAT entries for delivery receipts, and skip adjustment entries when a cost, commission, or freight update does not change the amount.
+- Require December of the previous year to be closed before January can be closed.
+- Exclude voided and canceled delivery receipts from the month-start unlifted notification, and send it only to active users.
+- Stop with an error when the holiday service is unavailable, so the cost of money is not overcharged.
+- Sign out users as soon as an administrator deactivates their account, and prevent administrators from deactivating their own account when editing it.
+- Allow users to archive only their own notifications.
+
+### Removed
+- Remove the Grand Total row from the Filpride non-trade invoice, non-trade payment, and payroll invoice check voucher lists.
+- Remove the Filpride subsidiary ledger trade fuel, commissionee, and hauler/freight report pages with their Excel exports, and the old Trial Balance page, which had no menu links.
+- Remove unused PDF and text generation from the Filpride payable, receivable, financial, general ledger, and inventory reports. Their Excel exports are retained.
+- Remove unused collection receipt CSV import, batch posting, batch deposit, batch clearing, and series number generation actions.
+- Remove the unused delivery receipt creation lock and its notification response, the unused cache service, and the CsvHelper package.
+
+### Deployment
+- Apply the `AddedNewColumnsForHaulerDetailsInDeliveryReceiptTable`, `AddXminConcurrencyTokenToInvoices`, `AddXminConcurrencyTokenToPayables`, and `AddHaulerDocumentTypeToDeliveryReceipts` database migrations before using this version.
 
 ---
 
