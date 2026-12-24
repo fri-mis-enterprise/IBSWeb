@@ -8,6 +8,8 @@ namespace IBS.DataAccess.Repository.IRepository
 
         Task AddNotificationToMultipleUsersAsync(List<string> userIds, string message);
 
+        Task NotifyApproversAsync(string role, string document, CancellationToken cancellationToken = default);
+
         Task<List<UserNotification>> GetUserNotificationsAsync(string userId);
 
         Task<bool> MarkAsReadAsync(Guid userNotificationId, string userId);

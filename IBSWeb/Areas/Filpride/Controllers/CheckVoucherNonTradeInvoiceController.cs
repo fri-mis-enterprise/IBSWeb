@@ -680,6 +680,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 #endregion --Audit Trail Recording
 
+                await _unitOfWork.Notifications.NotifyApproversAsync("AccountingManager", $"Check voucher# {checkVoucherHeader.CheckVoucherHeaderNo}", cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
                 TempData["success"] = $"Check voucher invoicing #{checkVoucherHeader.CheckVoucherHeaderNo} created successfully.";
                 return RedirectToAction(nameof(Index), new { filterType = await GetCurrentFilterType() });
@@ -1296,6 +1297,12 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 #endregion --Audit Trail Recording
 
                 await _unitOfWork.SaveAsync(cancellationToken);
+
+                if (wasForPosting)
+                {
+                    await _unitOfWork.Notifications.NotifyApproversAsync("AccountingManager", $"Check voucher# {existingModel.CheckVoucherHeaderNo}", cancellationToken);
+                }
+
                 await transaction.CommitAsync(cancellationToken);
                 TempData["success"] = "Non-trade invoicing edited successfully";
                 return RedirectToAction(nameof(Index), new { filterType = await GetCurrentFilterType() });

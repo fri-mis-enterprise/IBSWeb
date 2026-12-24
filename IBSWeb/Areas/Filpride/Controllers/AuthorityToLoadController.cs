@@ -241,6 +241,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 await _unitOfWork.FilprideAuthorityToLoad.AddAsync(model, cancellationToken);
 
                 var bookDetails = new List<FilprideBookAtlDetail>();
+                var cosForApproval = new List<string>();
 
                 foreach (var details in viewModel.SelectedCosDetails)
                 {
@@ -278,7 +279,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         appointedSupplier.CustomerOrderSlip!.IsCosAtlFinalized = true;
                     }
 
-                    appointedSupplier.CustomerOrderSlip!.Status = nameof(CosStatus.ForApprovalOfOM);
+                    if (appointedSupplier.CustomerOrderSlip!.Status != nameof(CosStatus.ForApprovalOfOM))
+                    {
+                        appointedSupplier.CustomerOrderSlip.Status = nameof(CosStatus.ForApprovalOfOM);
+                        cosForApproval.Add(appointedSupplier.CustomerOrderSlip.CustomerOrderSlipNo);
+                    }
                 }
 
                 var selectedSupplierNames = await _dbContext.FilprideSuppliers
@@ -298,6 +303,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 FilprideAuditTrail auditTrailBook = new(model.CreatedBy, $"Create new atl# {model.AuthorityToLoadNo}", "Authority To Load");
                 await _unitOfWork.FilprideAuditTrail.AddAsync(auditTrailBook, cancellationToken);
+
+                foreach (var cosNo in cosForApproval)
+                {
+                    await _unitOfWork.Notifications.NotifyApproversAsync("OperationManager", $"Customer order slip# {cosNo}", cancellationToken);
+                }
 
                 TempData["success"] = $"ATL# {model.AuthorityToLoadNo} booked successfully.";
                 await transaction.CommitAsync(cancellationToken);
@@ -711,6 +721,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 viewModel.CurrentUser = GetUserFullName();
 
                 var bookDetails = new List<FilprideBookAtlDetail>();
+                var cosForApproval = new List<string>();
 
                 foreach (var details in viewModel.SelectedCosDetails)
                 {
@@ -746,7 +757,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         appointedSupplier.CustomerOrderSlip!.IsCosAtlFinalized = true;
                     }
 
-                    appointedSupplier.CustomerOrderSlip!.Status = nameof(CosStatus.ForApprovalOfOM);
+                    if (appointedSupplier.CustomerOrderSlip!.Status != nameof(CosStatus.ForApprovalOfOM))
+                    {
+                        appointedSupplier.CustomerOrderSlip.Status = nameof(CosStatus.ForApprovalOfOM);
+                        cosForApproval.Add(appointedSupplier.CustomerOrderSlip.CustomerOrderSlipNo);
+                    }
                 }
 
                 var selectedSupplierNames = await _dbContext.FilprideSuppliers
@@ -766,6 +781,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 FilprideAuditTrail auditTrailBook = new(viewModel.CurrentUser, $"Edited atl# {atl.AuthorityToLoadNo}", "Authority To Load");
                 await _unitOfWork.FilprideAuditTrail.AddAsync(auditTrailBook, cancellationToken);
+
+                foreach (var cosNo in cosForApproval)
+                {
+                    await _unitOfWork.Notifications.NotifyApproversAsync("OperationManager", $"Customer order slip# {cosNo}", cancellationToken);
+                }
 
                 TempData["success"] = $"ATL# {atl.AuthorityToLoadNo} updated successfully.";
                 await transaction.CommitAsync(cancellationToken);

@@ -395,6 +395,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 FilprideAuditTrail auditTrailBook = new(model.CreatedBy!, $"Create new customer order slip# {model.CustomerOrderSlipNo}", "Customer Order Slip");
                 await _unitOfWork.FilprideAuditTrail.AddAsync(auditTrailBook, cancellationToken);
+                await _unitOfWork.Notifications.NotifyApproversAsync("MarketingSupervisor", $"Customer order slip# {model.CustomerOrderSlipNo}", cancellationToken);
 
                 await ApplyStorageChanges(filesToUpload, [] );
                 await transaction.CommitAsync(cancellationToken);
@@ -711,6 +712,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                     if (needsReapproval)
                     {
+                        if (existingRecord.Status != nameof(CosStatus.ForApprovalOfMarketing))
+                        {
+                            await _unitOfWork.Notifications.NotifyApproversAsync("MarketingSupervisor", $"Customer order slip# {existingRecord.CustomerOrderSlipNo}", cancellationToken);
+                        }
+
                         existingRecord.Status = nameof(CosStatus.ForApprovalOfMarketing);
                         existingRecord.PickUpPointId = null;
                         existingRecord.Depot = string.Empty;
@@ -1070,6 +1076,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 FilprideAuditTrail auditTrailBook = new(GetUserFullName(), $"Approved customer order slip# {existingRecord.CustomerOrderSlipNo}", "Customer Order Slip");
                 await _unitOfWork.FilprideAuditTrail.AddAsync(auditTrailBook, cancellationToken);
+                await _unitOfWork.Notifications.NotifyApproversAsync("FinanceManager", $"Customer order slip# {existingRecord.CustomerOrderSlipNo}", cancellationToken);
 
                 await transaction.CommitAsync(cancellationToken);
                 TempData["success"] = $"Customer Order Slip has been successfully approved by the Operations Manager. \n\n {message}";
@@ -1181,6 +1188,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 FilprideAuditTrail auditTrailBook = new(GetUserFullName(), $"Approved customer order slip# {existingRecord.CustomerOrderSlipNo}", "Customer Order Slip");
                 await _unitOfWork.FilprideAuditTrail.AddAsync(auditTrailBook, cancellationToken);
+                await _unitOfWork.Notifications.NotifyApproversAsync("CncManager", $"Customer order slip# {existingRecord.CustomerOrderSlipNo}", cancellationToken);
 
                 TempData["success"] = "Customer order slip approved by marketing successfully.";
                 await transaction.CommitAsync(cancellationToken);

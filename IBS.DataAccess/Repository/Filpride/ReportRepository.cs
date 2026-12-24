@@ -141,22 +141,6 @@ namespace IBS.DataAccess.Repository.Filpride
             return receivingReport;
         }
 
-        public async Task<List<FilprideAuditTrail>> GetAuditTrails(DateOnly dateFrom, DateOnly dateTo)
-        {
-            if (dateFrom > dateTo)
-            {
-                throw new ArgumentException("Date From must not be greater than Date To!");
-            }
-
-            var auditTrailBooks = await _db
-                .FilprideAuditTrails
-                .Where(a => DateOnly.FromDateTime(a.Date) >= dateFrom && DateOnly.FromDateTime(a.Date) <= dateTo)
-                .OrderBy(a => a.Date)
-                .ToListAsync();
-
-            return auditTrailBooks;
-        }
-
         public async Task<List<FilprideCustomerOrderSlip>> GetCosUnservedVolume(DateOnly dateFrom, DateOnly dateTo)
         {
             if (dateFrom > dateTo)

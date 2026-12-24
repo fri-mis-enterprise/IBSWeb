@@ -375,6 +375,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 #endregion --Audit Trail Recording
 
                 await _dbContext.SaveChangesAsync(cancellationToken);
+                await _unitOfWork.Notifications.NotifyApproversAsync("AccountingManager", $"Journal voucher# {model.JournalVoucherHeaderNo}", cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
                 TempData["success"] = $"Journal voucher # {model.JournalVoucherHeaderNo} created successfully";
 
@@ -1986,6 +1987,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 #endregion --Audit Trail Recording
 
                 await _dbContext.SaveChangesAsync(cancellationToken);
+                await _unitOfWork.Notifications.NotifyApproversAsync("ManagementAccountingManager", $"Journal voucher# {model.JournalVoucherHeaderNo}", cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
                 TempData["success"] = $"Journal voucher # {model.JournalVoucherHeaderNo} created successfully";
 
@@ -2138,6 +2140,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 var expenseTitle = string.Join(" ", viewModel.Details.First(d => d.Debit > 0).AccountTitle.Split(' ').Skip(1));
                 var particulars = $"Accrual of '{expenseTitle}' for the month of {viewModel.TransactionDate:MMM yyyy}.";
+                var wasForApproval = existingHeaderModel.Status == nameof(JvStatus.ForApproval);
 
                 existingHeaderModel.Date = viewModel.TransactionDate;
                 existingHeaderModel.References = viewModel.References;
@@ -2193,6 +2196,12 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 #endregion --Audit Trail Recording
 
                 await _dbContext.SaveChangesAsync(cancellationToken);
+
+                if (!wasForApproval)
+                {
+                    await _unitOfWork.Notifications.NotifyApproversAsync("ManagementAccountingManager", $"Journal voucher# {existingHeaderModel.JournalVoucherHeaderNo}", cancellationToken);
+                }
+
                 await transaction.CommitAsync(cancellationToken);
                 TempData["success"] = "Journal Voucher edited successfully";
                 return RedirectToAction(nameof(Index), new { filterType = await GetCurrentFilterType() });
@@ -2429,6 +2438,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 #endregion --Audit Trail Recording
 
                 await _dbContext.SaveChangesAsync(cancellationToken);
+                await _unitOfWork.Notifications.NotifyApproversAsync("ManagementAccountingManager", $"Journal voucher# {model.JournalVoucherHeaderNo}", cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
                 TempData["success"] = $"Journal voucher # {model.JournalVoucherHeaderNo} created successfully";
 
@@ -2839,6 +2849,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 #endregion --Audit Trail Recording
 
                 await _dbContext.SaveChangesAsync(cancellationToken);
+                await _unitOfWork.Notifications.NotifyApproversAsync("ManagementAccountingManager", $"Journal voucher# {model.JournalVoucherHeaderNo}", cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
                 TempData["success"] = $"Journal voucher # {model.JournalVoucherHeaderNo} created successfully";
 

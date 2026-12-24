@@ -642,6 +642,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 await _unitOfWork.SaveAsync(cancellationToken);
 
+                if (model.Status == nameof(CosStatus.ForApprovalOfOM))
+                {
+                    await _unitOfWork.Notifications.NotifyApproversAsync("OperationManager", $"Delivery receipt# {model.DeliveryReceiptNo}", cancellationToken);
+                }
+
                 await transaction.CommitAsync(cancellationToken);
 
                 TempData["success"] = $"Delivery receipt #{model.DeliveryReceiptNo} created successfully.";
@@ -841,6 +846,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 existingRecord.HaulerDocumentType = viewModel.HaulerDocumentType;
                 existingRecord.CwtPercent = customer.CwtPercent;
                 existingRecord.CwvPercent = customer.CwVatPercent;
+                var wasForApproval = existingRecord.Status == nameof(CosStatus.ForApprovalOfOM);
                 existingRecord.Status = await ResolveDeliveryReceiptStatusAsync(normalizedDetails, viewModel.Freight, cancellationToken);
                 existingRecord.EditedBy = viewModel.CurrentUser;
                 existingRecord.EditedDate = DateTimeHelper.GetCurrentPhilippineTime();
@@ -852,6 +858,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 await _unitOfWork.FilprideAuditTrail.AddAsync(auditTrailBook, cancellationToken);
 
                 await _unitOfWork.SaveAsync(cancellationToken);
+
+                if (!wasForApproval && existingRecord.Status == nameof(CosStatus.ForApprovalOfOM))
+                {
+                    await _unitOfWork.Notifications.NotifyApproversAsync("OperationManager", $"Delivery receipt# {existingRecord.DeliveryReceiptNo}", cancellationToken);
+                }
 
                 await transaction.CommitAsync(cancellationToken);
 

@@ -644,7 +644,7 @@
                         <p>
                             Each card shows how many records wait at that step. Select a card to open them. Approvers also see
                             <strong>Priority Approvals</strong>. Your own waiting records are under <strong>My Pending Items</strong>. The bell at the
-                            top opens your notifications.
+                            top opens your notifications. If you are an approver, it also tells you when a record starts waiting for you.
                         </p>
                     </div>
                 </details>
@@ -725,6 +725,13 @@
                                 <li><strong>New user, password reset, deactivate:</strong> Master File &gt; <a asp-area="Admin" asp-controller="User" asp-action="Index">User</a></li>
                                 <li><strong>Pages a department can open:</strong> Master File &gt; <a asp-area="Filpride" asp-controller="DepartmentAccessConfiguration" asp-action="Index">Department Access</a></li>
                             </ul>
+                        </div>
+                    </details>
+
+                    <details id="audit-trail" data-help>
+                        <summary>See who created, changed or approved a record</summary>
+                        <div>
+                            <p>Open Utility &gt; <a asp-area="Admin" asp-controller="AuditTrail" asp-action="Index">Audit Trail</a>. Choose the dates, then search for a user, a document number, or both. It starts with the last 7 days.</p>
                         </div>
                     </details>
 

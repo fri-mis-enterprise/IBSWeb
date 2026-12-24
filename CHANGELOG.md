@@ -9,6 +9,8 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 ## [Unreleased]
 
 ### Added
+- Add an Audit Trail page for Admin users under Utility, showing who did what and when, with filters by date and document type and a search by user, document number, or activity.
+- Notify the assigned approver when a Filpride customer order slip, delivery receipt, debit or credit memo, non-trade invoice, or journal voucher starts waiting for approval.
 - Add a printable Statement of Account for a Filpride customer, listing unpaid sales and service invoices as of a chosen date with payments, adjustments, balances, days overdue, and totals by age.
 - Add a searchable Help page, opened from the main menu, Home, and the Access denied page, that shows users where each task is done, when it is available, who approves it, and why an option can be missing.
 - Add a Clearing Date column to the Filpride General Ledger by Transaction and by Account Number Excel exports, showing the cleared date of collection and provisional receipts and the DCR date of check vouchers. (MIS-253)
