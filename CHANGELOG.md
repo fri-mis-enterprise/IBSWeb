@@ -9,7 +9,7 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 ## [Unreleased]
 
 ### Added
-- Add a searchable Help page, opened from the main menu, that shows users where each task is done, when it is available, who approves it, and why an option can be missing.
+- Add a searchable Help page, opened from the main menu, Home, and the Access denied page, that shows users where each task is done, when it is available, who approves it, and why an option can be missing.
 - Add a Clearing Date column to the Filpride General Ledger by Transaction and by Account Number Excel exports, showing the cleared date of collection and provisional receipts and the DCR date of check vouchers. (MIS-253)
 - Add hauler invoice number, date, and amount to Filpride delivery receipts, with an Edit Hauler Details page for receipts that are for invoicing or invoiced and a dashboard card counting receipts with missing hauler details.
 - Add a hauler document type (Documented or Undocumented) to Filpride delivery receipts, required when the delivery option is for pick up by hauler, including when changing the hauler or freight.
