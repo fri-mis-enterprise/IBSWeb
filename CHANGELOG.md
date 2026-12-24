@@ -9,6 +9,7 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 ## [Unreleased]
 
 ### Added
+- Add a printable Statement of Account for a Filpride customer, listing unpaid sales and service invoices as of a chosen date with payments, adjustments, balances, days overdue, and totals by age.
 - Add a searchable Help page, opened from the main menu, Home, and the Access denied page, that shows users where each task is done, when it is available, who approves it, and why an option can be missing.
 - Add a Clearing Date column to the Filpride General Ledger by Transaction and by Account Number Excel exports, showing the cleared date of collection and provisional receipts and the DCR date of check vouchers. (MIS-253)
 - Add hauler invoice number, date, and amount to Filpride delivery receipts, with an Edit Hauler Details page for receipts that are for invoicing or invoiced and a dashboard card counting receipts with missing hauler details.
@@ -30,6 +31,7 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 - Total ledger entries in the database during month-end close instead of loading them into the application.
 
 ### Fixed
+- Include partly paid invoices and service invoices in the Filpride Aging report, age only the unpaid balance, and compute balances as of the chosen date. The unused date range is replaced by As of Date and an optional Invoices Dated From, which starts at the date of the beginning balance invoices so older invoices are not counted twice.
 - Compute the Filpride Subsidiary Ledger beginning balances from the ledger and list sub-accounts that carry a balance without movement, so the running balance total agrees with the General Ledger. (MIS-254)
 - Compute the Filpride General Ledger by Account Number beginning balances from the ledger, and include entries posted earlier in the month in the beginning balance of both ledgers when Date From is not the first day of the month. (MIS-254)
 - Reject conflicting simultaneous payment updates to sales and service invoices, receiving reports, delivery receipts, and check vouchers instead of overwriting the paid amounts.

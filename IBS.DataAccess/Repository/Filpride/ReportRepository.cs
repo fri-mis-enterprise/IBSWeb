@@ -6,6 +6,7 @@ using IBS.Models.Filpride.Books;
 using IBS.Models.Filpride.Integrated;
 using IBS.Models.Enums;
 using IBS.Models.Filpride.ViewModels;
+using IBS.Utility.Constants;
 using Microsoft.EntityFrameworkCore;
 
 namespace IBS.DataAccess.Repository.Filpride
@@ -634,6 +635,126 @@ namespace IBS.DataAccess.Repository.Filpride
             return salesInvoices.OrderBy(rr => rr.TransactionDate).ToList();
         }
 
+        public async Task<DateOnly?> GetBeginningReceivablesDateAsync(CancellationToken cancellationToken = default)
+        {
+            return await _db.FilprideSalesInvoices
+                .Where(si => si.PostedBy != null && si.SalesInvoiceNo!.StartsWith("SIBEG"))
+                .MaxAsync(si => (DateOnly?)si.TransactionDate, cancellationToken);
+        }
+
+        public async Task<List<OpenReceivableViewModel>> GetOpenReceivablesAsync(DateOnly asOf, DateOnly? invoicesFrom = null, int? customerId = null, CancellationToken cancellationToken = default)
+        {
+            if (invoicesFrom > asOf)
+            {
+                throw new ArgumentException("Invoices Dated From must not be later than the As of Date!");
+            }
+
+            // Invoices keep only their latest totals, so collections and memos dated after the as-of date are taken back out.
+            var laterCollections = await _db.FilprideCollectionReceiptDetails
+                .Where(detail => detail.FilprideCollectionReceipt!.TransactionDate > asOf
+                                 && detail.FilprideCollectionReceipt.Status != nameof(CollectionReceiptStatus.Canceled)
+                                 && detail.FilprideCollectionReceipt.Status != nameof(CollectionReceiptStatus.Voided))
+                .GroupBy(detail => detail.InvoiceNo)
+                .Select(group => new { InvoiceNo = group.Key, Amount = group.Sum(detail => detail.Amount) })
+                .ToDictionaryAsync(collection => collection.InvoiceNo, collection => collection.Amount, cancellationToken);
+
+            var laterDebitMemos = await _db.FilprideDebitMemos
+                .Where(dm => dm.TransactionDate > asOf && dm.Status == nameof(DmCmStatus.Posted))
+                .Select(dm => new
+                {
+                    InvoiceNo = dm.SalesInvoice != null ? dm.SalesInvoice.SalesInvoiceNo! : dm.ServiceInvoice!.ServiceInvoiceNo,
+                    Amount = dm.DebitAmount
+                })
+                .ToListAsync(cancellationToken);
+            var laterCreditMemos = await _db.FilprideCreditMemos
+                .Where(cm => cm.TransactionDate > asOf && cm.Status == nameof(DmCmStatus.Posted))
+                .Select(cm => new
+                {
+                    InvoiceNo = cm.SalesInvoice != null ? cm.SalesInvoice.SalesInvoiceNo! : cm.ServiceInvoice!.ServiceInvoiceNo,
+                    Amount = -Math.Abs(cm.CreditAmount)
+                })
+                .ToListAsync(cancellationToken);
+            var laterMemos = laterDebitMemos
+                .Concat(laterCreditMemos)
+                .GroupBy(memo => memo.InvoiceNo)
+                .ToDictionary(group => group.Key, group => group.Sum(memo => memo.Amount));
+
+            var invoiceNosWithLaterActivity = laterCollections.Keys.Union(laterMemos.Keys).ToList();
+
+            // An invoice flagged as paid without a paid amount has no collection on record, so it is not reported as open.
+            var salesInvoices = await _db.FilprideSalesInvoices
+                .Where(si => si.PostedBy != null
+                             && si.TransactionDate <= asOf
+                             && (invoicesFrom == null || si.TransactionDate >= invoicesFrom)
+                             && (customerId == null || si.CustomerId == customerId)
+                             && (!si.IsPaid || si.AmountPaid > 0m)
+                             && (si.Amount - si.Discount + si.DebitAmount - si.CreditAmount - si.AmountPaid > 0m
+                                 || invoiceNosWithLaterActivity.Contains(si.SalesInvoiceNo!)))
+                .Select(si => new OpenReceivableViewModel
+                {
+                    AsOf = asOf,
+                    CustomerName = si.CustomerOrderSlip != null ? si.CustomerOrderSlip.CustomerName : si.Customer!.CustomerName,
+                    CustomerType = si.CustomerOrderSlip != null ? si.CustomerOrderSlip.CustomerType : si.Customer!.CustomerType,
+                    Terms = si.Terms,
+                    IsWithholding = si.Customer!.WithHoldingTax,
+                    VatType = si.CustomerOrderSlip != null ? si.CustomerOrderSlip.VatType : SD.VatType_Vatable,
+                    EwtPercent = si.CustomerOrderSlip != null && !si.CustomerOrderSlip.HasEWT
+                        ? 0m
+                        : si.DeliveryReceipt != null ? si.DeliveryReceipt.CwtPercent : 0.0100m,
+                    RetentionRate = si.Customer.RetentionRate ?? 0m,
+                    InvoiceDate = si.TransactionDate,
+                    DueDate = si.DueDate,
+                    InvoiceNo = si.SalesInvoiceNo!,
+                    DeliveryReceiptNo = si.DeliveryReceipt != null ? si.DeliveryReceipt.DeliveryReceiptNo : null,
+                    Amount = si.Amount,
+                    Discount = si.Discount,
+                    MemoAmount = si.DebitAmount - si.CreditAmount,
+                    AmountPaid = si.AmountPaid
+                })
+                .ToListAsync(cancellationToken);
+
+            var serviceInvoices = await _db.FilprideServiceInvoices
+                .Where(sv => sv.PostedBy != null
+                             && sv.Period <= asOf
+                             && (invoicesFrom == null || sv.Period >= invoicesFrom)
+                             && (customerId == null || sv.CustomerId == customerId)
+                             && (!sv.IsPaid || sv.AmountPaid > 0m)
+                             && (sv.Total - sv.Discount + sv.DebitAmount - sv.CreditAmount - sv.AmountPaid > 0m
+                                 || invoiceNosWithLaterActivity.Contains(sv.ServiceInvoiceNo)))
+                .Select(sv => new OpenReceivableViewModel
+                {
+                    AsOf = asOf,
+                    CustomerName = sv.CustomerName,
+                    CustomerType = sv.Customer!.CustomerType,
+                    IsWithholding = sv.HasEwt,
+                    VatType = sv.VatType,
+                    EwtPercent = sv.HasEwt ? sv.ServicePercent / 100m : 0m,
+                    RetentionRate = sv.Customer.RetentionRate ?? 0m,
+                    InvoiceDate = sv.Period,
+                    DueDate = sv.DueDate,
+                    InvoiceNo = sv.ServiceInvoiceNo,
+                    DeliveryReceiptNo = sv.DeliveryReceipt != null ? sv.DeliveryReceipt.DeliveryReceiptNo : null,
+                    Amount = sv.Total,
+                    Discount = sv.Discount,
+                    MemoAmount = sv.DebitAmount - sv.CreditAmount,
+                    AmountPaid = sv.AmountPaid
+                })
+                .ToListAsync(cancellationToken);
+
+            var invoices = salesInvoices.Concat(serviceInvoices).ToList();
+
+            foreach (var invoice in invoices)
+            {
+                invoice.AmountPaid -= laterCollections.GetValueOrDefault(invoice.InvoiceNo);
+                invoice.MemoAmount -= laterMemos.GetValueOrDefault(invoice.InvoiceNo);
+            }
+
+            return invoices
+                .Where(invoice => invoice.Balance > 0m)
+                .OrderBy(invoice => invoice.InvoiceDate)
+                .ThenBy(invoice => invoice.InvoiceNo)
+                .ToList();
+        }
 
         public async Task<List<FilprideJournalVoucherDetail>> GetJournalVoucherReport(DateOnly dateFrom,
             DateOnly dateTo, string statusFilter = "ValidOnly", CancellationToken cancellationToken = default)

@@ -1,0 +1,54 @@
+@model ViewModelBook
+
+@{
+    ViewData["Title"] = "Accounts Receivable Report - Statement of Account";
+}
+
+<div class="card shadow border-0 mt-4">
+    <div class="card-header bg-secondary bg-gradient ml-0 py-3">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="text-white py-2">@ViewData["Title"]</h2>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <form method="get" asp-action="StatementOfAccountPreview" target="_blank">
+            <div class="row">
+                <div class="mb-3">
+                    <label asp-for="CustomerId" class="control-label"></label>
+                    <select asp-for="CustomerId" asp-items="@Model.CustomerList" class="form-select js-select2" style="width:100%" required>
+                        <option value=""></option>
+                    </select>
+                    <span asp-validation-for="CustomerId" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="DateTo" class="control-label">As of Date</label>
+                    <input type="date" asp-for="DateTo" class="form-control" value="@DateTimeHelper.GetCurrentPhilippineTime().ToString("yyyy-MM-dd")" required />
+                    <span asp-validation-for="DateTo" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="InvoicesFrom" class="control-label">
+                        Invoices Dated From <small class="text-muted">(optional)</small>
+                    </label>
+                    <input type="date" asp-for="InvoicesFrom" class="form-control" value="@Model.InvoicesFrom?.ToString("yyyy-MM-dd")" aria-describedby="InvoicesFromHelp" />
+                    <span asp-validation-for="InvoicesFrom" class="text-danger"></span>
+                    <div id="InvoicesFromHelp" class="form-text text-muted">
+                        Older unpaid invoices are already part of the beginning balance invoices (SIBEG), so including both counts them twice. Leave empty to include all unpaid invoices.
+                    </div>
+                </div>
+                <div class="row pt-2">
+                    <div class="col-6 col-md-3">
+                        <button type="submit" class="btn btn-primary form-control"><i class="bi bi-file-text"></i> Preview</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
