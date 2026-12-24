@@ -61,6 +61,10 @@
                 <div class="mnav-list"></div>
             </div>
             <div class="mnav-drawer-footer">
+                <a class="mm-item" asp-area="User" asp-controller="Help" asp-action="Index">
+                    <span class="material-symbols-outlined">help</span>
+                    <span>Help</span>
+                </a>
                 <a class="mm-item" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">
                     <span class="material-symbols-outlined">password</span>
                     <span>Change Password</span>
@@ -749,6 +753,14 @@
                 <input class="mnav-search" id="mnav-search-input" type="search" placeholder="Press / to search..." aria-label="Search" />
             </div>
 
+            @* The extra Admin menus leave no room for this icon; Admins open Help from the user menu. *@
+            @if (!User.IsInRole("Admin"))
+            {
+                <a asp-area="User" asp-controller="Help" asp-action="Index" class="mnav-icon-btn" title="Help" aria-label="Help">
+                    <span class="material-symbols-outlined">help</span>
+                </a>
+            }
+
             <!-- SignalR Notification Bell -->
             <a href="@Url.Action("Index", "Notification", new { area = "User" })" class="mnav-icon-btn position-relative" title="Notifications" aria-label="Notifications" data-search-ignore>
                 <span class="material-symbols-outlined">notifications</span>
@@ -771,6 +783,11 @@
                         </div>
                     </div>
                     <div class="mnav-dropdown-divider"></div>
+
+                    <a class="mnav-dropdown-item" asp-area="User" asp-controller="Help" asp-action="Index">
+                        <span class="material-symbols-outlined">help</span>
+                        <span>Help</span>
+                    </a>
 
                     <a class="mnav-dropdown-item" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">
                         <span class="material-symbols-outlined">password</span>

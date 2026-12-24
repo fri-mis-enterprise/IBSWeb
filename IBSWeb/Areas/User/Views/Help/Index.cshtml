@@ -1,0 +1,786 @@
+@{
+    ViewData["Title"] = "Help";
+}
+
+<style>
+    .help-page details {
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .help-page summary {
+        cursor: pointer;
+        font-weight: 600;
+        padding: 0.75rem 1rem;
+    }
+
+    .help-page details > div {
+        padding: 0 1rem 0.5rem;
+    }
+
+    .help-page section,
+    .help-page details {
+        scroll-margin-top: calc(var(--mnav-height) + 1rem);
+    }
+</style>
+
+<div class="container-fluid mt-4 help-page">
+    <div class="d-flex justify-content-between align-items-center bg-secondary p-3 rounded shadow">
+        <h2 class="text-white m-0">@ViewData["Title"]</h2>
+    </div>
+
+    <div class="card shadow border-0 mt-3">
+        <div class="card-body p-3">
+            <label for="helpFilter" class="fw-semibold mb-1">What do you need help with?</label>
+            <input type="search" id="helpFilter" class="form-control" placeholder="Example: lifting date, unpost, check voucher" autocomplete="off">
+            <p id="helpNoMatch" class="text-muted mt-2 mb-0" role="status"></p>
+
+            <nav class="d-flex flex-wrap gap-3 mt-3" aria-label="Help sections">
+                <a href="#where">Where do I...?</a>
+                <a href="#why">Why can't I...?</a>
+                <a href="#approvals">Who approves what</a>
+                <a href="#sales">Sales and collection</a>
+                <a href="#purchases">Purchases and payment</a>
+                <a href="#general">Lists, reports and forms</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a href="#admin">Admin tasks</a>
+                }
+            </nav>
+
+            <section id="where" class="mt-4">
+                <h3 class="h4">Where do I...?</h3>
+                <p>
+                    <strong>&#8943;</strong> is the Actions button on each row of a list. <strong>Preview</strong> is inside it.
+                    Post, Unpost, Approve and Print are on the Preview page. If the menu bar is not shown on your screen, select the
+                    menu button (three lines) at the top.
+                </p>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="bg-light">
+                            <tr>
+                                <th scope="col">I want to</th>
+                                <th scope="col">Go to</th>
+                                <th scope="col">Then</th>
+                                <th scope="col">When it is available</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr data-help>
+                                <td>Create a customer order (COS)</td>
+                                <td>A. Receivable &gt; <a asp-area="Filpride" asp-controller="CustomerOrderSlip" asp-action="Index">Customer Order Slip</a></td>
+                                <td>New Order</td>
+                                <td>Any time. Attach at least one file. <a href="#cos">Steps</a></td>
+                            </tr>
+                            <tr data-help>
+                                <td>Choose the supplier and PO for a COS</td>
+                                <td>A. Receivable &gt; <a asp-area="Filpride" asp-controller="CustomerOrderSlip" asp-action="Index">Customer Order Slip</a></td>
+                                <td>&#8943; &gt; Appoint Supplier</td>
+                                <td>After Marketing and CNC approve the COS (status Created)</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Change the price of a COS</td>
+                                <td>A. Receivable &gt; <a asp-area="Filpride" asp-controller="CustomerOrderSlip" asp-action="Index">Customer Order Slip</a></td>
+                                <td>&#8943; &gt; Change Price</td>
+                                <td>After a delivery receipt is created, one time only, and only for customers that require price adjustment. Prepare the new price, reference number and attachment.</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Book an Authority To Load (ATL)</td>
+                                <td>A. Payable &gt; <a asp-area="Filpride" asp-controller="AuthorityToLoad" asp-action="Index">Authority To Load</a></td>
+                                <td>Book</td>
+                                <td>After a supplier is appointed (COS status For ATL Booking)</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Extend an ATL</td>
+                                <td>A. Payable &gt; <a asp-area="Filpride" asp-controller="AuthorityToLoad" asp-action="Index">Authority To Load</a></td>
+                                <td>&#8943; &gt; Update Valid Until</td>
+                                <td>An ATL is first valid until 4 days after its booking date</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Create a delivery receipt (DR)</td>
+                                <td>A. Receivable &gt; <a asp-area="Filpride" asp-controller="DeliveryReceipt" asp-action="Index">Delivery Receipt</a></td>
+                                <td>New Delivery</td>
+                                <td>When the COS is For DR and still has a balance. <a href="#dr">Steps</a></td>
+                            </tr>
+                            <tr data-help>
+                                <td>Record the lifting date</td>
+                                <td>A. Receivable &gt; <a asp-area="Filpride" asp-controller="DeliveryReceipt" asp-action="Index">Delivery Receipt</a></td>
+                                <td>&#8943; &gt; Record Lifting Date</td>
+                                <td>While the DR has no receiving report. This creates and posts the receiving report for you.</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Mark a DR as delivered</td>
+                                <td>A. Receivable &gt; <a asp-area="Filpride" asp-controller="DeliveryReceipt" asp-action="Index">Delivery Receipt</a></td>
+                                <td>&#8943; &gt; Mark As Delivered</td>
+                                <td>Within 2 days of the delivery. Older dates need an Admin.</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Enter the hauler's invoice number, date and amount</td>
+                                <td>A. Receivable &gt; <a asp-area="Filpride" asp-controller="DeliveryReceipt" asp-action="Index">Delivery Receipt</a></td>
+                                <td>&#8943; &gt; Edit</td>
+                                <td>After the DR is delivered</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Bill a customer for a delivery</td>
+                                <td>A. Receivable &gt; <a asp-area="Filpride" asp-controller="SalesInvoice" asp-action="Index">Sales Invoice</a></td>
+                                <td>New Invoice</td>
+                                <td>After the DR is delivered (status For Invoicing). <a href="#invoice">Steps</a></td>
+                            </tr>
+                            <tr data-help>
+                                <td>Bill a customer for a service</td>
+                                <td>A. Receivable &gt; <a asp-area="Filpride" asp-controller="ServiceInvoice" asp-action="Index">Service Invoice</a></td>
+                                <td>New Invoice</td>
+                                <td>Any time</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Record a payment from a customer</td>
+                                <td>
+                                    A. Receivable &gt; Collection Receipt &gt;
+                                    <a asp-area="Filpride" asp-controller="CollectionReceipt" asp-action="Index">For Sales</a> or
+                                    <a asp-area="Filpride" asp-controller="CollectionReceipt" asp-action="ServiceInvoiceIndex">For Service</a>
+                                </td>
+                                <td>New Receipt &gt; Single Invoice or Multiple Invoice</td>
+                                <td>After the invoice is posted and while it has a balance. <a href="#collection">Steps</a></td>
+                            </tr>
+                            <tr data-help>
+                                <td>Record a deposit or clearing date for a collection</td>
+                                <td>
+                                    A. Receivable &gt; Collection Receipt &gt;
+                                    <a asp-area="Filpride" asp-controller="CollectionReceipt" asp-action="Index">For Sales</a> or
+                                    <a asp-area="Filpride" asp-controller="CollectionReceipt" asp-action="ServiceInvoiceIndex">For Service</a>
+                                </td>
+                                <td>&#8943; &gt; Add Deposit Info, then &#8943; &gt; Apply Clearing Date</td>
+                                <td>Deposit after posting. Clearing after deposit.</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Create a provisional receipt</td>
+                                <td>A. Receivable &gt; <a asp-area="Filpride" asp-controller="ProvisionalReceipt" asp-action="Index">Provisional Receipt</a></td>
+                                <td>New Receipt</td>
+                                <td>Any time. Deposit and clearing work like a collection receipt.</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Increase or reduce a posted invoice</td>
+                                <td>
+                                    A. Receivable &gt;
+                                    <a asp-area="Filpride" asp-controller="DebitMemo" asp-action="Index">Debit Memo</a> or
+                                    <a asp-area="Filpride" asp-controller="CreditMemo" asp-action="Index">Credit Memo</a>
+                                </td>
+                                <td>New Memo</td>
+                                <td>After the invoice is posted. <a href="#memo">Steps</a></td>
+                            </tr>
+                            <tr data-help>
+                                <td>Create a purchase order (PO)</td>
+                                <td>A. Payable &gt; <a asp-area="Filpride" asp-controller="PurchaseOrder" asp-action="Index">Purchase Order</a></td>
+                                <td>New Order, then Preview &gt; Post</td>
+                                <td>Any time. Only a posted PO can be appointed to a COS. <a href="#po">Steps</a></td>
+                            </tr>
+                            <tr data-help>
+                                <td>Update the price of a PO</td>
+                                <td>A. Payable &gt; <a asp-area="Filpride" asp-controller="PurchaseOrder" asp-action="Index">Purchase Order</a></td>
+                                <td>&#8943; &gt; Update Price</td>
+                                <td>On a posted PO that needs a price adjustment</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Enter the supplier's SI number in a receiving report (RR)</td>
+                                <td>A. Payable &gt; <a asp-area="Filpride" asp-controller="ReceivingReport" asp-action="Index">Receiving Report</a></td>
+                                <td>&#8943; &gt; Edit</td>
+                                <td>Any time, also after posting. <a href="#rr">Details</a></td>
+                            </tr>
+                            <tr data-help>
+                                <td>Pay a supplier, commission or hauler</td>
+                                <td>A. Payable &gt; Check Voucher &gt; <a asp-area="Filpride" asp-controller="CheckVoucherTrade" asp-action="Index">Trade</a></td>
+                                <td>New Payment &gt; Supplier, Commission or Hauler</td>
+                                <td>When there is an unpaid RR or PO (supplier) or a delivered DR (commission, hauler). <a href="#cv-trade">Steps</a></td>
+                            </tr>
+                            <tr data-help>
+                                <td>Record a non-trade bill or expense</td>
+                                <td>A. Payable &gt; Check Voucher &gt; Non-Trade &gt; Invoice &gt; <a asp-area="Filpride" asp-controller="CheckVoucherNonTradeInvoice" asp-action="Index">Non-Payroll</a></td>
+                                <td>New Invoice</td>
+                                <td>Any time. <a href="#cv-nontrade">Steps</a></td>
+                            </tr>
+                            <tr data-help>
+                                <td>Record payroll</td>
+                                <td>A. Payable &gt; Check Voucher &gt; Non-Trade &gt; Invoice &gt; <a asp-area="Filpride" asp-controller="CheckVoucherNonTradePayrollInvoice" asp-action="Index">Payroll</a></td>
+                                <td>New Invoice</td>
+                                <td>Any time</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Pay a non-trade or payroll invoice</td>
+                                <td>A. Payable &gt; Check Voucher &gt; Non-Trade &gt; <a asp-area="Filpride" asp-controller="CheckVoucherNonTradePayment" asp-action="Index">Payment</a></td>
+                                <td>Create &gt; New Payment</td>
+                                <td>After the invoice is posted and while it has a balance</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Give a cash advance to an employee or supplier</td>
+                                <td>A. Payable &gt; Check Voucher &gt; Non-Trade &gt; <a asp-area="Filpride" asp-controller="CheckVoucherNonTradePayment" asp-action="Index">Payment</a></td>
+                                <td>Create &gt; New Advances</td>
+                                <td>Any time. <a href="#advances">Steps for liquidation</a></td>
+                            </tr>
+                            <tr data-help>
+                                <td>Create a journal voucher (JV)</td>
+                                <td>A. Payable &gt; <a asp-area="Filpride" asp-controller="JournalVoucher" asp-action="Index">Journal Voucher</a></td>
+                                <td>New Journal &gt; choose the type</td>
+                                <td>Any time. <a href="#jv">Steps</a></td>
+                            </tr>
+                            <tr data-help>
+                                <td>Record the DCP or DCR date of a check voucher</td>
+                                <td>Treasury &gt; <a asp-area="Filpride" asp-controller="Disbursement" asp-action="Index">Disbursement</a></td>
+                                <td>&#8943; &gt; Add DCP Date, then &#8943; &gt; Add DCR Date</td>
+                                <td>After the check voucher is posted. <a href="#disbursement">Details</a></td>
+                            </tr>
+                            <tr data-help>
+                                <td>Get a report</td>
+                                <td>Report</td>
+                                <td>Choose the dates &gt; Generate as Excel file</td>
+                                <td>Any time. <a href="#reports">Which report?</a></td>
+                            </tr>
+                            <tr data-help>
+                                <td>Ask for a new customer, supplier, product, bank account or user</td>
+                                <td>Request Form</td>
+                                <td>Download the form and fill it in</td>
+                                <td>Any time. An Admin adds the record.</td>
+                            </tr>
+                            <tr data-help>
+                                <td>See what is waiting for me</td>
+                                <td><a asp-area="User" asp-controller="Home" asp-action="Index">Home</a></td>
+                                <td>Select a card to open the list with only those records</td>
+                                <td>Any time</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Change my password</td>
+                                <td>Your name at the top right</td>
+                                <td><a asp-area="Identity" asp-page="/Account/Manage/ChangePassword">Change Password</a></td>
+                                <td>Any time</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="why" class="mt-4">
+                <h3 class="h4">Why can't I...?</h3>
+
+                <details id="missing-record" data-help>
+                    <summary>I cannot find a record in the list</summary>
+                    <div>
+                        <ol>
+                            <li>Clear <strong>Filter by Date</strong> above the list. The date you choose stays there, and all transaction lists share it.</li>
+                            <li>Clear the search box of the list.</li>
+                            <li>Open the list again from the menu. If you opened it from a card on Home, it shows only the records of that card.</li>
+                        </ol>
+                    </div>
+                </details>
+
+                <details id="missing-button" data-help>
+                    <summary>A button or menu option is missing</summary>
+                    <div>
+                        <p>The options depend on the status of the record and on your role. Check these first:</p>
+                        <ul>
+                            <li><strong>Post, Unpost, Approve, Print:</strong> these are on the Preview page, not in the list.</li>
+                            <li><strong>Cancel:</strong> only before posting. After posting, use Unpost or ask an Admin to void.</li>
+                            <li><strong>Edit:</strong> usually only before posting. See the steps of the document for the exceptions.</li>
+                            <li><strong>Approve:</strong> only for the approver of that step. See <a href="#approvals">Who approves what</a>.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details id="cannot-void" data-help>
+                    <summary>I cannot void a record</summary>
+                    <div>
+                        <p>Only an Admin can void, even when the option is shown to you. Send the document number and the reason to an Admin.</p>
+                    </div>
+                </details>
+
+                <details id="cannot-post" data-help>
+                    <summary>I cannot post, unpost or choose a date</summary>
+                    <div>
+                        <ul>
+                            <li><strong>The month is locked.</strong> After the month is locked or closed, you cannot post, unpost or enter dates in it. Use a date in an open month, or ask an Admin.</li>
+                            <li><strong>Lifting and delivery dates</strong> cannot be later than the 3rd day of next month.</li>
+                            <li><strong>Collection:</strong> a check dated after the end of this month cannot be posted yet.</li>
+                            <li><strong>Collection:</strong> you cannot unpost after the deposit is recorded.</li>
+                            <li><strong>Non-trade invoice:</strong> you cannot unpost after a payment is made.</li>
+                            <li><strong>Check voucher:</strong> you cannot unpost a trade or non-trade payment that has a DCR date.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details id="missing-choice" data-help>
+                    <summary>The COS, DR, PO or invoice I need is not in the dropdown</summary>
+                    <div>
+                        <p>A form lists only the documents that are ready for that step.</p>
+                        <ul>
+                            <li><strong>COS in a new DR:</strong> it must belong to the customer, be For DR and still have a balance. Its ATL must also have unserved quantity.</li>
+                            <li><strong>PO when appointing a supplier:</strong> it must be posted, for the same depot and not fully received.</li>
+                            <li><strong>DR in a new sales invoice:</strong> it must be delivered, For Invoicing and not yet invoiced.</li>
+                            <li><strong>Invoice in a collection receipt:</strong> it must be posted and have a balance.</li>
+                            <li><strong>Invoice in a debit or credit memo:</strong> it must be posted. You cannot save a new memo while another memo for that invoice is unposted.</li>
+                            <li><strong>RR or PO in a supplier payment:</strong> it must be posted and unpaid.</li>
+                            <li><strong>Advance in a JV liquidation:</strong> it must belong to that employee and be Unliquidated.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details id="access-denied" data-help>
+                    <summary>I see "Access denied"</summary>
+                    <div>
+                        <p>
+                            Your department does not have access to that page or action. Download <strong>Request Form &gt; User Account</strong>, fill it in and
+                            send it to an Admin.
+                        </p>
+                    </div>
+                </details>
+
+                <details id="cos-expired" data-help>
+                    <summary>My COS is Expired</summary>
+                    <div>
+                        <p>
+                            A COS normally expires 7 days after it is created. Some customers have a different period. An expired COS cannot be
+                            edited or reopened from the list. Create a new COS for the remaining order. The Exp Date is on the Preview page.
+                        </p>
+                    </div>
+                </details>
+
+                <details id="signed-out" data-help>
+                    <summary>I was signed out</summary>
+                    <div>
+                        <p>Your session ended, or an Admin turned on maintenance mode. Sign in again. During maintenance only an Admin can use IBS.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section id="approvals" class="mt-4">
+                <h3 class="h4">Who approves what</h3>
+                <p>
+                    To approve, open the document with <strong>&#8943; &gt; Preview</strong>. Select <strong>Action</strong> for a COS, or
+                    <strong>Approve</strong> for other documents. An Admin can approve everything here.
+                </p>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="bg-light">
+                            <tr>
+                                <th scope="col">Document</th>
+                                <th scope="col">Status while waiting</th>
+                                <th scope="col">Who approves</th>
+                                <th scope="col">Next status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr data-help>
+                                <td>COS, step 1</td>
+                                <td>For Approval of Marketing</td>
+                                <td>Marketing Supervisor or Head Approver</td>
+                                <td>For Approval of CNC</td>
+                            </tr>
+                            <tr data-help>
+                                <td>COS, step 2</td>
+                                <td>For Approval of CNC</td>
+                                <td>CNC Manager or Head Approver</td>
+                                <td>Created</td>
+                            </tr>
+                            <tr data-help>
+                                <td>COS, step 3 (after the ATL is booked)</td>
+                                <td>For Approval of OM</td>
+                                <td>Operation Manager or Head Approver</td>
+                                <td>For Approval of FM</td>
+                            </tr>
+                            <tr data-help>
+                                <td>COS, step 4</td>
+                                <td>For Approval of FM</td>
+                                <td>Finance Manager or Head Approver</td>
+                                <td>For DR</td>
+                            </tr>
+                            <tr data-help>
+                                <td>DR with freight different from the COS</td>
+                                <td>For Approval of OM</td>
+                                <td>Operation Manager or Head Approver</td>
+                                <td>Pending Delivery</td>
+                            </tr>
+                            <tr data-help>
+                                <td>PO price update</td>
+                                <td>For Approval of OM</td>
+                                <td>Operation Manager</td>
+                                <td>Posted</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Debit memo and credit memo</td>
+                                <td>For Approval of FM</td>
+                                <td>Finance Manager</td>
+                                <td>Posted (approved and posted in one step)</td>
+                            </tr>
+                            <tr data-help>
+                                <td>Non-trade invoice (not payroll)</td>
+                                <td>For Approval</td>
+                                <td>Accounting Manager</td>
+                                <td>For Posting</td>
+                            </tr>
+                            <tr data-help>
+                                <td>JV, Liquidation</td>
+                                <td>For Approval</td>
+                                <td>Accounting Manager or Management Accounting Manager</td>
+                                <td>Pending</td>
+                            </tr>
+                            <tr data-help>
+                                <td>JV, Accrual, Amortization and Re-class</td>
+                                <td>For Approval</td>
+                                <td>Management Accounting Manager</td>
+                                <td>Pending</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="sales" class="mt-4">
+                <h3 class="h4">Sales and collection</h3>
+                <p>The usual order is COS, supplier, ATL, DR, sales invoice, then collection receipt.</p>
+
+                <details id="cos" data-help>
+                    <summary>Customer Order Slip (COS): from order to delivery</summary>
+                    <div>
+                        <ol>
+                            <li>Select <strong>New Order</strong>, fill in the form and attach at least one file.</li>
+                            <li>Marketing approves, then CNC approves. The status becomes <strong>Created</strong>.</li>
+                            <li>Select <strong>&#8943; &gt; Appoint Supplier</strong>. Choose the pick-up point, delivery option, supplier, PO and quantity. The status becomes <strong>For ATL Booking</strong>.</li>
+                            <li>Select <strong>&#8943; &gt; Book ATL</strong>. The status becomes <strong>For Approval of OM</strong>.</li>
+                            <li>The Operation Manager approves, then the Finance Manager approves. The status becomes <strong>For DR</strong>.</li>
+                            <li>Create the delivery receipts. The status becomes <strong>Completed</strong> when they cover the whole quantity, even before the product is delivered.</li>
+                        </ol>
+                        <p><strong>Good to know</strong></p>
+                        <ul>
+                            <li>You can edit the COS or reappoint the supplier only while it has no active delivery receipt.</li>
+                            <li>If you change the product or quantity, the COS goes back to Marketing for approval, even when it was already approved. If a supplier was appointed, you must appoint it again.</li>
+                            <li>The Operation Manager must give a reason when the gross margin is zero or negative.</li>
+                            <li><strong>Close COS</strong> cannot be undone.</li>
+                            <li>Only an Admin can change the commission, and only after a delivery receipt is created.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details id="atl" data-help>
+                    <summary>Authority To Load (ATL)</summary>
+                    <div>
+                        <ul>
+                            <li>You can book an ATL after a supplier is appointed to the COS.</li>
+                            <li>It is valid until 4 days after the booking date. Use <strong>Update Valid Until</strong> to extend it.</li>
+                            <li>You cannot edit an ATL while an active delivery receipt uses any of its quantity.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details id="dr" data-help>
+                    <summary>Delivery Receipt (DR): lifting, delivery and changes</summary>
+                    <div>
+                        <ol>
+                            <li>Select <strong>New Delivery</strong>, then choose the customer, COS and ATL. The quantity cannot be more than the balance of the ATL or the COS.</li>
+                            <li>If the freight is different from the COS, the Operation Manager must approve the DR first.</li>
+                            <li>Select <strong>&#8943; &gt; Record Lifting Date</strong> when the product is lifted. IBS creates and posts the receiving report.</li>
+                            <li>Select <strong>&#8943; &gt; Mark As Delivered</strong> when the customer receives it. The status becomes <strong>For Invoicing</strong>.</li>
+                            <li>Select <strong>&#8943; &gt; Edit</strong> after delivery to enter the hauler's invoice details.</li>
+                        </ol>
+                        <p><strong>Good to know</strong></p>
+                        <ul>
+                            <li>The hauler document type is required for pick up by hauler.</li>
+                            <li>The delivery date cannot be more than 2 days ago, unless an Admin enters it.</li>
+                            <li>You can cancel a DR before delivery. After delivery, only an Admin can void it.</li>
+                            <li>Cancel and void also void the receiving report of the DR and return the quantity.</li>
+                            <li>After delivery, only an Admin can change the hauler or freight.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details id="invoice" data-help>
+                    <summary>Sales Invoice and Service Invoice</summary>
+                    <div>
+                        <ol>
+                            <li>Select <strong>New Invoice</strong> and fill in the form.</li>
+                            <li>Select <strong>&#8943; &gt; Preview</strong>, check the details, then select <strong>Post</strong>.</li>
+                        </ol>
+                        <ul>
+                            <li>When you post a sales invoice, its DR becomes <strong>Invoiced</strong>. When you unpost it, the DR returns to <strong>For Invoicing</strong>.</li>
+                            <li>For a transaction fee, choose the DR in the service invoice.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details id="collection" data-help>
+                    <summary>Collection Receipt: posting, deposit, clearing and returned checks</summary>
+                    <div>
+                        <ol>
+                            <li>Select <strong>New Receipt</strong>, then Single Invoice or Multiple Invoice. Enter at least one form of payment.</li>
+                            <li>Select <strong>&#8943; &gt; Preview &gt; Post</strong>.</li>
+                            <li>Select <strong>&#8943; &gt; Add Deposit Info</strong>. The status becomes <strong>Deposited</strong>.</li>
+                            <li>Select <strong>&#8943; &gt; Apply Clearing Date</strong>. The status becomes <strong>Cleared</strong>.</li>
+                        </ol>
+                        <p>
+                            If the check bounced, select <strong>Return Check</strong> instead of the clearing date. When it is deposited again,
+                            select <strong>Redeposit</strong>, then apply the clearing date. A provisional receipt follows the same steps.
+                        </p>
+                    </div>
+                </details>
+
+                <details id="memo" data-help>
+                    <summary>Debit Memo and Credit Memo</summary>
+                    <div>
+                        <ol>
+                            <li>Select <strong>New Memo</strong> and choose the posted invoice.</li>
+                            <li>The Finance Manager opens Preview and selects <strong>Approve &amp; Post</strong>.</li>
+                        </ol>
+                        <p>If you edit or unpost a memo, it needs approval again.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section id="purchases" class="mt-4">
+                <h3 class="h4">Purchases and payment</h3>
+                <p>The usual order is PO, receiving report, check voucher, then disbursement.</p>
+
+                <details id="po" data-help>
+                    <summary>Purchase Order (PO)</summary>
+                    <div>
+                        <ol>
+                            <li>Select <strong>New Order</strong> and fill in the form.</li>
+                            <li>Select <strong>&#8943; &gt; Preview &gt; Post</strong>. The PO can now be appointed to a COS.</li>
+                        </ol>
+                        <ul>
+                            <li><strong>Update Price</strong> needs approval of the Operation Manager. After approval, the cost in the related receiving reports is updated.</li>
+                            <li><strong>Product Transfer</strong> and <strong>Close</strong> are available while the PO is not fully received.</li>
+                            <li><strong>Update Sales Order#</strong> is available while nothing is received.</li>
+                            <li>An Admin can void a PO only while nothing is received.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details id="rr" data-help>
+                    <summary>Receiving Report (RR): why there is no New button</summary>
+                    <div>
+                        <p>
+                            IBS creates and posts the RR when you select <strong>Record Lifting Date</strong> in the
+                            <a asp-area="Filpride" asp-controller="DeliveryReceipt" asp-action="Index">Delivery Receipt</a> list.
+                        </p>
+                        <p>
+                            After posting, you can still use <strong>&#8943; &gt; Edit</strong> to enter the supplier's SI number and date, DR number,
+                            WC number, truck or vessel, remarks and cost based on SOA.
+                        </p>
+                    </div>
+                </details>
+
+                <details id="cv-trade" data-help>
+                    <summary>Check Voucher, Trade: pay a supplier, commission or hauler</summary>
+                    <div>
+                        <ol>
+                            <li>Select <strong>New Payment</strong>, then Supplier, Commission or Hauler.</li>
+                            <li>Choose the documents to pay and enter the check details. Each check number can be used only once.</li>
+                            <li>Select <strong>&#8943; &gt; Preview &gt; Post</strong>.</li>
+                            <li>Treasury records the dates in <a href="#disbursement">Disbursement</a>.</li>
+                        </ol>
+                    </div>
+                </details>
+
+                <details id="cv-nontrade" data-help>
+                    <summary>Check Voucher, Non-Trade: invoice first, then payment</summary>
+                    <div>
+                        <ol>
+                            <li>Create the invoice in <strong>Invoice &gt; Non-Payroll</strong> or <strong>Invoice &gt; Payroll</strong>.</li>
+                            <li>The Accounting Manager approves a non-payroll invoice. A payroll invoice does not need approval.</li>
+                            <li>Open Preview and select <strong>Post</strong>. The status becomes <strong>For Payment</strong>.</li>
+                            <li>In <strong>Payment</strong>, select <strong>Create &gt; New Payment</strong>, choose the invoice, then post the payment.</li>
+                        </ol>
+                    </div>
+                </details>
+
+                <details id="advances" data-help>
+                    <summary>Cash advances and liquidation</summary>
+                    <div>
+                        <ol>
+                            <li>In Non-Trade <strong>Payment</strong>, select <strong>Create &gt; New Advances</strong>.</li>
+                            <li>Post the voucher. An employee advance becomes <strong>Unliquidated</strong>.</li>
+                            <li>Record the expenses with <strong>Journal Voucher &gt; New Journal &gt; Liquidation</strong>.</li>
+                            <li>In the Payment list, select <strong>Liquidate</strong> for the advance and enter the liquidation date. The JV does not do this step for you.</li>
+                        </ol>
+                    </div>
+                </details>
+
+                <details id="jv" data-help>
+                    <summary>Journal Voucher (JV): which type to choose</summary>
+                    <div>
+                        <ul>
+                            <li><strong>Liquidation:</strong> expenses paid from an employee's cash advance.</li>
+                            <li><strong>Accrual:</strong> an expense for this month that is not yet billed. IBS can reverse it when the month is closed.</li>
+                            <li><strong>Amortization:</strong> a cost spread over several months. IBS creates the entry of the next month when the month is closed. You cannot edit those entries.</li>
+                            <li><strong>Re-class:</strong> move an amount from one account to another.</li>
+                        </ul>
+                        <p>After you save, the JV waits for approval. Then open Preview and select <strong>Post</strong>.</p>
+                    </div>
+                </details>
+
+                <details id="disbursement" data-help>
+                    <summary>Disbursement: DCP and DCR dates</summary>
+                    <div>
+                        <ul>
+                            <li>The list shows posted payment vouchers.</li>
+                            <li>Enter the DCP date first, then the DCR date. The DCR date cannot be earlier than the DCP date.</li>
+                            <li>If you change or remove the DCP date, the DCR date is removed too.</li>
+                            <li>The DCR date is the clearing date in the General Ledger reports.</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+
+            <section id="general" class="mt-4">
+                <h3 class="h4">Lists, reports and forms</h3>
+
+                <details id="search" data-help>
+                    <summary>Find a page quickly</summary>
+                    <div>
+                        <p>On a wide screen, press <kbd>/</kbd> and type the name of the page, for example "aging". This finds pages, not documents. To find a document, use the search box of its list.</p>
+                    </div>
+                </details>
+
+                <details id="home-cards" data-help>
+                    <summary>Read the Home page</summary>
+                    <div>
+                        <p>
+                            Each card shows how many records wait at that step. Select a card to open them. Approvers also see
+                            <strong>Priority Approvals</strong>. Your own waiting records are under <strong>My Pending Items</strong>. The bell at the
+                            top opens your notifications.
+                        </p>
+                    </div>
+                </details>
+
+                <details id="reports" data-help>
+                    <summary>Which report do I need?</summary>
+                    <div>
+                        <p>Open <strong>Report</strong> in the menu, choose the dates, then select <strong>Generate as Excel file</strong>.</p>
+                        <ul>
+                            <li>
+                                <strong>Unpaid customer invoices:</strong>
+                                <a asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="AgingReport">Aging</a>,
+                                <a asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="ArPerCustomer">AR Per Customer</a>
+                            </li>
+                            <li>
+                                <strong>Orders not yet delivered:</strong>
+                                <a asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="COSUnservedVolume">COS Unserved Volume</a>
+                            </li>
+                            <li>
+                                <strong>Deliveries, sales and collections:</strong>
+                                <a asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="DispatchReport">Dispatch</a>,
+                                <a asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="SalesReport">Sales</a>,
+                                <a asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="PostedCollection">Collection</a>
+                            </li>
+                            <li>
+                                <strong>Purchases and payables:</strong>
+                                <a asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="PurchaseReport">Purchase</a>,
+                                <a asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="TradePayableReport">Trade Payable</a>,
+                                <a asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="HaulerPayableReport">Hauler Payable</a>
+                            </li>
+                            <li>
+                                <strong>Checks and advances:</strong>
+                                <a asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="ClearedDisbursementReport">Cleared Disbursement</a>,
+                                <a asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="CvDisbursementReport">CV Disbursement</a>,
+                                <a asp-area="Filpride" asp-controller="AccountsPayableReport" asp-action="LiquidationReport">Liquidation</a>
+                            </li>
+                            <li>
+                                <strong>Account movement and balances:</strong>
+                                <a asp-area="Filpride" asp-controller="GeneralLedgerReport" asp-action="GeneralLedgerReportByAccountNumber">General Ledger By Acct#</a>,
+                                <a asp-area="Filpride" asp-controller="SubsidiaryLedgerReport" asp-action="SubsidiaryLedgerReport">Subsidiary Ledger</a>,
+                                <a asp-area="Filpride" asp-controller="InventoryReport" asp-action="InventoryReport">Inventory</a>
+                            </li>
+                            <li>
+                                <strong>Financial statements:</strong>
+                                <a asp-area="Filpride" asp-controller="FinancialReport" asp-action="TrialBalanceReport">Trial Balance</a>,
+                                <a asp-area="Filpride" asp-controller="FinancialReport" asp-action="ProfitAndLossReport">PNL</a>,
+                                <a asp-area="Filpride" asp-controller="FinancialReport" asp-action="BalanceSheetReport">Balance Sheet</a>
+                            </li>
+                            <li><strong>List of customers, suppliers, bank accounts, services or accounts:</strong> Report &gt; Master File</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+
+            @if (User.IsInRole("Admin"))
+            {
+                <section id="admin" class="mt-4">
+                    <h3 class="h4">Admin tasks</h3>
+
+                    <details id="month-end" data-help>
+                        <summary>Lock and close a month</summary>
+                        <div>
+                            <ol>
+                                <li>Check that every DR of the month has a lifting date and that all earlier months are closed.</li>
+                                <li>In Utility &gt; <a asp-area="Filpride" asp-controller="PostedPeriod" asp-action="Index">Posted Period</a>, choose the month, select the modules, then select <strong>Post Selected Periods</strong>. This locks the month.</li>
+                                <li>In Utility &gt; <a asp-area="Filpride" asp-controller="MonthlyPeriod" asp-action="Index">Monthly Period</a>, choose the month and select <strong>Close Period</strong>.</li>
+                            </ol>
+                            <p>If you reopen a month, that month and all later months become invalid. Close each of them again, in order.</p>
+                        </div>
+                    </details>
+
+                    <details id="user-access" data-help>
+                        <summary>Add a user or give access to a page</summary>
+                        <div>
+                            <ul>
+                                <li><strong>New user, password reset, deactivate:</strong> Master File &gt; <a asp-area="Admin" asp-controller="User" asp-action="Index">User</a></li>
+                                <li><strong>Pages a department can open:</strong> Master File &gt; <a asp-area="Filpride" asp-controller="DepartmentAccessConfiguration" asp-action="Index">Department Access</a></li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details id="maintenance" data-help>
+                        <summary>Stop users from using IBS during maintenance</summary>
+                        <div>
+                            <p>Use Utility &gt; <a asp-area="Admin" asp-controller="Maintenance" asp-action="Index">Maintenance Mode</a>. It signs out everyone who is not an Admin.</p>
+                        </div>
+                    </details>
+                </section>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const helpFilter = document.getElementById('helpFilter');
+
+        function applyHelpFilter() {
+            const words = helpFilter.value.toLowerCase().split(/\s+/).filter(Boolean);
+            let matches = 0;
+
+            document.querySelectorAll('[data-help]').forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.hidden = !words.every(word => text.includes(word));
+                matches += item.hidden ? 0 : 1;
+            });
+
+            document.querySelectorAll('.help-page section').forEach(section => {
+                section.hidden = !section.querySelector('[data-help]:not([hidden])');
+            });
+
+            document.getElementById('helpNoMatch').textContent =
+                matches === 0 ? 'No help topic matches. Try fewer or other words.' : '';
+        }
+
+        function openTopic(hash) {
+            const topic = document.getElementById(hash.slice(1));
+
+            if (topic?.matches('.help-page details')) {
+                topic.open = true;
+            }
+        }
+
+        helpFilter.addEventListener('input', applyHelpFilter);
+
+        // Runs before the browser jumps to the link, so the topic is visible and open when it does.
+        document.querySelector('.help-page').addEventListener('click', event => {
+            const link = event.target.closest('a[href^="#"]');
+
+            if (link) {
+                helpFilter.value = '';
+                applyHelpFilter();
+                openTopic(link.hash);
+            }
+        });
+
+        openTopic(location.hash);
+    </script>
+}

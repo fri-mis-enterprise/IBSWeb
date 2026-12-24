@@ -695,7 +695,9 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 await _unitOfWork.FilprideCustomerOrderSlip.UpdateAsync(viewModel, thereIsNewFile, cancellationToken);
 
-                if (changes.Count > 0 && existingRecord.Status != nameof(CosStatus.Created))
+                var needsReapproval = changes.Any(x => x.Contains("Product") || x.Contains("Quantity"));
+
+                if (needsReapproval || (changes.Count > 0 && existingRecord.Status != nameof(CosStatus.Created)))
                 {
                     var users = await _dbContext.ApplicationUsers
                         .Where(a => a.Department == SD.Department_TradeAndSupply
@@ -707,7 +709,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     var message = $"{viewModel.CurrentUser!.ToUpper()} has modified {existingRecord.CustomerOrderSlipNo}." +
                                   $" Updates include:\n{string.Join("\n", changes)}";
 
-                    if (changes.Any(x => x.Contains("Product") || x.Contains("Quantity") ))
+                    if (needsReapproval)
                     {
                         existingRecord.Status = nameof(CosStatus.ForApprovalOfMarketing);
                         existingRecord.PickUpPointId = null;
@@ -721,7 +723,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         existingRecord.FmApprovedBy = null;
                         existingRecord.FmApprovedDate = null;
                         existingRecord.OMReason = null;
-                        existingRecord.ExpirationDate = null;
 
                         await _dbContext.FilprideCOSAppointedSuppliers
                             .Where(a => a.CustomerOrderSlipId == existingRecord.CustomerOrderSlipId)
@@ -1567,7 +1568,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 existingCos.FmApprovedBy = null;
                 existingCos.FmApprovedDate = null;
                 existingCos.OMReason = null;
-                existingCos.ExpirationDate = null;
                 existingCos.IsCosAtlFinalized = false;
 
                 switch (viewModel.DeliveryOption)

@@ -9,6 +9,7 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 ## [Unreleased]
 
 ### Added
+- Add a searchable Help page, opened from the main menu, that shows users where each task is done, when it is available, who approves it, and why an option can be missing.
 - Add a Clearing Date column to the Filpride General Ledger by Transaction and by Account Number Excel exports, showing the cleared date of collection and provisional receipts and the DCR date of check vouchers. (MIS-253)
 - Add hauler invoice number, date, and amount to Filpride delivery receipts, with an Edit Hauler Details page for receipts that are for invoicing or invoiced and a dashboard card counting receipts with missing hauler details.
 - Add a hauler document type (Documented or Undocumented) to Filpride delivery receipts, required when the delivery option is for pick up by hauler, including when changing the hauler or freight.
@@ -35,6 +36,7 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 - Prevent simultaneous requests from posting, unposting, voiding, or canceling the same Filpride collection receipt more than once.
 - Apply multiple-invoice collection receipt payments to invoices that are already paid, so voiding the receipt no longer subtracts an amount that was never added, and determine invoice payment status with one rule for all collections.
 - Show a message when posting a Filpride collection receipt into a closed period.
+- Offer Return Check for deposited service collection receipts, ask for the bank when redepositing them, and stop offering Apply Clearing Date after they are cleared.
 - Prevent non-trade check voucher payments from selecting fully paid invoices or exceeding the balance owed to the payee.
 - Apply and reverse non-trade check voucher payments across all of a payee's lines on an invoice, and keep other payments intact when a payment is edited, canceled, or voided.
 - List only purchase orders of the selected supplier with an unpaid receiving report balance in the Filpride trade check voucher forms, while keeping those already on the voucher being edited.
@@ -45,6 +47,8 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 - Stop with an error when the holiday service is unavailable, so the cost of money is not overcharged.
 - Sign out users as soon as an administrator deactivates their account, and prevent administrators from deactivating their own account when editing it.
 - Allow users to archive only their own notifications.
+- Send a Filpride customer order slip with the status Created back to Marketing for approval when its product or quantity is changed.
+- Keep the expiration date of a Filpride customer order slip when its product or quantity is changed or its supplier is reappointed, so it still expires and counts against the customer's available credit.
 
 ### Removed
 - Remove the Grand Total row from the Filpride non-trade invoice, non-trade payment, and payroll invoice check voucher lists.
