@@ -21,6 +21,7 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 - Add automated tests for rounding, trade voucher, payee payment, and subsidiary ledger calculations, and a GitHub workflow that runs them on pushes and pull requests to `dev-branch` and `master`.
 
 ### Changed
+- Block editing a Filpride authority to load when one of its customer order slips is closed or completed, so a finished order is no longer sent back for approval.
 - End each account in the Filpride Subsidiary Ledger Excel export with a reconciliation to the General Ledger: total of sub-accounts, entries without a sub-account as one line, and balance per GL. Accounts that have never used sub-accounts are left out when all accounts are generated. (MIS-254)
 - Require POST requests with antiforgery tokens for actions that change records, such as post, unpost, approve, close, print tracking, deposit, and clearing. Direct links to these actions no longer work.
 - Restrict locking and unlocking of accounting periods to Admin users.

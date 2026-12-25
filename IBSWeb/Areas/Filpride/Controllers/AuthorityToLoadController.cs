@@ -51,6 +51,15 @@ namespace IBSWeb.Areas.Filpride.Controllers
                    ?? User.Identity?.Name!;
         }
 
+        private async Task<string?> GetFinishedCosAsync(IEnumerable<int> cosIds, CancellationToken cancellationToken)
+        {
+            return await _dbContext.FilprideCustomerOrderSlips
+                .Where(c => cosIds.Contains(c.CustomerOrderSlipId)
+                            && (c.Status == nameof(CosStatus.Closed) || c.Status == nameof(CosStatus.Completed)))
+                .Select(c => $"COS# {c.CustomerOrderSlipNo} is already {c.Status.ToLower()}.")
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
         private static string? GetSupplierAtlNo(BookATLViewModel viewModel, int supplierId)
         {
             return viewModel.SupplierAtlReferences
@@ -587,6 +596,14 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            var finishedCos = await GetFinishedCosAsync(atl.Details.Select(d => d.CustomerOrderSlipId), cancellationToken);
+
+            if (finishedCos != null)
+            {
+                TempData["error"] = $"Cannot edit ATL# {atl.AuthorityToLoadNo}. {finishedCos}";
+                return RedirectToAction(nameof(Index));
+            }
+
             var selectedCosDetails = atl.Details.Select(b => new CosAppointedDetails
             {
                 CosId = b.CustomerOrderSlipId,
@@ -682,6 +699,17 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 if (hasBeenUsed)
                 {
                     TempData["error"] = $"Cannot edit ATL# {atl.AuthorityToLoadNo}. This ATL has already been partially or fully served and cannot be modified.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                var finishedCos = await GetFinishedCosAsync(
+                    atl.Details.Select(d => d.CustomerOrderSlipId)
+                        .Concat(viewModel.SelectedCosDetails.Select(d => d.CosId)),
+                    cancellationToken);
+
+                if (finishedCos != null)
+                {
+                    TempData["error"] = $"Cannot edit ATL# {atl.AuthorityToLoadNo}. {finishedCos}";
                     return RedirectToAction(nameof(Index));
                 }
 
