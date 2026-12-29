@@ -230,8 +230,6 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 var cosTerms = customerOrderSlip.Terms ?? throw new ArgumentException($"Customer order slip {customerOrderSlip.CustomerOrderSlipNo} has no terms.");
 
-                var isUndocumented = viewModel.Type == nameof(DocumentType.Undocumented);
-
                 #region Saving Default Entries
 
                 var model = new FilprideSalesInvoice
@@ -259,9 +257,9 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     CustomerTin = customerOrderSlip.CustomerTin,
                     CwVatPercent = deliveryReceipt.CwvPercent,
                     CwtPercent = deliveryReceipt.CwtPercent,
-                    VatType = isUndocumented ? SD.VatType_Exempt : customerOrderSlip.VatType,
-                    HasEwt = !isUndocumented && customerOrderSlip.HasEWT,
-                    HasWvat = !isUndocumented && customerOrderSlip.HasWVAT
+                    VatType = deliveryReceipt.CustomerVatType,
+                    HasEwt = deliveryReceipt.HasEwt,
+                    HasWvat = deliveryReceipt.HasWvat
                 };
 
                 if (model.Amount >= model.Discount)
@@ -323,13 +321,22 @@ namespace IBSWeb.Areas.Filpride.Controllers
         }
 
         [HttpGet]
-        public async Task<JsonResult> GetProductAndDRDetails(int cosId, CancellationToken cancellationToken)
+        public async Task<JsonResult> GetProductAndDRDetails(int cosId, string? type, int? salesInvoiceId, CancellationToken cancellationToken)
         {
 
             var cos = await _unitOfWork.FilprideCustomerOrderSlip.GetAsync(c => c.CustomerOrderSlipId == cosId, cancellationToken);
             if (cos == null)
             {
                 return Json(null);
+            }
+
+            int? currentDeliveryReceiptId = null;
+
+            if (salesInvoiceId != null)
+            {
+                var salesInvoice = await _unitOfWork.FilprideSalesInvoice.GetAsync(si => si.SalesInvoiceId == salesInvoiceId, cancellationToken);
+                type = salesInvoice?.Type;
+                currentDeliveryReceiptId = salesInvoice?.DeliveryReceiptId;
             }
 
             return Json(new
@@ -341,7 +348,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 cos.Terms,
                 cos.CustomerAddress,
                 cos.CustomerTin,
-                DrList = await _unitOfWork.FilprideDeliveryReceipt.GetDeliveryReceiptListForSalesInvoice(cos.CustomerOrderSlipId, cancellationToken)
+                DrList = await _unitOfWork.FilprideDeliveryReceipt.GetDeliveryReceiptListForSalesInvoice(cos.CustomerOrderSlipId, type, currentDeliveryReceiptId, cancellationToken)
             });
         }
 
@@ -476,11 +483,9 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 existingRecord.DueDate = await _unitOfWork.FilprideSalesInvoice.ComputeDueDateAsync(existingRecord.Terms, viewModel.TransactionDate, cancellationToken);
                 existingRecord.CwVatPercent = deliveryReceipt.CwvPercent;
                 existingRecord.CwtPercent = deliveryReceipt.CwtPercent;
-
-                var isUndocumented = existingRecord.Type == nameof(DocumentType.Undocumented);
-                existingRecord.VatType = isUndocumented ? SD.VatType_Exempt : customerOrderSlip.VatType;
-                existingRecord.HasEwt = !isUndocumented && customerOrderSlip.HasEWT;
-                existingRecord.HasWvat = !isUndocumented && customerOrderSlip.HasWVAT;
+                existingRecord.VatType = deliveryReceipt.CustomerVatType;
+                existingRecord.HasEwt = deliveryReceipt.HasEwt;
+                existingRecord.HasWvat = deliveryReceipt.HasWvat;
 
                 existingRecord.EditedBy = GetUserFullName();
                 existingRecord.EditedDate = DateTimeHelper.GetCurrentPhilippineTime();

@@ -207,7 +207,7 @@
                 $.ajax({
                     url: '@Url.Action("GetProductAndDRDetails", "SalesInvoice", new { area = "Filpride" })',
                     method: "GET",
-                    data: { cosId: cosId },
+                    data: { cosId: cosId, salesInvoiceId: $("#SalesInvoiceId").val() },
                     success: function (data) {
                         if (data) {
                             // Set the Product
@@ -230,7 +230,16 @@
                             });
 
                             // Trigger DR selection
-                            drSelect.val('@Model.DeliveryReceiptId').trigger("change");
+                            drSelect.val('@Model.DeliveryReceiptId');
+                            if (data.drList.length === 0) {
+                                drSelect.append($('<option>', {
+                                    value: '',
+                                    text: 'No delivery receipts of the same type are available for this order slip',
+                                    disabled: true,
+                                    selected: true
+                                }));
+                            }
+                            drSelect.trigger("change");
                         }
                         else {
                             var drSelect = $("#DeliveryReceiptId");

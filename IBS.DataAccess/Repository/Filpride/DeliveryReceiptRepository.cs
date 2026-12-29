@@ -250,12 +250,13 @@ namespace IBS.DataAccess.Repository.Filpride
                 .ToListAsync(cancellationToken);
         }
 
-        public async Task<List<SelectListItem>> GetDeliveryReceiptListForSalesInvoice(int cosId, CancellationToken cancellationToken = default)
+        public async Task<List<SelectListItem>> GetDeliveryReceiptListForSalesInvoice(int cosId, string? type, int? currentDeliveryReceiptId, CancellationToken cancellationToken = default)
         {
             return await _db.FilprideDeliveryReceipts
                     .OrderBy(dr => dr.DeliveryReceiptId)
                     .Where(dr =>
                         dr.CustomerOrderSlipId == cosId &&
+                        (dr.Type == type || dr.DeliveryReceiptId == currentDeliveryReceiptId) &&
                         dr.DeliveredDate != null &&
                         !dr.HasAlreadyInvoiced &&
                         dr.Status == nameof(DRStatus.ForInvoicing))

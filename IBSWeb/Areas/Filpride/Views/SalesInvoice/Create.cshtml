@@ -205,12 +205,18 @@
             // When COS is selected
             $("#CustomerOrderSlipId").change(function () {
                 var cosId = $(this).val();
+                var type = $("#Type").val();
                 if (cosId !== "") {
                     $.ajax({
                         url: '@Url.Action("GetProductAndDRDetails", "SalesInvoice", new { area = "Filpride" })',
                         method: "GET",
-                        data: { cosId: cosId },
+                        data: { cosId: cosId, type: type },
                         success: function (data) {
+                            // Ignore a late response for a type that is no longer selected
+                            if (type !== $("#Type").val()) {
+                                return;
+                            }
+
                             if (data) {
                                 // Set the Product
                                 $("#ProductId").val(data.productId);
@@ -232,6 +238,15 @@
                                     }));
                                 });
 
+                                if (data.drList.length === 0) {
+                                    drSelect.append($('<option>', {
+                                        value: '',
+                                        text: type ? `No ${type.toLowerCase()} delivery receipts are available for this order slip` : 'Select the SI type first',
+                                        disabled: true,
+                                        selected: true
+                                    }));
+                                }
+
                                 // Trigger DR selection
                                 drSelect.trigger("change");
                             }
@@ -249,6 +264,13 @@
                             }
                         }
                     });
+                }
+            });
+
+            // When the SI type changes, reload the DRs of that type
+            $("#Type").change(function () {
+                if ($("#CustomerOrderSlipId").val()) {
+                    $("#CustomerOrderSlipId").trigger("change");
                 }
             });
 

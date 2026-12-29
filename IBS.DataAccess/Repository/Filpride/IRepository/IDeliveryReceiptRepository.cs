@@ -15,7 +15,7 @@ namespace IBS.DataAccess.Repository.Filpride.IRepository
 
         Task<List<SelectListItem>> GetDeliveryReceiptListAsync(CancellationToken cancellationToken = default);
 
-        Task<List<SelectListItem>> GetDeliveryReceiptListForSalesInvoice(int cosId, CancellationToken cancellationToken = default);
+        Task<List<SelectListItem>> GetDeliveryReceiptListForSalesInvoice(int cosId, string? type, int? currentDeliveryReceiptId, CancellationToken cancellationToken = default);
 
         Task PostAsync(FilprideDeliveryReceipt deliveryReceipt, CancellationToken cancellationToken = default,
             List<AccountTitleDto>? accountTitlesDto = null);
