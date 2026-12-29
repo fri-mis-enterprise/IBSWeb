@@ -226,7 +226,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                             AddNumberCell(table, adjustment.OldValue, SD.Four_Decimal_Format);
                             AddNumberCell(table, adjustment.NewValue, SD.Four_Decimal_Format);
                             AddNumberCell(table, adjustment.NewValue - adjustment.OldValue, SD.Four_Decimal_Format, true);
-                            AddNumberCell(table, adjustment.AdjustmentValue, SD.Two_Decimal_Format, true);
+                            AddNumberCell(table, adjustment.AdjustmentValue, SD.Four_Decimal_Format, true);
                             AddTextCell(table, adjustment.Reason);
                             AddTextCell(table, adjustment.CreatedBy);
                         }
@@ -293,7 +293,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 .SemiBold()
                 .FontColor(totalValueDifference < 0 ? Colors.Red.Medium : Colors.Black);
             table.Cell().Background(Colors.Grey.Lighten1).Border(0.5f).Padding(3).AlignRight()
-                .Text(FormatNumber(totalAdjustment, SD.Two_Decimal_Format))
+                .Text(FormatNumber(totalAdjustment, SD.Four_Decimal_Format))
                 .SemiBold()
                 .FontColor(totalAdjustment < 0 ? Colors.Red.Medium : Colors.Black);
             table.Cell().ColumnSpan(2).Background(Colors.Grey.Lighten1).Border(0.5f).Padding(3);
