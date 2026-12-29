@@ -2,6 +2,7 @@ using IBS.DataAccess.Repository.IRepository;
 using IBS.DTOs;
 using IBS.Models.Filpride.Integrated;
 using IBS.Models.Filpride.ViewModels;
+using IBS.Utility.Helpers;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace IBS.DataAccess.Repository.Filpride.IRepository
@@ -40,7 +41,8 @@ namespace IBS.DataAccess.Repository.Filpride.IRepository
             CancellationToken cancellationToken = default);
 
         Task CreateEntriesForUpdatingFreight(FilprideDeliveryReceipt deliveryReceipt,
-            decimal difference,
+            HaulingCharge oldCharge,
+            HaulingCharge newCharge,
             string userName,
             CancellationToken cancellationToken = default);
     }

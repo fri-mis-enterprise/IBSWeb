@@ -1349,7 +1349,8 @@ namespace IBS.DataAccess.Repository.Filpride
         }
 
         public async Task CreateEntriesForUpdatingFreight(FilprideDeliveryReceipt deliveryReceipt,
-            decimal difference,
+            HaulingCharge oldCharge,
+            HaulingCharge newCharge,
             string userName,
             CancellationToken cancellationToken = default)
         {
@@ -1374,99 +1375,26 @@ namespace IBS.DataAccess.Repository.Filpride
                 var postingDate = isDeliveredPeriodPosted
                     ? firstDayOfMonth
                     : deliveredDate;
-                var signedDifference = difference;
+                var signedDifference = newCharge.GrossAmount - oldCharge.GrossAmount;
                 var particulars = $"Update freight rate on DR#{deliveryReceipt.DeliveryReceiptNo}. DR dated {deliveryReceipt.DeliveredDate}";
-                var isIncremental = difference > 0;
-                difference = Math.Abs(difference);
 
-                var freightGross = difference;
-                var freightNetOfVat = deliveryReceipt.HaulerVatType == SD.VatType_Vatable
-                    ? ComputeNetOfVat(freightGross)
-                    : freightGross;
-                var freightEwtAmount = deliveryReceipt.HaulerTaxType == SD.TaxType_WithTax
-                    ? ComputeEwtAmount(freightNetOfVat, deliveryReceipt.Hauler?.WithholdingTaxPercent ?? 0m)
-                    : 0m;
-                var freightNetOfEwt = freightEwtAmount > 0
-                    ? ComputeNetOfEwt(freightGross, freightEwtAmount)
-                    : freightGross;
-                var ewtTitle = freightEwtAmount > 0
-                    ? accountTitlesDto.FirstOrDefault(c =>
-                          c.AccountNumber == (WithholdingTaxHelper.GetAccountNumberByPercent(deliveryReceipt.Hauler?.WithholdingTaxPercent ?? 0m)
-                              ?? throw new ArgumentException($"No EWT account mapping found for tax percentage '{deliveryReceipt.Hauler?.WithholdingTaxPercent ?? 0m}'.")))
-                      ?? throw new ArgumentException("Mapped EWT account title not found.")
-                    : null;
+                AddEntry(freightTitle, newCharge.NetOfVatAmount - oldCharge.NetOfVatAmount);
+                AddEntry(vatInputTitle, newCharge.VatAmount - oldCharge.VatAmount);
+                AddEntry(apHaulingPayableTitle, oldCharge.NetOfEwtAmount - newCharge.NetOfEwtAmount, isHaulerPayable: true);
 
-                ledgers.Add(new FilprideGeneralLedgerBook
+                if (oldCharge.EwtPercent == newCharge.EwtPercent)
                 {
-                    Date = postingDate,
-                    Reference = deliveryReceipt.DeliveryReceiptNo,
-                    Description = particulars,
-                    AccountId = freightTitle.AccountId,
-                    AccountNo = freightTitle.AccountNumber,
-                    AccountTitle = freightTitle.AccountName,
-                    Debit = isIncremental ? freightNetOfVat : 0m,
-                    Credit = !isIncremental ? freightNetOfVat : 0m,
-                    CreatedBy = userName,
-                    CreatedDate = DateTimeHelper.GetCurrentPhilippineTime(),
-                    ModuleType = nameof(ModuleType.Sales)
-                });
-
-                var freightVatAmount = deliveryReceipt.HaulerVatType == SD.VatType_Vatable
-                    ? freightGross - freightNetOfVat
-                    : 0m;
-
-                if (freightVatAmount > 0)
+                    AddEwtEntry(newCharge.EwtPercent, oldCharge.EwtAmount - newCharge.EwtAmount);
+                }
+                else
                 {
-                    ledgers.Add(new FilprideGeneralLedgerBook
-                    {
-                        Date = postingDate,
-                        Reference = deliveryReceipt.DeliveryReceiptNo,
-                        Description = particulars,
-                        AccountId = vatInputTitle.AccountId,
-                        AccountNo = vatInputTitle.AccountNumber,
-                        AccountTitle = vatInputTitle.AccountName,
-                        Debit = isIncremental ? freightVatAmount : 0m,
-                        Credit = !isIncremental ? freightVatAmount : 0m,
-                        CreatedBy = userName,
-                        CreatedDate = DateTimeHelper.GetCurrentPhilippineTime(),
-                        ModuleType = nameof(ModuleType.Sales)
-                    });
+                    AddEwtEntry(oldCharge.EwtPercent, oldCharge.EwtAmount);
+                    AddEwtEntry(newCharge.EwtPercent, -newCharge.EwtAmount);
                 }
 
-                ledgers.Add(new FilprideGeneralLedgerBook
+                if (ledgers.Count == 0)
                 {
-                    Date = postingDate,
-                    Reference = deliveryReceipt.DeliveryReceiptNo,
-                    Description = particulars,
-                    AccountId = apHaulingPayableTitle.AccountId,
-                    AccountNo = apHaulingPayableTitle.AccountNumber,
-                    AccountTitle = apHaulingPayableTitle.AccountName,
-                    Debit = !isIncremental ? freightNetOfEwt : 0m,
-                    Credit = isIncremental ? freightNetOfEwt : 0m,
-                    CreatedBy = userName,
-                    CreatedDate = DateTimeHelper.GetCurrentPhilippineTime(),
-                    SubAccountType = SubAccountType.Supplier,
-                    SubAccountId = deliveryReceipt.HaulerId,
-                    SubAccountName = deliveryReceipt.HaulerName,
-                    ModuleType = nameof(ModuleType.Sales)
-                });
-
-                if (freightEwtAmount > 0)
-                {
-                    ledgers.Add(new FilprideGeneralLedgerBook
-                    {
-                        Date = postingDate,
-                        Reference = deliveryReceipt.DeliveryReceiptNo,
-                        Description = particulars,
-                        AccountId = ewtTitle!.AccountId,
-                        AccountNo = ewtTitle.AccountNumber,
-                        AccountTitle = ewtTitle.AccountName,
-                        Debit = !isIncremental ? freightEwtAmount : 0m,
-                        Credit = isIncremental ? freightEwtAmount : 0m,
-                        CreatedBy = userName,
-                        CreatedDate = DateTimeHelper.GetCurrentPhilippineTime(),
-                        ModuleType = nameof(ModuleType.Sales)
-                    });
+                    return;
                 }
 
                 if (!IsJournalEntriesBalanced(ledgers))
@@ -1499,6 +1427,52 @@ namespace IBS.DataAccess.Repository.Filpride
                     CreatedBy = userName
                 }, cancellationToken);
                 await _db.SaveChangesAsync(cancellationToken);
+
+                void AddEwtEntry(decimal ewtPercent, decimal amount)
+                {
+                    if (amount == 0m)
+                    {
+                        return;
+                    }
+
+                    var ewtAcctNo = WithholdingTaxHelper.GetAccountNumberByPercent(ewtPercent)
+                                    ?? throw new ArgumentException($"No EWT account mapping found for tax percentage '{ewtPercent}'.");
+                    AddEntry(accountTitlesDto.Find(c => c.AccountNumber == ewtAcctNo)
+                             ?? throw new ArgumentException("Mapped EWT account title not found."), amount);
+                }
+
+                // A positive amount is a debit and a negative amount is a credit.
+                void AddEntry(AccountTitleDto title, decimal amount, bool isHaulerPayable = false)
+                {
+                    if (amount == 0m)
+                    {
+                        return;
+                    }
+
+                    var entry = new FilprideGeneralLedgerBook
+                    {
+                        Date = postingDate,
+                        Reference = deliveryReceipt.DeliveryReceiptNo,
+                        Description = particulars,
+                        AccountId = title.AccountId,
+                        AccountNo = title.AccountNumber,
+                        AccountTitle = title.AccountName,
+                        Debit = Math.Max(amount, 0m),
+                        Credit = Math.Max(-amount, 0m),
+                        CreatedBy = userName,
+                        CreatedDate = DateTimeHelper.GetCurrentPhilippineTime(),
+                        ModuleType = nameof(ModuleType.Sales)
+                    };
+
+                    if (isHaulerPayable)
+                    {
+                        entry.SubAccountType = SubAccountType.Supplier;
+                        entry.SubAccountId = deliveryReceipt.HaulerId;
+                        entry.SubAccountName = deliveryReceipt.HaulerName;
+                    }
+
+                    ledgers.Add(entry);
+                }
             }
             catch (Exception ex)
             {

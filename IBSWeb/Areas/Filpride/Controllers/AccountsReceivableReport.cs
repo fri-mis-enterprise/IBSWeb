@@ -2002,7 +2002,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     worksheet.Cells[row, 2].Value = si.CustomerOrderSlip?.CustomerName;
                     worksheet.Cells[row, 3].Value = si.CustomerOrderSlip?.CustomerType;
                     worksheet.Cells[row, 4].Value = si.Terms;
-                    worksheet.Cells[row, 5].Value = si.CwtPercent;
+                    worksheet.Cells[row, 5].Value = si.HasEwt ? si.CwtPercent * 100m : 0m;
                     worksheet.Cells[row, 6].Value = si.TransactionDate;
                     worksheet.Cells[row, 7].Value = si.DueDate;
                     worksheet.Cells[row, 8].Value = si.SalesInvoiceNo;
@@ -2270,6 +2270,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 foreach (var groupByCustomer in salesInvoice.GroupBy(x => x.Customer))
                 {
+                    var subTotalVatAmount = 0m;
+
                     foreach (var si in groupByCustomer)
                     {
                         var isVatable = si.VatType == SD.VatType_Vatable;
@@ -2356,6 +2358,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         totalFreight += freight ?? 0m;
                         totalFreightPerLiter += si.DeliveryReceipt?.Freight ?? 0m;
                         totalVatAmount += vatAmount;
+                        subTotalVatAmount += vatAmount;
                         totalGrossAmount += grossAmount;
                         totalAmountPaid += si.AmountPaid;
                         totalBalance += si.Balance;
@@ -2370,17 +2373,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     }
                     var subTotalQuantity = groupByCustomer.Sum(x => x.Quantity);
 
-                    var isVatableSub = groupByCustomer.Select(x => x.VatType).FirstOrDefault();
                     var subTotalFreight = groupByCustomer.Sum(x => x.DeliveryReceipt?.FreightAmount) ?? 0m;
                     var subTotalFreightPerLiter = subTotalFreight != 0m && subTotalQuantity != 0m ? DivideOrZero(subTotalFreight, subTotalQuantity) : 0m;
                     var subTotalGrossAmount = groupByCustomer.Sum(x => x.Amount);
                     var subTotalBalanceIncludingDmCmAmount = groupByCustomer.Sum(x => x.Balance);
-                    var subTotalNetOfVat = isVatableSub == SD.VatType_Vatable
-                        ? NetOfVatOrZero(subTotalBalanceIncludingDmCmAmount)
-                        : subTotalBalanceIncludingDmCmAmount;
-                    var subTotalVatAmount = isVatableSub == SD.VatType_Vatable
-                        ? VatAmountOrZero(subTotalNetOfVat)
-                        : 0m;
                     var subTotalAmountPaid = groupByCustomer.Sum(x => x.AmountPaid);
                     var subTotalVatPerLiter = DivideOrZero(subTotalVatAmount, subTotalQuantity);
                     var subTotalEwtAmount = groupByCustomer.Sum(x => x.CwtAmountPaid + x.CwtBalance);

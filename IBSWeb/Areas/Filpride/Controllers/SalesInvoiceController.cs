@@ -54,6 +54,14 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        private static void EnsureDocumentTypesMatch(FilprideDeliveryReceipt deliveryReceipt, string invoiceType)
+        {
+            if (deliveryReceipt.Type != invoiceType)
+            {
+                throw new ArgumentException($"Delivery receipt {deliveryReceipt.DeliveryReceiptNo} is {deliveryReceipt.Type}, so it cannot be used for a sales invoice that is {invoiceType}.");
+            }
+        }
+
         public IActionResult Index(string? view)
         {
             if (view == nameof(DynamicView.SalesInvoice))
@@ -218,6 +226,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
             try
             {
                 EnsureDeliveryReceiptMatchesOrderSlip(deliveryReceipt, customerOrderSlip, viewModel);
+                EnsureDocumentTypesMatch(deliveryReceipt, viewModel.Type);
 
                 var cosTerms = customerOrderSlip.Terms ?? throw new ArgumentException($"Customer order slip {customerOrderSlip.CustomerOrderSlipNo} has no terms.");
 
@@ -440,6 +449,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 // These fields are read-only on the form: take them from the linked records, and keep the saved values while the links are unchanged.
                 if (existingRecord.DeliveryReceiptId != viewModel.DeliveryReceiptId)
                 {
+                    EnsureDocumentTypesMatch(deliveryReceipt, existingRecord.Type);
                     existingRecord.OtherRefNo = deliveryReceipt.ManualDrNo;
                     existingRecord.Quantity = deliveryReceipt.Quantity;
                 }
