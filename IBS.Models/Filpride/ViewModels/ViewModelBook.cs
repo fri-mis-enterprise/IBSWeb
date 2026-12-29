@@ -61,6 +61,12 @@ namespace IBS.Models.Filpride.ViewModels
         [Display(Name = "Date Filter Based On")]
         public string CollectionDateSelectionType { get; set; } = "CollectionDate";
 
+        [Display(Name = "Invoices Dated From")]
+        public DateOnly? InvoicesFrom { get; set; }
+
+        [Display(Name = "Customer")]
+        public int? CustomerId { get; set; }
+
         #endregion
 
         #endregion

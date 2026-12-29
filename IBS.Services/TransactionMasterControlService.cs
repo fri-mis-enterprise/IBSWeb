@@ -964,8 +964,9 @@ namespace IBS.Services
                 .Distinct()
                 .ToList();
 
+            // Reversals of accruals are dated the next month and only month-end close creates them, so keep them.
             await dbContext.FilprideGeneralLedgerBooks
-                .Where(x => references.Contains(x.Reference))
+                .Where(x => references.Contains(x.Reference) && x.Date < endDate)
                 .ExecuteDeleteAsync(cancellationToken);
 
             var accountTitlesDto = await unitOfWork.FilprideJournalVoucher

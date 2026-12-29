@@ -364,6 +364,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 #endregion --Audit Trail Recording
 
                 await _unitOfWork.FilprideDebitMemo.AddAsync(model, cancellationToken);
+                await _unitOfWork.Notifications.NotifyApproversAsync("FinanceManager", $"Debit memo# {model.DebitMemoNo}", cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
                 TempData["success"] = $"Debit memo #{model.DebitMemoNo} created successfully.";
 
@@ -777,6 +778,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 if (existingDm.Status == nameof(DmCmStatus.ForPosting))
                 {
                     existingDm.Status = nameof(DmCmStatus.ForApprovalOfFM);
+                    await _unitOfWork.Notifications.NotifyApproversAsync("FinanceManager", $"Debit memo# {existingDm.DebitMemoNo}", cancellationToken);
                 }
 
                 existingDm.ApprovedBy = null;
@@ -1398,6 +1400,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 #endregion --Audit Trail Recording
 
                 await _dbContext.SaveChangesAsync(cancellationToken);
+                await _unitOfWork.Notifications.NotifyApproversAsync("FinanceManager", $"Debit memo# {debitMemo.DebitMemoNo}", cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
                 TempData["success"] = "Debit Memo has been Unposted.";
 

@@ -21,7 +21,8 @@ namespace IBS.DataAccess.Repository.Filpride
             var lastAtl = await _db
                 .FilprideAuthorityToLoads
                 .AsNoTracking()
-                .OrderByDescending(x => x.AuthorityToLoadNo)
+                .OrderByDescending(x => x.AuthorityToLoadNo.Length)
+                .ThenByDescending(x => x.AuthorityToLoadNo)
                 .FirstOrDefaultAsync(cancellationToken);
 
             var yearToday = DateTimeHelper.GetCurrentPhilippineTime().Year;

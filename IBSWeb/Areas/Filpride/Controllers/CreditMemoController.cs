@@ -362,6 +362,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 #endregion --Audit Trail Recording
 
                 await _unitOfWork.SaveAsync(cancellationToken);
+                await _unitOfWork.Notifications.NotifyApproversAsync("FinanceManager", $"Credit memo# {model.CreditMemoNo}", cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
                 TempData["success"] = $"Credit memo #{model.CreditMemoNo} created successfully.";
                 return RedirectToAction(nameof(Index));
@@ -540,6 +541,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 if (existingCm.Status == nameof(DmCmStatus.ForPosting))
                 {
                     existingCm.Status = nameof(DmCmStatus.ForApprovalOfFM);
+                    await _unitOfWork.Notifications.NotifyApproversAsync("FinanceManager", $"Credit memo# {existingCm.CreditMemoNo}", cancellationToken);
                 }
 
                 existingCm.ApprovedBy = null;
@@ -1405,6 +1407,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 #endregion --Audit Trail Recording
 
                 await _dbContext.SaveChangesAsync(cancellationToken);
+                await _unitOfWork.Notifications.NotifyApproversAsync("FinanceManager", $"Credit memo# {creditMemo.CreditMemoNo}", cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
                 TempData["success"] = "Credit Memo has been Unposted.";
 

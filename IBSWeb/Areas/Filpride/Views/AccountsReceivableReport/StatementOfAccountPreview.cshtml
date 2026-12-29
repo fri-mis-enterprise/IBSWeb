@@ -1,0 +1,124 @@
+@using IBS.Models.Enums
+@using IBS.Utility.Constants
+@model StatementOfAccountViewModel
+
+@{
+    ViewData["Title"] = "Statement of Account - Preview";
+
+    var decimalFormat = Model.Customer.CustomerType != nameof(CustomerType.Government) ? SD.Two_Decimal_Format : SD.Four_Decimal_Format;
+}
+
+<br class="br-top" />
+<table class="w-100">
+    <tbody>
+        <partial name="_CompanyDocumentHeaderRows" />
+        <tr>
+            <td class="text-center" style="padding: 0 !important;"><h3 class="module-name"><b>STATEMENT OF ACCOUNT</b></h3></td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="table-responsive">
+    <table class="w-100">
+        <tbody>
+            <tr>
+                <td>
+                    <span><b>Customer:</b></span>
+                    &nbsp; @Model.Customer.CustomerName.ToUpper() &nbsp;<br />
+
+                    <span><b>Address:</b></span>
+                    &nbsp; @Model.Customer.CustomerAddress.ToUpper() &nbsp;<br />
+
+                    <span><b>TIN:</b></span>
+                    &nbsp; @Model.Customer.CustomerTin.ToUpper() &nbsp;
+                </td>
+
+                <td class="w-25 text-nowrap align-top">
+                    <b>As of:</b>&nbsp; @Model.AsOf.ToString(SD.Date_Format)<br />
+                    @if (Model.InvoicesFrom.HasValue)
+                    {
+                        <b>Invoices from:</b>
+                        <text>&nbsp; @Model.InvoicesFrom.Value.ToString(SD.Date_Format)</text>
+                    }
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<table class="document-grid w-100" style="margin-top: 20px;">
+    <thead class="text-center">
+        <tr>
+            <th scope="col">INVOICE DATE</th>
+            <th scope="col">INVOICE NO.</th>
+            <th scope="col">DR NO.</th>
+            <th scope="col">DUE DATE</th>
+            <th scope="col">AMOUNT</th>
+            <th scope="col">ADJUSTMENTS</th>
+            <th scope="col">PAYMENTS</th>
+            <th scope="col">BALANCE</th>
+            <th scope="col">DAYS OVERDUE</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var invoice in Model.Invoices)
+        {
+            <tr style="break-inside: avoid;">
+                <td class="text-center text-nowrap">@invoice.InvoiceDate.ToString(SD.Date_Format)</td>
+                <td class="text-center">@invoice.InvoiceNo</td>
+                <td class="text-center">@invoice.DeliveryReceiptNo</td>
+                <td class="text-center text-nowrap">@invoice.DueDate.ToString(SD.Date_Format)</td>
+                <td class="text-end px-2">@invoice.Amount.ToString(decimalFormat)</td>
+                <td class="text-end px-2">@invoice.Adjustments.ToString(decimalFormat)</td>
+                <td class="text-end px-2">@invoice.AmountPaid.ToString(decimalFormat)</td>
+                <td class="text-end px-2">@invoice.Balance.ToString(decimalFormat)</td>
+                <td class="text-center">@invoice.DaysOverdue</td>
+            </tr>
+        }
+        <tr class="fw-bold">
+            <td colspan="4" class="text-end px-2">TOTAL</td>
+            <td class="text-end px-2">@Model.Invoices.Sum(invoice => invoice.Amount).ToString(decimalFormat)</td>
+            <td class="text-end px-2">@Model.Invoices.Sum(invoice => invoice.Adjustments).ToString(decimalFormat)</td>
+            <td class="text-end px-2">@Model.Invoices.Sum(invoice => invoice.AmountPaid).ToString(decimalFormat)</td>
+            <td class="text-end px-2">@Model.Invoices.Sum(invoice => invoice.Balance).ToString(decimalFormat)</td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+<table class="document-grid w-100 text-center" style="margin-top: 20px; break-inside: avoid;">
+    <thead>
+        <tr>
+            <th scope="col">CURRENT</th>
+            <th scope="col">1-30 DAYS</th>
+            <th scope="col">31-60 DAYS</th>
+            <th scope="col">61-90 DAYS</th>
+            <th scope="col">OVER 90 DAYS</th>
+            <th scope="col">TOTAL AMOUNT DUE</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>@Model.Invoices.Sum(invoice => invoice.Current).ToString(decimalFormat)</td>
+            <td>@Model.Invoices.Sum(invoice => invoice.OneToThirtyDays).ToString(decimalFormat)</td>
+            <td>@Model.Invoices.Sum(invoice => invoice.ThirtyOneToSixtyDays).ToString(decimalFormat)</td>
+            <td>@Model.Invoices.Sum(invoice => invoice.SixtyOneToNinetyDays).ToString(decimalFormat)</td>
+            <td>@Model.Invoices.Sum(invoice => invoice.OverNinetyDays).ToString(decimalFormat)</td>
+            <td><b>@Model.Invoices.Sum(invoice => invoice.Balance).ToString(decimalFormat)</b></td>
+        </tr>
+    </tbody>
+</table>
+
+<p style="margin-top: 20px;">
+    Prepared by: @Model.PreparedBy.ToUpper()<br />
+    Date and Time Generated: @DateTimeHelper.GetCurrentPhilippineTimeFormatted()
+</p>
+
+<div class="row pt-2">
+    <div class="col-6 col-md-3">
+        <button type="button" class="btn btn-primary form-control buttons" onclick="window.print()">Print</button>
+    </div>
+    <div class="col-6 col-md-3">
+        <a asp-area="Filpride" asp-controller="AccountsReceivableReport" asp-action="StatementOfAccount" class="btn btn-outline-primary border form-control buttons">Back</a>
+    </div>
+</div>

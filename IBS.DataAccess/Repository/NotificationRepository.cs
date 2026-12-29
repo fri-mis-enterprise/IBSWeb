@@ -59,6 +59,22 @@ namespace IBS.DataAccess.Repository
             await _db.SaveChangesAsync();
         }
 
+        public async Task NotifyApproversAsync(string role, string document, CancellationToken cancellationToken = default)
+        {
+            var approverIds = await _db.ApplicationUsers
+                .Where(u => u.IsActive && _db.UserRoles.Any(ur => ur.UserId == u.Id
+                    && _db.Roles.Any(r => r.Id == ur.RoleId && r.Name == role)))
+                .Select(u => u.Id)
+                .ToListAsync(cancellationToken);
+
+            if (approverIds.Count == 0)
+            {
+                return;
+            }
+
+            await AddNotificationToMultipleUsersAsync(approverIds, $"{document} is waiting for your approval.");
+        }
+
         public async Task<bool> ArchiveAsync(Guid userNotificationId, string userId)
         {
             var archived = await _db.UserNotifications

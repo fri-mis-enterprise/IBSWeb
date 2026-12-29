@@ -9,6 +9,9 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 ## [Unreleased]
 
 ### Added
+- Add an Audit Trail page for Admin users under Utility, showing who did what and when, with filters by date and document type and a search by user, document number, or activity.
+- Notify the assigned approver when a Filpride customer order slip, delivery receipt, debit or credit memo, non-trade invoice, or journal voucher starts waiting for approval.
+- Add a printable Statement of Account for a Filpride customer, listing unpaid sales and service invoices as of a chosen date with payments, adjustments, balances, days overdue, and totals by age.
 - Add a searchable Help page, opened from the main menu, Home, and the Access denied page, that shows users where each task is done, when it is available, who approves it, and why an option can be missing.
 - Add a Clearing Date column to the Filpride General Ledger by Transaction and by Account Number Excel exports, showing the cleared date of collection and provisional receipts and the DCR date of check vouchers. (MIS-253)
 - Add hauler invoice number, date, and amount to Filpride delivery receipts, with an Edit Hauler Details page for receipts that are for invoicing or invoiced and a dashboard card counting receipts with missing hauler details.
@@ -18,9 +21,11 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 - Add automated tests for rounding, trade voucher, payee payment, and subsidiary ledger calculations, and a GitHub workflow that runs them on pushes and pull requests to `dev-branch` and `master`.
 
 ### Changed
+- Block editing a Filpride authority to load when one of its customer order slips is closed or completed, so a finished order is no longer sent back for approval.
 - End each account in the Filpride Subsidiary Ledger Excel export with a reconciliation to the General Ledger: total of sub-accounts, entries without a sub-account as one line, and balance per GL. Accounts that have never used sub-accounts are left out when all accounts are generated. (MIS-254)
 - Require POST requests with antiforgery tokens for actions that change records, such as post, unpost, approve, close, print tracking, deposit, and clearing. Direct links to these actions no longer work.
 - Restrict locking and unlocking of accounting periods to Admin users.
+- Restrict the user registration page to Admin users.
 - Group the fields of the Filpride customer, supplier, customer order slip, delivery receipt, sales invoice, collection receipt, provisional receipt, debit memo, credit memo, and check voucher forms into labeled sections.
 - Replace browser alert and confirmation popups with in-app dialogs, and explain why a list failed to load, such as an expired session, no connection, or no access.
 - Open the numeric keypad for amount, quantity, and TIN fields on touch devices and turn off browser autofill for them.
@@ -30,6 +35,7 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 - Total ledger entries in the database during month-end close instead of loading them into the application.
 
 ### Fixed
+- Include partly paid invoices and service invoices in the Filpride Aging report, age only the unpaid balance, and compute balances as of the chosen date. The unused date range is replaced by As of Date and an optional Invoices Dated From, which starts at the date of the beginning balance invoices so older invoices are not counted twice.
 - Compute the Filpride Subsidiary Ledger beginning balances from the ledger and list sub-accounts that carry a balance without movement, so the running balance total agrees with the General Ledger. (MIS-254)
 - Compute the Filpride General Ledger by Account Number beginning balances from the ledger, and include entries posted earlier in the month in the beginning balance of both ledgers when Date From is not the first day of the month. (MIS-254)
 - Reject conflicting simultaneous payment updates to sales and service invoices, receiving reports, delivery receipts, and check vouchers instead of overwriting the paid amounts.
@@ -47,6 +53,8 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 - Stop with an error when the holiday service is unavailable, so the cost of money is not overcharged.
 - Sign out users as soon as an administrator deactivates their account, and prevent administrators from deactivating their own account when editing it.
 - Allow users to archive only their own notifications.
+- Continue Filpride authority to load numbers after 999. The next number repeated 1000 and could not be saved.
+- Keep the automatic reversal of Filpride accrual journal vouchers in the next month when their month is rejournaled.
 - Send a Filpride customer order slip with the status Created back to Marketing for approval when its product or quantity is changed.
 - Keep the expiration date of a Filpride customer order slip when its product or quantity is changed or its supplier is reappointed, so it still expires and counts against the customer's available credit.
 

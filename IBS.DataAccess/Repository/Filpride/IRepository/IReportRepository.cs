@@ -19,8 +19,6 @@ namespace IBS.DataAccess.Repository.Filpride.IRepository
 
         Task<Dictionary<string, decimal>> GetBalanceSheetAccountBalancesAsync(DateOnly monthEnd, CancellationToken cancellationToken = default);
 
-        Task<List<FilprideAuditTrail>> GetAuditTrails(DateOnly dateFrom, DateOnly dateTo);
-
         Task<List<FilprideCustomerOrderSlip>> GetCosUnservedVolume(DateOnly dateFrom, DateOnly dateTo);
 
         public Task<List<SalesReportViewModel>> GetSalesReport(DateOnly dateFrom, DateOnly dateTo, List<int>? commissioneeIds = null, string statusFilter = "ValidOnly", CancellationToken cancellationToken = default);
@@ -45,6 +43,10 @@ namespace IBS.DataAccess.Repository.Filpride.IRepository
         public Task<List<FilpridePurchaseOrder>> GetApReport(DateOnly monthYear, CancellationToken cancellationToken = default);
 
         public Task<List<FilprideSalesInvoice>> GetARPerCustomerReport(DateOnly dateFrom, DateOnly dateTo, List<int>? customerIds = null, string statusFilter = "ValidOnly", CancellationToken cancellationToken = default);
+
+        public Task<DateOnly?> GetBeginningReceivablesDateAsync(CancellationToken cancellationToken = default);
+
+        public Task<List<OpenReceivableViewModel>> GetOpenReceivablesAsync(DateOnly asOf, DateOnly? invoicesFrom = null, int? customerId = null, CancellationToken cancellationToken = default);
 
         public Task<List<FilprideJournalVoucherDetail>> GetJournalVoucherReport(DateOnly dateFrom, DateOnly dateTo, string statusFilter = "ValidOnly", CancellationToken cancellationToken = default);
 

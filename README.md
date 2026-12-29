@@ -18,6 +18,8 @@ IBSWeb aims to provide a full-fledged business/accounting system including:
 
 For full version history, see the [CHANGELOG](CHANGELOG.md).
 
+New to the code? Start with the [Developer Guide](docs/README.md).
+
 ---
 
 ## 🛠️ Tech Stack
