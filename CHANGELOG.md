@@ -25,6 +25,7 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 - End each account in the Filpride Subsidiary Ledger Excel export with a reconciliation to the General Ledger: total of sub-accounts, entries without a sub-account as one line, and balance per GL. Accounts that have never used sub-accounts are left out when all accounts are generated. (MIS-254)
 - Require POST requests with antiforgery tokens for actions that change records, such as post, unpost, approve, close, print tracking, deposit, and clearing. Direct links to these actions no longer work.
 - Restrict locking and unlocking of accounting periods to Admin users.
+- Restrict the user registration page to Admin users.
 - Group the fields of the Filpride customer, supplier, customer order slip, delivery receipt, sales invoice, collection receipt, provisional receipt, debit memo, credit memo, and check voucher forms into labeled sections.
 - Replace browser alert and confirmation popups with in-app dialogs, and explain why a list failed to load, such as an expired session, no connection, or no access.
 - Open the numeric keypad for amount, quantity, and TIN fields on touch devices and turn off browser autofill for them.
@@ -52,6 +53,8 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 - Stop with an error when the holiday service is unavailable, so the cost of money is not overcharged.
 - Sign out users as soon as an administrator deactivates their account, and prevent administrators from deactivating their own account when editing it.
 - Allow users to archive only their own notifications.
+- Continue Filpride authority to load numbers after 999. The next number repeated 1000 and could not be saved.
+- Keep the automatic reversal of Filpride accrual journal vouchers in the next month when their month is rejournaled.
 - Send a Filpride customer order slip with the status Created back to Marketing for approval when its product or quantity is changed.
 - Keep the expiration date of a Filpride customer order slip when its product or quantity is changed or its supplier is reappointed, so it still expires and counts against the customer's available credit.
 
