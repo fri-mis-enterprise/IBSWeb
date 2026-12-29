@@ -23,7 +23,10 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 ### Changed
 - Block editing a Filpride authority to load when one of its customer order slips is closed or completed, so a finished order is no longer sent back for approval.
 - End each account in the Filpride Subsidiary Ledger Excel export with a reconciliation to the General Ledger: total of sub-accounts, entries without a sub-account as one line, and balance per GL. Accounts that have never used sub-accounts are left out when all accounts are generated. (MIS-254)
-- Require POST requests with antiforgery tokens for actions that change records, such as post, unpost, approve, close, print tracking, deposit, and clearing. Direct links to these actions no longer work.
+- Require POST requests with antiforgery tokens for most actions that change records, such as post, unpost, approve, close, print tracking, deposit, and clearing. Direct links to these actions no longer work.
+- Record new and edited Filpride purchase orders, delivery receipts, sales invoices, and service invoices marked Undocumented as VAT-exempt without withholding tax, and hauler charges marked Undocumented as VAT-exempt and tax-exempt.
+- Apply the customer's VAT and withholding tax to documented Filpride TRANSACTION FEE service invoices, which were always exempt before.
+- Use the VAT and withholding tax details saved on each Filpride sales invoice, delivery receipt, and purchase order in debit and credit memos, printouts, and payable and receivable reports.
 - Restrict locking and unlocking of accounting periods to Admin users.
 - Restrict the user registration page to Admin users.
 - Group the fields of the Filpride customer, supplier, customer order slip, delivery receipt, sales invoice, collection receipt, provisional receipt, debit memo, credit memo, and check voucher forms into labeled sections.
@@ -47,7 +50,10 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 - Apply and reverse non-trade check voucher payments across all of a payee's lines on an invoice, and keep other payments intact when a payment is edited, canceled, or voided.
 - List only purchase orders of the selected supplier with an unpaid receiving report balance in the Filpride trade check voucher forms, while keeping those already on the voucher being edited.
 - Take read-only values, such as addresses, TINs, quantities, prices, terms, and account names, from the saved records instead of the submitted form in Filpride customer order slips, sales invoices, and check vouchers, and reject sales invoices whose delivery receipt does not match the customer order slip, customer, and product.
-- Skip zero-amount VAT entries for delivery receipts, and skip adjustment entries when a cost, commission, or freight update does not change the amount.
+- Skip zero-amount VAT entries for delivery receipts, and skip adjustment entries when a cost or commission update does not change the amount, or when a freight update changes neither the amount nor the hauler's VAT and withholding tax.
+- Post the VAT, withholding tax, and hauler payable adjustments when changing the hauler of a delivered Filpride delivery receipt also changes the VAT or withholding tax, even if the freight amount stays the same.
+- Reject Filpride sales invoices whose document type differs from that of the delivery receipt.
+- Compute the VAT subtotal per customer in the Filpride AR Per Customer Excel export from the VAT of its invoices, and show the withholding tax rate in the Aging report instead of 1 or 0.
 - Require December of the previous year to be closed before January can be closed.
 - Exclude voided and canceled delivery receipts from the month-start unlifted notification, and send it only to active users.
 - Stop with an error when the holiday service is unavailable, so the cost of money is not overcharged.
@@ -66,7 +72,7 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 - Remove the unused delivery receipt creation lock and its notification response, the unused cache service, and the CsvHelper package.
 
 ### Deployment
-- Apply the `AddedNewColumnsForHaulerDetailsInDeliveryReceiptTable`, `AddXminConcurrencyTokenToInvoices`, `AddXminConcurrencyTokenToPayables`, and `AddHaulerDocumentTypeToDeliveryReceipts` database migrations before using this version.
+- Apply the `AddedNewColumnsForHaulerDetailsInDeliveryReceiptTable`, `AddXminConcurrencyTokenToInvoices`, `AddXminConcurrencyTokenToPayables`, `AddHaulerDocumentTypeToDeliveryReceipts`, and `AddCustomerTaxDetailsToSalesInvoicesAndDeliveryReceipts` database migrations before using this version.
 
 ---
 
