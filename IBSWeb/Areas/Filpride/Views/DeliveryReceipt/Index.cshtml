@@ -593,6 +593,11 @@
                         return false;
                     }
 
+                    if (dr.freightAmountPaid !== 0 && haulerId !== "" && haulerId !== String(dr.haulerId)) {
+                        Swal.showValidationMessage('The freight already has a payment. Cancel or void the check voucher before changing the hauler.');
+                        return false;
+                    }
+
                     return { haulerId: haulerId, freight: freight, haulerName: haulerName, haulerDocumentType: haulerDocumentType };
                 }
             }).then((result) => {

@@ -1635,6 +1635,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     return NotFound();
                 }
 
+                var oldHaulerId = existingRecord.HaulerId;
                 var oldHaulerName = existingRecord.HaulerName;
                 var oldFreight = existingRecord.Freight;
                 var oldHaulerDocumentType = existingRecord.HaulerDocumentType;
@@ -1646,6 +1647,12 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 if (hauler == null)
                 {
                     return NotFound();
+                }
+
+                // Freight payments are tracked per DR, so a new hauler would look already paid.
+                if (oldHaulerId != hauler.SupplierId && existingRecord.FreightAmountPaid != 0m)
+                {
+                    throw new InvalidOperationException($"Cannot change the hauler of {existingRecord.DeliveryReceiptNo} because its freight already has a payment. Cancel or void the check voucher first.");
                 }
 
                 var oldCharge = new HaulingCharge(existingRecord.FreightAmount, existingRecord.HaulerVatType,
@@ -1664,10 +1671,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 var newCharge = new HaulingCharge(existingRecord.FreightAmount, existingRecord.HaulerVatType,
                     existingRecord.HaulerTaxType, hauler.WithholdingTaxPercent ?? 0m);
 
-                if (existingRecord.DeliveredDate != null && newCharge != oldCharge)
+                if (existingRecord.DeliveredDate != null && (newCharge != oldCharge || oldHaulerId != hauler.SupplierId))
                 {
                     await _unitOfWork.FilprideDeliveryReceipt.CreateEntriesForUpdatingFreight(existingRecord,
-                        oldCharge, newCharge, userName, cancellationToken);
+                        oldCharge, newCharge, oldHaulerId, oldHaulerName, userName, cancellationToken);
                 }
 
                 FilprideAuditTrail auditTrailBook = new(userName,

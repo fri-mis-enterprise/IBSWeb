@@ -107,6 +107,7 @@ Code: [InventoryRepository](../IBS.DataAccess/Repository/Filpride/InventoryRepos
 | Unpost | Deletes the document's entries | The month is still open and the document must be edited |
 | Void | Adds opposite entries **dated today** | The transaction should not have happened |
 | Price, cost, freight, or commission update | Posts only the difference. Dated like the original, or the **first day of the current month** if the original month is locked | The amount changed after posting |
+| Hauler change on a delivered DR | Moves the whole hauling payable from the old hauler to the new one, plus any difference in amount or tax. Same dates as above. Refused when the freight already has a payment | The wrong hauler was recorded |
 | Debit or credit memo | Posts a new document | The customer's bill must change |
 
 Because a void is dated today, voiding an old document changes **this** month's totals, not the old month's.

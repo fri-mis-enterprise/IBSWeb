@@ -43,6 +43,8 @@ namespace IBS.DataAccess.Repository.Filpride.IRepository
         Task CreateEntriesForUpdatingFreight(FilprideDeliveryReceipt deliveryReceipt,
             HaulingCharge oldCharge,
             HaulingCharge newCharge,
+            int? oldHaulerId,
+            string? oldHaulerName,
             string userName,
             CancellationToken cancellationToken = default);
     }

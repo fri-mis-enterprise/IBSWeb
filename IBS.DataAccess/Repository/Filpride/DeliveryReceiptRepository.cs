@@ -1352,6 +1352,8 @@ namespace IBS.DataAccess.Repository.Filpride
         public async Task CreateEntriesForUpdatingFreight(FilprideDeliveryReceipt deliveryReceipt,
             HaulingCharge oldCharge,
             HaulingCharge newCharge,
+            int? oldHaulerId,
+            string? oldHaulerName,
             string userName,
             CancellationToken cancellationToken = default)
         {
@@ -1381,7 +1383,19 @@ namespace IBS.DataAccess.Repository.Filpride
 
                 AddEntry(freightTitle, newCharge.NetOfVatAmount - oldCharge.NetOfVatAmount);
                 AddEntry(vatInputTitle, newCharge.VatAmount - oldCharge.VatAmount);
-                AddEntry(apHaulingPayableTitle, oldCharge.NetOfEwtAmount - newCharge.NetOfEwtAmount, isHaulerPayable: true);
+
+                var oldHauler = (oldHaulerId, oldHaulerName);
+                var newHauler = (deliveryReceipt.HaulerId, deliveryReceipt.HaulerName);
+
+                if (oldHaulerId == deliveryReceipt.HaulerId)
+                {
+                    AddEntry(apHaulingPayableTitle, oldCharge.NetOfEwtAmount - newCharge.NetOfEwtAmount, newHauler);
+                }
+                else
+                {
+                    AddEntry(apHaulingPayableTitle, oldCharge.NetOfEwtAmount, oldHauler);
+                    AddEntry(apHaulingPayableTitle, -newCharge.NetOfEwtAmount, newHauler);
+                }
 
                 if (oldCharge.EwtPercent == newCharge.EwtPercent)
                 {
@@ -1443,7 +1457,7 @@ namespace IBS.DataAccess.Repository.Filpride
                 }
 
                 // A positive amount is a debit and a negative amount is a credit.
-                void AddEntry(AccountTitleDto title, decimal amount, bool isHaulerPayable = false)
+                void AddEntry(AccountTitleDto title, decimal amount, (int? Id, string? Name)? hauler = null)
                 {
                     if (amount == 0m)
                     {
@@ -1465,11 +1479,11 @@ namespace IBS.DataAccess.Repository.Filpride
                         ModuleType = nameof(ModuleType.Sales)
                     };
 
-                    if (isHaulerPayable)
+                    if (hauler != null)
                     {
                         entry.SubAccountType = SubAccountType.Supplier;
-                        entry.SubAccountId = deliveryReceipt.HaulerId;
-                        entry.SubAccountName = deliveryReceipt.HaulerName;
+                        entry.SubAccountId = hauler.Value.Id;
+                        entry.SubAccountName = hauler.Value.Name;
                     }
 
                     ledgers.Add(entry);
