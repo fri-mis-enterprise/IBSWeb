@@ -171,22 +171,22 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         table.ColumnsDefinition(columns =>
                         {
                             columns.RelativeColumn();
-                            columns.RelativeColumn();
-                            columns.RelativeColumn();
-                            columns.RelativeColumn();
-                            columns.RelativeColumn();
-                            columns.RelativeColumn();
-                            columns.RelativeColumn();
-                            columns.RelativeColumn();
-                            columns.RelativeColumn();
-                            columns.RelativeColumn();
-                            columns.RelativeColumn();
-                            columns.RelativeColumn();
-                            columns.RelativeColumn();
+                            columns.RelativeColumn(0.8f);
                             if (isCombinedReport)
                             {
                                 columns.RelativeColumn();
                             }
+                            columns.RelativeColumn();
+                            columns.RelativeColumn(1.2f);
+                            columns.RelativeColumn();
+                            columns.RelativeColumn();
+                            columns.RelativeColumn(1.3f);
+                            columns.RelativeColumn(1.3f);
+                            columns.RelativeColumn(1.3f);
+                            columns.RelativeColumn(1.3f);
+                            columns.RelativeColumn(1.3f);
+                            columns.RelativeColumn();
+                            columns.RelativeColumn();
                         });
 
                         table.Header(header =>
@@ -222,7 +222,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                             AddTextCell(table, adjustment.EntityTypeNo);
                             AddTextCell(table, adjustment.CustomerName);
                             AddTextCell(table, adjustment.SupplierName);
-                            AddNumberCell(table, adjustment.AffectedQuantity, SD.Two_Decimal_Format);
+                            AddNumberCell(table, adjustment.AffectedQuantity, SD.Four_Decimal_Format);
                             AddNumberCell(table, adjustment.OldValue, SD.Four_Decimal_Format);
                             AddNumberCell(table, adjustment.NewValue, SD.Four_Decimal_Format);
                             AddNumberCell(table, adjustment.NewValue - adjustment.OldValue, SD.Four_Decimal_Format, true);
@@ -231,11 +231,16 @@ namespace IBSWeb.Areas.Filpride.Controllers
                             AddTextCell(table, adjustment.CreatedBy);
                         }
 
-                        AddTotalRow(table,
-                            adjustments.Sum(a => a.AffectedQuantity),
-                            adjustments.Sum(a => a.NewValue - a.OldValue),
-                            adjustments.Sum(a => a.AdjustmentValue),
-                            isCombinedReport);
+                        foreach (var categoryAdjustments in adjustments
+                                     .OrderBy(a => a.AdjustmentType)
+                                     .GroupBy(a => GetCategoryLabel(a.AdjustmentType)))
+                        {
+                            AddTotalRow(table,
+                                isCombinedReport ? $"TOTAL {categoryAdjustments.Key.ToUpperInvariant()}" : "TOTAL",
+                                categoryAdjustments.Sum(a => a.AffectedQuantity),
+                                categoryAdjustments.Sum(a => a.AdjustmentValue),
+                                isCombinedReport);
+                        }
                     });
 
                     page.Footer().AlignRight().Text(x =>
@@ -271,8 +276,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
         private static void AddTotalRow(
             TableDescriptor table,
+            string label,
             decimal totalAffectedQuantity,
-            decimal totalValueDifference,
             decimal totalAdjustment,
             bool isCombinedReport)
         {
@@ -281,17 +286,14 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 .Border(0.5f)
                 .Padding(3)
                 .AlignRight()
-                .Text("TOTAL")
+                .Text(label)
                 .SemiBold();
             table.Cell().Background(Colors.Grey.Lighten1).Border(0.5f).Padding(3).AlignRight()
-                .Text(FormatNumber(totalAffectedQuantity, SD.Two_Decimal_Format))
+                .Text(FormatNumber(totalAffectedQuantity, SD.Four_Decimal_Format))
                 .SemiBold();
             table.Cell().Background(Colors.Grey.Lighten1).Border(0.5f).Padding(3);
             table.Cell().Background(Colors.Grey.Lighten1).Border(0.5f).Padding(3);
-            table.Cell().Background(Colors.Grey.Lighten1).Border(0.5f).Padding(3).AlignRight()
-                .Text(FormatNumber(totalValueDifference, SD.Four_Decimal_Format))
-                .SemiBold()
-                .FontColor(totalValueDifference < 0 ? Colors.Red.Medium : Colors.Black);
+            table.Cell().Background(Colors.Grey.Lighten1).Border(0.5f).Padding(3);
             table.Cell().Background(Colors.Grey.Lighten1).Border(0.5f).Padding(3).AlignRight()
                 .Text(FormatNumber(totalAdjustment, SD.Four_Decimal_Format))
                 .SemiBold()
