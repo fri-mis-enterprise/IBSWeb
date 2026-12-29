@@ -2277,6 +2277,14 @@ namespace IBS.DataAccess.Migrations
                         .HasColumnType("timestamp without time zone")
                         .HasColumnName("edited_date");
 
+                    b.Property<bool>("HasEwt")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_ewt");
+
+                    b.Property<bool>("HasWvat")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_wvat");
+
                     b.Property<bool>("IsPaid")
                         .HasColumnType("boolean")
                         .HasColumnName("is_paid");
@@ -2357,6 +2365,12 @@ namespace IBS.DataAccess.Migrations
                     b.Property<decimal>("UnitPrice")
                         .HasColumnType("numeric(18,4)")
                         .HasColumnName("unit_price");
+
+                    b.Property<string>("VatType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("vat_type");
 
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
@@ -3707,6 +3721,12 @@ namespace IBS.DataAccess.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("customer_tin");
 
+                    b.Property<string>("CustomerVatType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("customer_vat_type");
+
                     b.Property<decimal>("CwtPercent")
                         .HasColumnType("numeric(18,4)")
                         .HasColumnName("cwt_percent");
@@ -3762,9 +3782,17 @@ namespace IBS.DataAccess.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("has_already_invoiced");
 
+                    b.Property<bool>("HasEwt")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_ewt");
+
                     b.Property<bool>("HasReceivingReport")
                         .HasColumnType("boolean")
                         .HasColumnName("has_receiving_report");
+
+                    b.Property<bool>("HasWvat")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_wvat");
 
                     b.Property<string>("HaulerDocumentType")
                         .HasColumnType("varchar(15)")

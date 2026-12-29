@@ -89,21 +89,16 @@ namespace IBS.DataAccess.Repository.Filpride
             if (model.SalesInvoiceId.HasValue)
             {
                 var salesInvoice = await _db.FilprideSalesInvoices
-                    .Include(invoice => invoice.CustomerOrderSlip)
-                    .Include(invoice => invoice.Customer)
                     .FirstOrDefaultAsync(invoice => invoice.SalesInvoiceId == model.SalesInvoiceId, cancellationToken)
                     ?? throw new ArgumentException("Sales invoice not found.");
-                var vatType = salesInvoice.CustomerOrderSlip?.VatType ?? salesInvoice.Customer?.VatType;
-                var hasEwt = salesInvoice.CustomerOrderSlip?.HasEWT ?? salesInvoice.Customer?.WithHoldingTax ?? false;
-                var hasWvat = salesInvoice.CustomerOrderSlip?.HasWVAT ?? salesInvoice.Customer?.WithHoldingVat ?? false;
-                var netOfVatAmount = vatType == SD.VatType_Vatable
+                var netOfVatAmount = salesInvoice.VatType == SD.VatType_Vatable
                     ? DecimalRoundingHelper.ComputeNetOfVat(creditAmount)
                     : DecimalRoundingHelper.RoundToFour(creditAmount);
 
-                model.CwtAmount = hasEwt
+                model.CwtAmount = salesInvoice.HasEwt
                     ? DecimalRoundingHelper.ComputeEwtAmount(netOfVatAmount, salesInvoice.CwtPercent)
                     : 0m;
-                model.CwVatAmount = hasWvat
+                model.CwVatAmount = salesInvoice.HasWvat
                     ? DecimalRoundingHelper.ComputeEwtAmount(netOfVatAmount, salesInvoice.CwVatPercent)
                     : 0m;
                 return;
@@ -154,7 +149,7 @@ namespace IBS.DataAccess.Repository.Filpride
                 decimal netOfVatAmount;
                 decimal vatAmount = 0m;
 
-                if (customerOrderSlip.VatType == SD.VatType_Vatable)
+                if (salesInvoice.VatType == SD.VatType_Vatable)
                 {
                     netOfVatAmount = ComputeNetOfVat(Math.Abs(model.CreditAmount)) * -1m;
                     vatAmount = (Math.Abs(model.CreditAmount) - Math.Abs(netOfVatAmount)) * -1m;

@@ -219,6 +219,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 #endregion --Retrieval of Customer/Service
 
+                var isTaxable = viewModel.Type != nameof(DocumentType.Undocumented);
+
                 var model = new FilprideServiceInvoice
                 {
                     ServiceInvoiceNo = await _unitOfWork.FilprideServiceInvoice.GenerateCodeAsync(viewModel.Type, cancellationToken),
@@ -230,9 +232,9 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     CustomerAddress = customer.CustomerAddress,
                     CustomerBusinessStyle = customer.BusinessStyle,
                     CustomerTin = customer.CustomerTin,
-                    VatType = service.Name != "TRANSACTION FEE" ? customer.VatType : SD.VatType_Exempt,
-                    HasEwt = customer.WithHoldingTax && service.Name != "TRANSACTION FEE",
-                    HasWvat = customer.WithHoldingVat && service.Name != "TRANSACTION FEE",
+                    VatType = isTaxable ? customer.VatType : SD.VatType_Exempt,
+                    HasEwt = customer.WithHoldingTax && isTaxable,
+                    HasWvat = customer.WithHoldingVat && isTaxable,
                     CreatedBy = GetUserFullName(),
                     Total = viewModel.Total,
                     Balance = viewModel.Total,
@@ -594,6 +596,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     return NotFound();
                 }
 
+                var isTaxable = existingModel.Type != nameof(DocumentType.Undocumented);
+
                 #region --Saving the default properties
 
                 existingModel.Discount = viewModel.Discount;
@@ -613,9 +617,9 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 existingModel.CustomerBusinessStyle = customer.BusinessStyle;
                 existingModel.CustomerAddress = customer.CustomerAddress;
                 existingModel.CustomerTin = customer.CustomerTin;
-                existingModel.VatType = service.Name != "TRANSACTION FEE" ? customer.VatType : SD.VatType_Exempt;
-                existingModel.HasEwt = customer.WithHoldingTax && service.Name != "TRANSACTION FEE";
-                existingModel.HasWvat = customer.WithHoldingVat && service.Name != "TRANSACTION FEE";
+                existingModel.VatType = isTaxable ? customer.VatType : SD.VatType_Exempt;
+                existingModel.HasEwt = customer.WithHoldingTax && isTaxable;
+                existingModel.HasWvat = customer.WithHoldingVat && isTaxable;
 
                 #endregion --Saving the default properties
 

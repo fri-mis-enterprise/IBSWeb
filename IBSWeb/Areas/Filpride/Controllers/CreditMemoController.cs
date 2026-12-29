@@ -1566,7 +1566,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 decimal netOfVatAmount;
                 decimal vatAmount = 0;
 
-                if (model.SalesInvoice!.CustomerOrderSlip!.VatType == SD.VatType_Vatable)
+                if (model.SalesInvoice!.VatType == SD.VatType_Vatable)
                 {
                     netOfVatAmount = _unitOfWork.FilprideCreditMemo.ComputeNetOfVat(Math.Abs(model.CreditAmount)) * -1;
                     vatAmount = _unitOfWork.FilprideCreditMemo.ComputeVatAmount(Math.Abs(netOfVatAmount)) * -1;
@@ -1582,7 +1582,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     {
                         Date = model.TransactionDate,
                         Reference = model.CreditMemoNo!,
-                        Description = model.SalesInvoice.CustomerOrderSlip.ProductName,
+                        Description = model.SalesInvoice.CustomerOrderSlip!.ProductName,
                         AccountId = arTradeReceivableTitle.AccountId,
                         AccountNo = arTradeReceivableTitle.AccountNumber,
                         AccountTitle = arTradeReceivableTitle.AccountName,

@@ -176,6 +176,13 @@ namespace IBS.Models.Filpride.Integrated
         [Column(TypeName = "numeric(18,4)")]
         public decimal CwvPercent { get; set; }
 
+        [StringLength(20)]
+        public string CustomerVatType { get; set; } = string.Empty;
+
+        public bool HasEwt { get; set; }
+
+        public bool HasWvat { get; set; }
+
         [StringLength(200)]
         public string? HaulerInvoiceNo { get; set; }
 

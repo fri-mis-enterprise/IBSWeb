@@ -5,6 +5,7 @@ using System.Text;
 using Humanizer;
 using IBS.DataAccess.Data;
 using IBS.DataAccess.Repository.IRepository;
+using IBS.DTOs;
 using IBS.Models.Enums;
 using IBS.Models.Filpride.AccountsReceivable;
 using IBS.Models.Filpride.Books;
@@ -2407,63 +2408,79 @@ namespace IBSWeb.Areas.Filpride.Controllers
             {
                 if (isSales)
                 {
-                    var si = await _unitOfWork.FilprideSalesInvoice
-                        .GetAsync(si => siNo.Contains(si.SalesInvoiceId), cancellationToken);
+                    var invoices = (await _unitOfWork.FilprideSalesInvoice
+                            .GetAllAsync(si => siNo.Contains(si.SalesInvoiceId), cancellationToken))
+                        .ToList();
 
-                    if (si == null)
+                    if (invoices.Count == 0)
                     {
                         return Json(null);
                     }
 
-                    var netDiscount = si.Amount - si.Discount;
-                    var taxBalance = await _unitOfWork.FilprideSalesInvoice
-                        .GetTaxBalanceAsync(si.SalesInvoiceId, crId, cancellationToken)
-                        ?? throw new InvalidOperationException("Sales invoice tax balance not found.");
+                    var taxBalances = new List<SalesInvoiceTaxBalanceDto>();
+                    foreach (var invoice in invoices)
+                    {
+                        taxBalances.Add(await _unitOfWork.FilprideSalesInvoice
+                            .GetTaxBalanceAsync(invoice.SalesInvoiceId, crId, cancellationToken)
+                            ?? throw new InvalidOperationException("Sales invoice tax balance not found."));
+                    }
+
+                    var netDiscount = invoices.Sum(si => si.Amount - si.Discount);
+                    var withholdingTax = taxBalances.Sum(balance => balance.CwtAmount);
+                    var withholdingVat = taxBalances.Sum(balance => balance.CwVatAmount);
 
                     return Json(new
                     {
                         Amount = netDiscount,
-                        si.AmountPaid,
-                        si.Balance,
-                        WithholdingTax = taxBalance.CwtAmount,
-                        WithholdingVat = taxBalance.CwVatAmount,
-                        CwtAmountPaid = taxBalance.CwtAmountPaid,
-                        CwVatAmountPaid = taxBalance.CwVatAmountPaid,
-                        CwtBalance = taxBalance.CwtBalance,
-                        CwVatBalance = taxBalance.CwVatBalance,
-                        Total = netDiscount - (taxBalance.CwtAmount + taxBalance.CwVatAmount)
+                        AmountPaid = invoices.Sum(si => si.AmountPaid),
+                        Balance = invoices.Sum(si => si.Balance),
+                        WithholdingTax = withholdingTax,
+                        WithholdingVat = withholdingVat,
+                        CwtAmountPaid = taxBalances.Sum(balance => balance.CwtAmountPaid),
+                        CwVatAmountPaid = taxBalances.Sum(balance => balance.CwVatAmountPaid),
+                        CwtBalance = taxBalances.Sum(balance => balance.CwtBalance),
+                        CwVatBalance = taxBalances.Sum(balance => balance.CwVatBalance),
+                        Total = netDiscount - (withholdingTax + withholdingVat)
                     });
                 }
 
                 else
                 {
-                    var sv = await _unitOfWork.FilprideServiceInvoice
-                        .GetAsync(sv => siNo.Contains(sv.ServiceInvoiceId), cancellationToken);
+                    var invoices = (await _unitOfWork.FilprideServiceInvoice
+                            .GetAllAsync(sv => siNo.Contains(sv.ServiceInvoiceId), cancellationToken))
+                        .ToList();
 
-                    if (sv == null)
+                    if (invoices.Count == 0)
                     {
                         return Json(null);
                     }
 
-                    decimal netDiscount = sv.Total - sv.Discount;
-                    var taxBalance = await _unitOfWork.FilprideServiceInvoice
-                        .GetTaxBalanceAsync(sv.ServiceInvoiceId, crId, cancellationToken)
-                        ?? throw new InvalidOperationException("Service invoice tax balance not found.");
+                    var taxBalances = new List<ServiceInvoiceTaxBalanceDto>();
+                    foreach (var invoice in invoices)
+                    {
+                        taxBalances.Add(await _unitOfWork.FilprideServiceInvoice
+                            .GetTaxBalanceAsync(invoice.ServiceInvoiceId, crId, cancellationToken)
+                            ?? throw new InvalidOperationException("Service invoice tax balance not found."));
+                    }
+
+                    var netDiscount = invoices.Sum(sv => sv.Total - sv.Discount);
+                    var withholdingTax = taxBalances.Sum(balance => balance.CwtAmount);
+                    var withholdingVat = taxBalances.Sum(balance => balance.CwVatAmount);
 
                     return Json(new
                     {
                         Amount = netDiscount,
-                        sv.AmountPaid,
-                        sv.Balance,
-                        WithholdingTax = taxBalance.CwtAmount,
-                        WithholdingVat = taxBalance.CwVatAmount,
-                        CwtAmountPaid = taxBalance.CwtAmountPaid,
-                        CwVatAmountPaid = taxBalance.CwVatAmountPaid,
-                        CwtBalance = taxBalance.CwtBalance,
-                        CwVatBalance = taxBalance.CwVatBalance,
-                        Total = netDiscount - (taxBalance.CwtAmount + taxBalance.CwVatAmount),
-                        sv.DebitAmount,
-                        sv.CreditAmount
+                        AmountPaid = invoices.Sum(sv => sv.AmountPaid),
+                        Balance = invoices.Sum(sv => sv.Balance),
+                        WithholdingTax = withholdingTax,
+                        WithholdingVat = withholdingVat,
+                        CwtAmountPaid = taxBalances.Sum(balance => balance.CwtAmountPaid),
+                        CwVatAmountPaid = taxBalances.Sum(balance => balance.CwVatAmountPaid),
+                        CwtBalance = taxBalances.Sum(balance => balance.CwtBalance),
+                        CwVatBalance = taxBalances.Sum(balance => balance.CwVatBalance),
+                        Total = netDiscount - (withholdingTax + withholdingVat),
+                        DebitAmount = invoices.Sum(sv => sv.DebitAmount),
+                        CreditAmount = invoices.Sum(sv => sv.CreditAmount)
                     });
                 }
             }

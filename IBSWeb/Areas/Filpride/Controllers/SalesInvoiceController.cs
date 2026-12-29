@@ -54,6 +54,14 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        private static void EnsureDocumentTypesMatch(FilprideDeliveryReceipt deliveryReceipt, string invoiceType)
+        {
+            if (deliveryReceipt.Type != invoiceType)
+            {
+                throw new ArgumentException($"Delivery receipt {deliveryReceipt.DeliveryReceiptNo} is {deliveryReceipt.Type}, so it cannot be used for a sales invoice that is {invoiceType}.");
+            }
+        }
+
         public IActionResult Index(string? view)
         {
             if (view == nameof(DynamicView.SalesInvoice))
@@ -218,8 +226,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
             try
             {
                 EnsureDeliveryReceiptMatchesOrderSlip(deliveryReceipt, customerOrderSlip, viewModel);
+                EnsureDocumentTypesMatch(deliveryReceipt, viewModel.Type);
 
                 var cosTerms = customerOrderSlip.Terms ?? throw new ArgumentException($"Customer order slip {customerOrderSlip.CustomerOrderSlipNo} has no terms.");
+
+                var isUndocumented = viewModel.Type == nameof(DocumentType.Undocumented);
 
                 #region Saving Default Entries
 
@@ -247,7 +258,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     CustomerAddress = customerOrderSlip.CustomerAddress,
                     CustomerTin = customerOrderSlip.CustomerTin,
                     CwVatPercent = deliveryReceipt.CwvPercent,
-                    CwtPercent = deliveryReceipt.CwtPercent
+                    CwtPercent = deliveryReceipt.CwtPercent,
+                    VatType = isUndocumented ? SD.VatType_Exempt : customerOrderSlip.VatType,
+                    HasEwt = !isUndocumented && customerOrderSlip.HasEWT,
+                    HasWvat = !isUndocumented && customerOrderSlip.HasWVAT
                 };
 
                 if (model.Amount >= model.Discount)
@@ -435,6 +449,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 // These fields are read-only on the form: take them from the linked records, and keep the saved values while the links are unchanged.
                 if (existingRecord.DeliveryReceiptId != viewModel.DeliveryReceiptId)
                 {
+                    EnsureDocumentTypesMatch(deliveryReceipt, existingRecord.Type);
                     existingRecord.OtherRefNo = deliveryReceipt.ManualDrNo;
                     existingRecord.Quantity = deliveryReceipt.Quantity;
                 }
@@ -461,6 +476,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 existingRecord.DueDate = await _unitOfWork.FilprideSalesInvoice.ComputeDueDateAsync(existingRecord.Terms, viewModel.TransactionDate, cancellationToken);
                 existingRecord.CwVatPercent = deliveryReceipt.CwvPercent;
                 existingRecord.CwtPercent = deliveryReceipt.CwtPercent;
+
+                var isUndocumented = existingRecord.Type == nameof(DocumentType.Undocumented);
+                existingRecord.VatType = isUndocumented ? SD.VatType_Exempt : customerOrderSlip.VatType;
+                existingRecord.HasEwt = !isUndocumented && customerOrderSlip.HasEWT;
+                existingRecord.HasWvat = !isUndocumented && customerOrderSlip.HasWVAT;
 
                 existingRecord.EditedBy = GetUserFullName();
                 existingRecord.EditedDate = DateTimeHelper.GetCurrentPhilippineTime();
@@ -972,18 +992,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
             foreach (var item in selectedList)
             {
-                var vatableAmount = 0m;
-                var vatAmount = 0m;
-                if (item.CustomerOrderSlip != null && item.CustomerOrderSlipId != null && item.CustomerOrderSlipId != 0)
-                {
-                    vatableAmount = item.CustomerOrderSlip.VatType == SD.VatType_Vatable ? item.Amount / 1.12m : item.Amount;
-                    vatAmount = item.CustomerOrderSlip.VatType == SD.VatType_Vatable ? item.Amount - vatableAmount : 0m;
-                }
-                else
-                {
-                    vatableAmount = item.Customer?.VatType == SD.VatType_Vatable ? item.Amount / 1.12m : item.Amount;
-                    vatAmount = item.Customer?.VatType == SD.VatType_Vatable ? item.Amount - vatableAmount : 0m;
-                }
+                var vatableAmount = item.VatType == SD.VatType_Vatable ? item.Amount / 1.12m : item.Amount;
+                var vatAmount = item.VatType == SD.VatType_Vatable ? item.Amount - vatableAmount : 0m;
 
                 worksheet.Cells[row, 1].Value = item.OtherRefNo;
                 worksheet.Cells[row, 2].Value = item.Quantity;
