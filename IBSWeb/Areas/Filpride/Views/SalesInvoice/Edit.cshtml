@@ -230,16 +230,7 @@
                             });
 
                             // Trigger DR selection
-                            drSelect.val('@Model.DeliveryReceiptId');
-                            if (data.drList.length === 0) {
-                                drSelect.append($('<option>', {
-                                    value: '',
-                                    text: 'No delivery receipts of the same type are available for this order slip',
-                                    disabled: true,
-                                    selected: true
-                                }));
-                            }
-                            drSelect.trigger("change");
+                            drSelect.val('@Model.DeliveryReceiptId').trigger("change");
                         }
                         else {
                             var drSelect = $("#DeliveryReceiptId");
@@ -287,7 +278,7 @@
                                     $(this).val(data.transactionDate); // Reset to DR transaction date
                                 }
                             });
-                            
+
                             $("#Quantity").val(data.quantity);
                             $("#ReceivingReportId").val(data.receivingReportId);
                             $("#PurchaseOrderId").val(data.purchaseOrderId);

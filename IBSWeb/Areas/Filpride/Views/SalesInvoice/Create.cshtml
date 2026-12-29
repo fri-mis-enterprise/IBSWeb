@@ -123,6 +123,7 @@
                                 <select asp-for="DeliveryReceiptId" class="form-control js-select2" asp-items="@Model.DR" style="width:100%" required>
                                     <option></option>
                                 </select>
+                                <small id="drMessage" class="text-danger" role="status"></small>
                                 <span asp-validation-for="DeliveryReceiptId" class="text-danger"></span>
                             </div>
                             <div class="form-floating mb-3">
@@ -155,7 +156,7 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
-    <script> 
+    <script>
         $(function () {
             // When Customer is selected
             $("#CustomerId").change(function () {
@@ -226,8 +227,8 @@
                                 $("#Terms").val(data.terms);
                                 $("#address").val(data.customerAddress);
                                 $("#tinNo").val(data.customerTin);
-                                
-                                
+
+
                                 // Populate DR dropdown
                                 var drSelect = $("#DeliveryReceiptId");
                                 drSelect.empty();
@@ -237,15 +238,6 @@
                                         text: dr.text
                                     }));
                                 });
-
-                                if (data.drList.length === 0) {
-                                    drSelect.append($('<option>', {
-                                        value: '',
-                                        text: type ? `No ${type.toLowerCase()} delivery receipts are available for this order slip` : 'Select the SI type first',
-                                        disabled: true,
-                                        selected: true
-                                    }));
-                                }
 
                                 // Trigger DR selection
                                 drSelect.trigger("change");
@@ -304,7 +296,7 @@
                                         $(this).val(data.transactionDate); // Reset to DR transaction date
                                     }
                                 });
-                                
+
                                 $("#Quantity").val(data.quantity);
                                 $("#ReceivingReportId").val(data.receivingReportId);
                                 $("#PurchaseOrderId").val(data.purchaseOrderId);
@@ -324,8 +316,8 @@
                 }
             });
         });
-    
-    
+
+
     </script>
 
 }
