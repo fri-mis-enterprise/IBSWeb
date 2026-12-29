@@ -70,6 +70,21 @@ and this project adheres to **Semantic Versioning (SemVer)**.
 
 ---
 
+## [v5.7.5] - 2026-12-29
+
+### Changed
+- Show the affected quantity and adjustment amounts in the Filpride Comparative Report with four decimals instead of two.
+- Show one total per category (Sales, Purchases, Commission, and Freight) in the Filpride Comparative Report for all categories, instead of a single total that mixed them.
+- Remove the Value Diff total from the Filpride Comparative Report, which added unit price differences to invoice balance differences.
+- Select All instead of Sales as the default category in the Filpride Comparative Report.
+
+### Fixed
+- Widen the number columns in the Filpride Comparative Report so that amounts in the millions stay on one line.
+- Deduct withholding tax and withholding VAT from the Total Amount Due in the Filpride Sales Invoice, Service Invoice, Debit Memo, and Credit Memo printouts.
+- Show withholding tax and withholding VAT as positive amounts in the Filpride Credit Memo printout.
+
+---
+
 ## [v5.7.4] - 2026-12-14
 
 ### Fixed

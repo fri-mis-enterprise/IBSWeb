@@ -262,6 +262,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     return NotFound();
                 }
 
+                var isUndocumented = viewModel.Type == nameof(DocumentType.Undocumented);
+
                 var model = new FilpridePurchaseOrder
                 {
                     PurchaseOrderNo = await _unitOfWork.FilpridePurchaseOrder.GenerateCodeAsync(viewModel.Type!, cancellationToken),
@@ -281,8 +283,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     Type = viewModel.Type,
                     TriggerDate = viewModel.TriggerDate,
                     PickUpPointId = viewModel.PickUpPointId,
-                    VatType = supplier.VatType,
-                    TaxType = supplier.TaxType,
+                    VatType = isUndocumented ? SD.VatType_Exempt : supplier.VatType,
+                    TaxType = isUndocumented ? SD.TaxType_Exempt : supplier.TaxType,
                     OldPoNo = string.Empty,
                     FinalPrice = DecimalRoundingHelper.RoundToFour(viewModel.Price),
                     TypeOfPurchase = viewModel.TypeOfPurchase.ToUpper(),
@@ -397,6 +399,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     return NotFound();
                 }
 
+                var isUndocumented = existingModel.Type == nameof(DocumentType.Undocumented);
+
                 existingModel.Date = viewModel.Date;
                 existingModel.SupplierId = viewModel.SupplierId;
                 existingModel.ProductId = viewModel.ProductId;
@@ -413,8 +417,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 existingModel.SupplierAddress = supplier.SupplierAddress;
                 existingModel.SupplierTin = supplier.SupplierTin;
                 existingModel.ProductName = product.ProductName;
-                existingModel.VatType = supplier.VatType;
-                existingModel.TaxType = supplier.TaxType;
+                existingModel.VatType = isUndocumented ? SD.VatType_Exempt : supplier.VatType;
+                existingModel.TaxType = isUndocumented ? SD.TaxType_Exempt : supplier.TaxType;
                 existingModel.TypeOfPurchase = viewModel.TypeOfPurchase.ToUpper();
 
                 if (!_dbContext.ChangeTracker.HasChanges())

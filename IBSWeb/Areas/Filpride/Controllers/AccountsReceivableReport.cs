@@ -1000,7 +1000,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 foreach (var dr in salesReport)
                 {
-                    var isCustomerVatable = dr.DeliveryReceipt.CustomerOrderSlip?.VatType == SD.VatType_Vatable;
+                    var isCustomerVatable = dr.DeliveryReceipt.CustomerVatType == SD.VatType_Vatable;
                     var isHaulerVatable = dr.DeliveryReceipt.HaulerVatType == SD.VatType_Vatable;
                     var freightAmount = dr.DeliveryReceipt.FreightAmount;
                     var segment = dr.DeliveryReceipt.TotalAmount;
@@ -1986,7 +1986,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     worksheet.Cells[row, 2].Value = invoice.CustomerName;
                     worksheet.Cells[row, 3].Value = invoice.CustomerType;
                     worksheet.Cells[row, 4].Value = invoice.Terms;
-                    worksheet.Cells[row, 5].Value = invoice.IsWithholding ? "1" : "0";
+                    worksheet.Cells[row, 5].Value = invoice.EwtPercent * 100m;
                     worksheet.Cells[row, 6].Value = invoice.InvoiceDate;
                     worksheet.Cells[row, 7].Value = invoice.DueDate;
                     worksheet.Cells[row, 8].Value = invoice.InvoiceNo;
@@ -2296,9 +2296,11 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 foreach (var groupByCustomer in salesInvoice.GroupBy(x => x.Customer))
                 {
+                    var subTotalVatAmount = 0m;
+
                     foreach (var si in groupByCustomer)
                     {
-                        var isVatable = (si.CustomerOrderSlip?.VatType ?? SD.VatType_Vatable) == SD.VatType_Vatable;
+                        var isVatable = si.VatType == SD.VatType_Vatable;
                         var freight = si.DeliveryReceipt?.FreightAmount;
                         var grossAmount = si.Amount;
                         var siAmountIncludingDmCmAmount = si.Amount + si.DebitAmount - si.CreditAmount;
@@ -2382,6 +2384,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                         totalFreight += freight ?? 0m;
                         totalFreightPerLiter += si.DeliveryReceipt?.Freight ?? 0m;
                         totalVatAmount += vatAmount;
+                        subTotalVatAmount += vatAmount;
                         totalGrossAmount += grossAmount;
                         totalAmountPaid += si.AmountPaid;
                         totalBalance += si.Balance;
@@ -2396,17 +2399,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     }
                     var subTotalQuantity = groupByCustomer.Sum(x => x.Quantity);
 
-                    var isVatableSub = groupByCustomer.Select(x => x.CustomerOrderSlip?.VatType).FirstOrDefault();
                     var subTotalFreight = groupByCustomer.Sum(x => x.DeliveryReceipt?.FreightAmount) ?? 0m;
                     var subTotalFreightPerLiter = subTotalFreight != 0m && subTotalQuantity != 0m ? DivideOrZero(subTotalFreight, subTotalQuantity) : 0m;
                     var subTotalGrossAmount = groupByCustomer.Sum(x => x.Amount);
                     var subTotalBalanceIncludingDmCmAmount = groupByCustomer.Sum(x => x.Balance);
-                    var subTotalNetOfVat = isVatableSub == SD.VatType_Vatable
-                        ? NetOfVatOrZero(subTotalBalanceIncludingDmCmAmount)
-                        : subTotalBalanceIncludingDmCmAmount;
-                    var subTotalVatAmount = isVatableSub == SD.VatType_Vatable
-                        ? VatAmountOrZero(subTotalNetOfVat)
-                        : 0m;
                     var subTotalAmountPaid = groupByCustomer.Sum(x => x.AmountPaid);
                     var subTotalVatPerLiter = DivideOrZero(subTotalVatAmount, subTotalQuantity);
                     var subTotalEwtAmount = groupByCustomer.Sum(x => x.CwtAmountPaid + x.CwtBalance);

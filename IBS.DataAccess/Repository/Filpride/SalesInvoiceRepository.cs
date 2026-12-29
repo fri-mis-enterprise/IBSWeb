@@ -123,17 +123,15 @@ namespace IBS.DataAccess.Repository.Filpride
         private static SalesInvoiceTaxBalanceDto BuildTaxBalance(FilprideSalesInvoice salesInvoice,
             decimal cwtAmountPaid, decimal cwVatAmountPaid)
         {
-            var isVatable = (salesInvoice.CustomerOrderSlip?.VatType ?? salesInvoice.Customer?.VatType) == SD.VatType_Vatable;
-            var hasEwt = salesInvoice.CustomerOrderSlip?.HasEWT ?? salesInvoice.Customer?.WithHoldingTax ?? false;
-            var hasWvat = salesInvoice.CustomerOrderSlip?.HasWVAT ?? salesInvoice.Customer?.WithHoldingVat ?? false;
+            var isVatable = salesInvoice.VatType == SD.VatType_Vatable;
             var adjustedGrossAmount = salesInvoice.Amount - salesInvoice.Discount + salesInvoice.DebitAmount - salesInvoice.CreditAmount;
             var netOfVatAmount = isVatable
                 ? DecimalRoundingHelper.ComputeNetOfVat(adjustedGrossAmount)
                 : DecimalRoundingHelper.RoundToFour(adjustedGrossAmount);
-            var cwtAmount = hasEwt
+            var cwtAmount = salesInvoice.HasEwt
                 ? DecimalRoundingHelper.ComputeEwtAmount(netOfVatAmount, salesInvoice.CwtPercent)
                 : 0m;
-            var cwVatAmount = hasWvat
+            var cwVatAmount = salesInvoice.HasWvat
                 ? DecimalRoundingHelper.ComputeEwtAmount(netOfVatAmount, salesInvoice.CwVatPercent)
                 : 0m;
 
@@ -175,9 +173,9 @@ namespace IBS.DataAccess.Repository.Filpride
                     si.CreditAmount,
                     si.CwtPercent,
                     si.CwVatPercent,
-                    VatType = si.CustomerOrderSlip != null ? si.CustomerOrderSlip.VatType : si.Customer!.VatType,
-                    HasEwt = si.CustomerOrderSlip != null ? si.CustomerOrderSlip.HasEWT : si.Customer!.WithHoldingTax,
-                    HasWvat = si.CustomerOrderSlip != null ? si.CustomerOrderSlip.HasWVAT : si.Customer!.WithHoldingVat
+                    si.VatType,
+                    si.HasEwt,
+                    si.HasWvat
                 })
                 .ToListAsync(cancellationToken);
 

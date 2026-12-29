@@ -241,6 +241,17 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
             model.HaulerDocumentType = ResolveHaulerDocumentType(firstCos.DeliveryOption, model.HaulerDocumentType);
 
+            if (model.HaulerDocumentType == nameof(DocumentType.Undocumented))
+            {
+                model.HaulerVatType = SD.VatType_Exempt;
+                model.HaulerTaxType = SD.TaxType_Exempt;
+            }
+
+            var isUndocumented = model.Type == nameof(DocumentType.Undocumented);
+            model.CustomerVatType = isUndocumented ? SD.VatType_Exempt : firstCos.VatType;
+            model.HasEwt = !isUndocumented && firstCos.HasEWT;
+            model.HasWvat = !isUndocumented && firstCos.HasWVAT;
+
             var distinctAtlNos = model.Details
                 .Select(d => d.AuthorityToLoadNo)
                 .Where(a => !string.IsNullOrWhiteSpace(a))
@@ -1635,21 +1646,26 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     return NotFound();
                 }
 
-                var newFreightAmount = DecimalRoundingHelper.ComputeAmountFromUnitPrice(existingRecord.Quantity, (freight ?? 0m) + existingRecord.ECC);
-                var difference = newFreightAmount - existingRecord.FreightAmount;
+                var oldCharge = new HaulingCharge(existingRecord.FreightAmount, existingRecord.HaulerVatType,
+                    existingRecord.HaulerTaxType, existingRecord.Hauler?.WithholdingTaxPercent ?? 0m);
 
                 existingRecord.Freight = freight ?? 0m;
                 existingRecord.FreightAmount = DecimalRoundingHelper.ComputeAmountFromUnitPrice(existingRecord.Quantity, existingRecord.Freight + existingRecord.ECC);
                 existingRecord.HaulerId = hauler.SupplierId;
                 existingRecord.HaulerName = hauler.SupplierName;
-                existingRecord.HaulerVatType = hauler.VatType;
-                existingRecord.HaulerTaxType = hauler.TaxType;
                 existingRecord.HaulerDocumentType = ResolveHaulerDocumentType(existingRecord.CustomerOrderSlip?.DeliveryOption, haulerDocumentType);
 
-                if (existingRecord.DeliveredDate != null && difference != 0)
+                var isHaulerUndocumented = existingRecord.HaulerDocumentType == nameof(DocumentType.Undocumented);
+                existingRecord.HaulerVatType = isHaulerUndocumented ? SD.VatType_Exempt : hauler.VatType;
+                existingRecord.HaulerTaxType = isHaulerUndocumented ? SD.TaxType_Exempt : hauler.TaxType;
+
+                var newCharge = new HaulingCharge(existingRecord.FreightAmount, existingRecord.HaulerVatType,
+                    existingRecord.HaulerTaxType, hauler.WithholdingTaxPercent ?? 0m);
+
+                if (existingRecord.DeliveredDate != null && newCharge != oldCharge)
                 {
                     await _unitOfWork.FilprideDeliveryReceipt.CreateEntriesForUpdatingFreight(existingRecord,
-                        difference, userName, cancellationToken);
+                        oldCharge, newCharge, userName, cancellationToken);
                 }
 
                 FilprideAuditTrail auditTrailBook = new(userName,

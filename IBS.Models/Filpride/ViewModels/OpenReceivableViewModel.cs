@@ -10,8 +10,6 @@ namespace IBS.Models.Filpride.ViewModels
 
         public string Terms { get; set; } = string.Empty;
 
-        public bool IsWithholding { get; set; }
-
         public string VatType { get; set; } = string.Empty;
 
         public decimal EwtPercent { get; set; }

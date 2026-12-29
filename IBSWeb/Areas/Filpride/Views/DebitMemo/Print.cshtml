@@ -14,7 +14,7 @@
     var customerAddress = (Model.SalesInvoice?.CustomerOrderSlip?.CustomerAddress ?? Model.SalesInvoice?.Customer?.CustomerAddress) ?? Model.ServiceInvoice!.CustomerAddress;
     var customerTin = (Model.SalesInvoice?.CustomerOrderSlip?.CustomerTin ?? Model.SalesInvoice?.Customer?.CustomerTin) ?? Model.ServiceInvoice!.CustomerTin;
     var customerBusinessStyle = (Model.SalesInvoice?.CustomerOrderSlip?.BusinessStyle ?? Model.SalesInvoice?.Customer?.BusinessStyle) ?? Model.ServiceInvoice?.CustomerBusinessStyle;
-    var vatType = (Model.SalesInvoice?.CustomerOrderSlip?.VatType ?? Model.SalesInvoice?.Customer?.VatType) ?? Model.ServiceInvoice!.VatType;
+    var vatType = Model.SalesInvoice?.VatType ?? Model.ServiceInvoice!.VatType;
     var decimalFormat = customerType != nameof(CustomerType.Government) ? SD.Two_Decimal_Format : SD.Four_Decimal_Format;
     var invoiceNo = Model.SalesInvoice?.SalesInvoiceNo ?? Model.ServiceInvoice!.ServiceInvoiceNo;
     var invoiceDate = Model.SalesInvoice?.TransactionDate.ToString(SD.Date_Format) ?? Model.ServiceInvoice!.Period.ToString(SD.Date_Format);
@@ -32,7 +32,7 @@
     var vatAmount = vatType == SD.VatType_Vatable ? DecimalRoundingHelper.ComputeVatAmount(vatableSales) : 0m;
     var ewtAmount = Model.CwtAmount;
     var wvatAmount = Model.CwVatAmount;
-    var amountDue = grossAmount - discount;
+    var amountDue = grossAmount - (discount + ewtAmount + wvatAmount);
 }
 
 <style>

@@ -680,12 +680,11 @@ namespace IBS.DataAccess.Repository.Filpride
                     CustomerName = si.CustomerOrderSlip != null ? si.CustomerOrderSlip.CustomerName : si.Customer!.CustomerName,
                     CustomerType = si.CustomerOrderSlip != null ? si.CustomerOrderSlip.CustomerType : si.Customer!.CustomerType,
                     Terms = si.Terms,
-                    IsWithholding = si.Customer!.WithHoldingTax,
-                    VatType = si.CustomerOrderSlip != null ? si.CustomerOrderSlip.VatType : SD.VatType_Vatable,
-                    EwtPercent = si.CustomerOrderSlip != null && !si.CustomerOrderSlip.HasEWT
-                        ? 0m
-                        : si.DeliveryReceipt != null ? si.DeliveryReceipt.CwtPercent : 0.0100m,
-                    RetentionRate = si.Customer.RetentionRate ?? 0m,
+                    VatType = si.VatType,
+                    EwtPercent = si.HasEwt
+                        ? si.DeliveryReceipt != null ? si.DeliveryReceipt.CwtPercent : 0.0100m
+                        : 0m,
+                    RetentionRate = si.Customer!.RetentionRate ?? 0m,
                     InvoiceDate = si.TransactionDate,
                     DueDate = si.DueDate,
                     InvoiceNo = si.SalesInvoiceNo!,
@@ -710,7 +709,6 @@ namespace IBS.DataAccess.Repository.Filpride
                     AsOf = asOf,
                     CustomerName = sv.CustomerName,
                     CustomerType = sv.Customer!.CustomerType,
-                    IsWithholding = sv.HasEwt,
                     VatType = sv.VatType,
                     EwtPercent = sv.HasEwt ? sv.ServicePercent / 100m : 0m,
                     RetentionRate = sv.Customer.RetentionRate ?? 0m,
