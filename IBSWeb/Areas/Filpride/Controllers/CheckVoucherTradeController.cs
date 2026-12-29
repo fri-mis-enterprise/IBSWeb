@@ -4804,6 +4804,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> ReJournalPayment(int? month, int? year, CancellationToken cancellationToken)
         {

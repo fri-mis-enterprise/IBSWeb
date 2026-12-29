@@ -1737,6 +1737,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CustomerOrderSlip.CustomerOrderSlipChangePrice))]
         public async Task<IActionResult> ChangePrice(int? id, decimal newPrice, string referenceNo, IFormFile? file,  CancellationToken cancellationToken)
         {
@@ -1860,6 +1862,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             return Json(dr);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(CustomerOrderSlip.CustomerOrderSlipChangeCommission))]
         public async Task<IActionResult> ChangeCommission (int? id, decimal? commissionRate, string? commissioneeId, string? hasCommission,  CancellationToken cancellationToken)
         {

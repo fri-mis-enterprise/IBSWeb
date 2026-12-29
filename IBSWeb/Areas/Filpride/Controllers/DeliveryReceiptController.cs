@@ -1613,6 +1613,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             return Json(dr);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Policy = nameof(DeliveryReceipts.DeliveryReceiptsChangeHaulerFreight))]
         public async Task<IActionResult> ChangeHaulerFreight(int? id, decimal? freight, string? haulerId, string? haulerDocumentType, CancellationToken cancellationToken)
         {

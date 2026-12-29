@@ -1797,6 +1797,8 @@ namespace IBSWeb.Areas.Filpride.Controllers
             return Json(jvIds);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> ReJournalJv(int? month, int? year, CancellationToken cancellationToken)
         {
