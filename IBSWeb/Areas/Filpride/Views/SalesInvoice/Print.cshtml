@@ -25,7 +25,7 @@
     var vatAmount = vatType == SD.VatType_Vatable ? DecimalRoundingHelper.ComputeVatAmount(vatableSales) : 0m;
     var ewtAmount = Model.CwtAmountPaid + Model.CwtBalance;
     var wvatAmount = Model.CwVatAmountPaid + Model.CwVatBalance;
-    var amountDue = grossAmount - discount;
+    var amountDue = grossAmount - (discount + ewtAmount + wvatAmount);
 
 }
 

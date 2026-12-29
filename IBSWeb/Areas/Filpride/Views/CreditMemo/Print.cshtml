@@ -34,9 +34,9 @@
     var exemptSales = vatType == SD.VatType_Exempt ? grossAmount : 0m;
     var discount = 0m;
     var vatAmount = vatType == SD.VatType_Vatable ? DecimalRoundingHelper.ComputeVatAmount(vatableSales) : 0m;
-    var ewtAmount = Model.CwtAmount;
-    var wvatAmount = Model.CwVatAmount;
-    var amountDue = grossAmount - discount;
+    var ewtAmount = Math.Abs(Model.CwtAmount);
+    var wvatAmount = Math.Abs(Model.CwVatAmount);
+    var amountDue = grossAmount - (discount + ewtAmount + wvatAmount);
 }
 
 <style>
