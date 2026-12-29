@@ -5,6 +5,7 @@ using IBS.Models.Enums;
 using IBS.Models.Filpride.Books;
 using IBS.Models.Filpride.ViewModels;
 using IBS.Models;
+using IBS.Services;
 using IBS.Utility.Constants;
 using IBS.Utility.Helpers;
 using IBS.Utility;
@@ -124,6 +125,23 @@ namespace IBSWeb.Areas.Filpride.Controllers
                 : $"{nameof(SubAccountType.Supplier)} - {category}";
         }
 
+        private static void WriteAccountTotalRow(ExcelWorksheet worksheet, int row, string accountNo, string label,
+            SubsidiaryLedgerCalculator.Totals totals)
+        {
+            worksheet.Cells[row, 5].Value = accountNo;
+            worksheet.Cells[row, 6].Value = label;
+            worksheet.Cells[row, 9].Value = totals.Debit;
+            worksheet.Cells[row, 10].Value = totals.Credit;
+            worksheet.Cells[row, 11].Value = totals.MonthToDate;
+            worksheet.Cells[row, 12].Value = totals.Balance;
+            worksheet.Cells[row, 9, row, 12].Style.Numberformat.Format = "#,##0.00";
+
+            using var range = worksheet.Cells[row, 1, row, 12];
+            range.Style.Font.Bold = true;
+            range.Style.Fill.PatternType = ExcelFillStyle.Solid;
+            range.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(172, 185, 202));
+        }
+
         #region -- Generate Subsidiary Ledger as Excel File
 
         [HttpGet]
@@ -186,8 +204,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     .Select(coa => coa.AccountNumber);
                 var subsidiaryLedgerByAccountNo = await _dbContext.FilprideGeneralLedgerBooks
                     .Where(g => g.Date >= dateFrom && g.Date <= dateTo
-                        && (selectedAccountNo == null ? leafAccountNumbers.Contains(g.AccountNo) : g.AccountNo == selectedAccountNo)
-                        && g.SubAccountId.HasValue && g.SubAccountType.HasValue)
+                        && (selectedAccountNo == null ? leafAccountNumbers.Contains(g.AccountNo) : g.AccountNo == selectedAccountNo))
                     .ToListAsync(cancellationToken);
 
                 if (subsidiaryLedgerByAccountNo.Count == 0)
@@ -210,31 +227,20 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     .Where(a => !string.IsNullOrEmpty(a.AccountNumber))
                     .ToDictionary(a => a.AccountNumber!, a => a);
 
-                var previousPeriodEndDate = new DateOnly(
-                    dateFrom.Year,
-                    dateFrom.Month,
-                    1
-                ).AddDays(-1);
-                var glSubAccountBalances = await _dbContext.FilprideGlSubAccountBalances
-                    .IgnoreQueryFilters()
-                    .Include(g => g.Account)
-                    .Where(pb => accountNumbers.Contains(pb.Account.AccountNumber!) &&
-                                 pb.IsValid &&
-                                 pb.PeriodEndDate == previousPeriodEndDate)
-                    .ToListAsync(cancellationToken);
-
-                var beginningBalanceDictionary = glSubAccountBalances
-                    .GroupBy(x => new
-                    {
-                        x.AccountId,
-                        x.SubAccountId,
-                        x.SubAccountType,
-                        x.SubAccountName,
-                    })
-                    .ToDictionary(
-                        g => g.Key.AccountId + "_" + g.Key.SubAccountType + "_" + g.Key.SubAccountId + "_" + g.Key.SubAccountName,
-                        g => g.Select(pb => pb.EndingBalance).ToList()
-                    );
+                // Monthly closure saves only sub-accounts that moved that month, so derive beginning balances from the ledger.
+                var beginningBalancesByAccountNo = (await _dbContext.FilprideGeneralLedgerBooks
+                        .Where(g => g.Date < dateFrom && accountNumbers.Contains(g.AccountNo))
+                        .GroupBy(g => new { g.AccountNo, g.SubAccountType, g.SubAccountId })
+                        .Select(g => new
+                        {
+                            g.Key.AccountNo,
+                            g.Key.SubAccountType,
+                            g.Key.SubAccountId,
+                            SubAccountName = g.Max(x => x.SubAccountName),
+                            NetDebit = g.Sum(x => x.Debit - x.Credit)
+                        })
+                        .ToListAsync(cancellationToken))
+                    .ToLookup(b => b.AccountNo);
                 var subAccountNames = await ResolveSubAccountNamesAsync(subsidiaryLedgerByAccountNo, cancellationToken);
 
                 using var package = new ExcelPackage();
@@ -282,10 +288,7 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                 var row = 8;
                 var currencyFormat = "#,##0.00";
-                var totalDebit = 0m;
-                var totalCredit = 0m;
-                var totalMtd = 0m;
-                var finalBalance = 0m;
+                var ledgerTotals = new List<SubsidiaryLedgerCalculator.Totals>();
 
                 foreach (var accountGroup in subsidiaryLedgerByAccountNo
                     .Where(g => !string.IsNullOrEmpty(g.AccountNo))
@@ -295,32 +298,26 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     var accountNo = accountGroup.Key;
                     var account = accountDictionary.GetValueOrDefault(accountNo);
                     var isDebitAccount = account?.NormalBalance == nameof(NormalBalance.Debit);
-                    var accountDebit = 0m;
-                    var accountCredit = 0m;
-                    var accountMtd = 0m;
-                    var accountClosingBalance = 0m;
+                    var ledger = SubsidiaryLedgerCalculator.Calculate(
+                        accountGroup,
+                        beginningBalancesByAccountNo[accountNo].Select(b => new SubsidiaryLedgerCalculator.BeginningBalance(
+                            b.SubAccountType, b.SubAccountId, b.SubAccountName, b.NetDebit)),
+                        isDebitAccount);
 
-                    foreach (var grouped in accountGroup
-                        .OrderBy(g => g.SubAccountName)
-                        .GroupBy(g => new { g.AccountId, g.SubAccountId, g.SubAccountType, g.SubAccountName }))
+                    // Accounts that never used sub-accounts have nothing to break down.
+                    if (selectedAccount is null && !ledger.UsesSubAccounts)
                     {
-                        var accountId = grouped.Key.AccountId;
-                        var subAccountType = grouped.Key.SubAccountType;
-                        var subAccountId = grouped.Key.SubAccountId ?? 0;
-                        var subAccountName = grouped.Key.SubAccountName;
-                        var subAccountTypeDisplay = GetSubAccountTypeDisplay(grouped.First(), supplierCategories);
+                        continue;
+                    }
 
-                        var accountBeginningBalance = beginningBalanceDictionary
-                            .GetValueOrDefault(accountId + "_" + subAccountType + "_" + subAccountId + "_" + subAccountName)?
-                            .Sum() ?? 0m;
-
-                        var runningBalance = accountBeginningBalance;
-
+                    foreach (var subAccount in ledger.SubAccounts)
+                    {
                         // Add beginning balance row for this account
                         worksheet.Cells[row, 4].Value = "Beginning Balance";
                         worksheet.Cells[row, 5].Value = accountNo;
                         worksheet.Cells[row, 6].Value = account?.AccountName;
-                        worksheet.Cells[row, 12].Value = accountBeginningBalance;
+                        worksheet.Cells[row, 7].Value = subAccount.Name;
+                        worksheet.Cells[row, 12].Value = subAccount.BeginningBalance;
                         worksheet.Cells[row, 12].Style.Numberformat.Format = currencyFormat;
 
                         using (var range = worksheet.Cells[row, 1, row, 12])
@@ -332,17 +329,9 @@ namespace IBSWeb.Areas.Filpride.Controllers
 
                         row++;
 
-                        var groupDebit = 0m;
-                        var groupCredit = 0m;
-                        var groupMtd = 0m;
-
-                        foreach (var journal in grouped.OrderBy(g => g.Date).ThenBy(g => g.GeneralLedgerBookId))
+                        foreach (var line in subAccount.Lines)
                         {
-                            var transaction = isDebitAccount
-                                ? journal.Debit - journal.Credit
-                                : journal.Credit - journal.Debit;
-                            groupMtd += transaction;
-                            runningBalance += transaction;
+                            var journal = line.Entry;
 
                             worksheet.Cells[row, 1].Value = journal.Date.ToString("dd-MMM-yyyy");
                             worksheet.Cells[row, 2].Value = journal.ModuleType;
@@ -351,30 +340,27 @@ namespace IBSWeb.Areas.Filpride.Controllers
                             worksheet.Cells[row, 5].Value = journal.AccountNo;
                             worksheet.Cells[row, 6].Value = journal.AccountTitle;
                             worksheet.Cells[row, 7].Value = subAccountNames.GetValueOrDefault(journal.GeneralLedgerBookId);
-                            worksheet.Cells[row, 8].Value = subAccountTypeDisplay;
+                            worksheet.Cells[row, 8].Value = GetSubAccountTypeDisplay(journal, supplierCategories);
                             worksheet.Cells[row, 9].Value = journal.Debit;
                             worksheet.Cells[row, 10].Value = journal.Credit;
-                            worksheet.Cells[row, 11].Value = groupMtd;
-                            worksheet.Cells[row, 12].Value = runningBalance;
+                            worksheet.Cells[row, 11].Value = line.MonthToDate;
+                            worksheet.Cells[row, 12].Value = line.RunningBalance;
 
                             worksheet.Cells[row, 9].Style.Numberformat.Format = currencyFormat;
                             worksheet.Cells[row, 10].Style.Numberformat.Format = currencyFormat;
                             worksheet.Cells[row, 11].Style.Numberformat.Format = currencyFormat;
                             worksheet.Cells[row, 12].Style.Numberformat.Format = currencyFormat;
 
-                            groupDebit += journal.Debit;
-                            groupCredit += journal.Credit;
-
                             row++;
                         }
 
                         // Subtotal for this account
                         worksheet.Cells[row, 6].Value = "Sub Total:";
-                        worksheet.Cells[row, 7].Value = grouped.Key.SubAccountName;
-                        worksheet.Cells[row, 9].Value = groupDebit;
-                        worksheet.Cells[row, 10].Value = groupCredit;
-                        worksheet.Cells[row, 11].Value = groupMtd;
-                        worksheet.Cells[row, 12].Value = runningBalance;
+                        worksheet.Cells[row, 7].Value = subAccount.Name;
+                        worksheet.Cells[row, 9].Value = subAccount.Totals.Debit;
+                        worksheet.Cells[row, 10].Value = subAccount.Totals.Credit;
+                        worksheet.Cells[row, 11].Value = subAccount.Totals.MonthToDate;
+                        worksheet.Cells[row, 12].Value = subAccount.Totals.Balance;
 
                         worksheet.Cells[row, 9].Style.Numberformat.Format = currencyFormat;
                         worksheet.Cells[row, 10].Style.Numberformat.Format = currencyFormat;
@@ -388,37 +374,17 @@ namespace IBSWeb.Areas.Filpride.Controllers
                             range.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(172, 185, 202));
                         }
 
-                        accountDebit += groupDebit;
-                        accountCredit += groupCredit;
-                        accountMtd += groupMtd;
-                        accountClosingBalance += runningBalance;
-
                         row++;
                     }
 
-                    totalDebit += accountDebit;
-                    totalCredit += accountCredit;
-                    totalMtd += accountMtd;
-                    finalBalance += accountClosingBalance;
+                    WriteAccountTotalRow(worksheet, row++, accountNo, "Total of Sub-Accounts", ledger.SubAccountTotals);
+                    WriteAccountTotalRow(worksheet, row++, accountNo, "Entries without Sub-Account (see GL)", ledger.UnassignedTotals);
+                    WriteAccountTotalRow(worksheet, row++, accountNo, $"Balance per GL - {account?.AccountName}", ledger.LedgerTotals);
 
-                    if (selectedAccount is null)
-                    {
-                        worksheet.Cells[row, 5].Value = accountNo;
-                        worksheet.Cells[row, 6].Value = $"Total {account?.AccountName}";
-                        worksheet.Cells[row, 9].Value = accountDebit;
-                        worksheet.Cells[row, 10].Value = accountCredit;
-                        worksheet.Cells[row, 11].Value = accountMtd;
-                        worksheet.Cells[row, 12].Value = accountClosingBalance;
-                        worksheet.Cells[row, 9, row, 12].Style.Numberformat.Format = currencyFormat;
-
-                        using var range = worksheet.Cells[row, 1, row, 12];
-                        range.Style.Font.Bold = true;
-                        range.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                        range.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(172, 185, 202));
-
-                        row++;
-                    }
+                    ledgerTotals.Add(ledger.LedgerTotals);
                 }
+
+                var grandTotal = SubsidiaryLedgerCalculator.Sum(ledgerTotals);
 
                 // Grand total
                 using (var range = worksheet.Cells[row, 6, row, 12])
@@ -433,10 +399,10 @@ namespace IBSWeb.Areas.Filpride.Controllers
                     ? null
                     : selectedAccount.AccountNumber + " " + selectedAccount.AccountName;
                 worksheet.Cells[row, 7].Style.Font.Bold = true;
-                worksheet.Cells[row, 9].Value = totalDebit;
-                worksheet.Cells[row, 10].Value = totalCredit;
-                worksheet.Cells[row, 11].Value = totalMtd;
-                worksheet.Cells[row, 12].Value = finalBalance;
+                worksheet.Cells[row, 9].Value = grandTotal.Debit;
+                worksheet.Cells[row, 10].Value = grandTotal.Credit;
+                worksheet.Cells[row, 11].Value = grandTotal.MonthToDate;
+                worksheet.Cells[row, 12].Value = grandTotal.Balance;
 
                 worksheet.Cells[row, 9].Style.Numberformat.Format = currencyFormat;
                 worksheet.Cells[row, 10].Style.Numberformat.Format = currencyFormat;
